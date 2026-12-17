@@ -1,0 +1,160 @@
+/* TourPlayer 스타일 */
+.tp-root {
+  position: relative; overflow: hidden; background: #0b0d10; color: #fff;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --tp-accent: #ffb020;
+  --tp-thumbs-h: 96px;
+}
+.tp-root * { box-sizing: border-box; }
+.tp-stage, .tp-render { position: absolute; inset: 0; }
+.tp-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #9aa3ad; font-size: 15px; text-align: center; padding: 20px; }
+
+/* Pannellum 기본 UI 다듬기 */
+.tp-root .pnlm-container { background: #0b0d10; font-family: inherit; }
+.tp-root .pnlm-load-box { background: rgba(0,0,0,.6); border-radius: 10px; }
+.tp-root .pnlm-controls-container { top: 64px; }
+.tp-edit .pnlm-controls-container { top: 8px; }
+
+/* ---------- 핫스팟 ---------- */
+.tp-hs { cursor: pointer; z-index: 2; }
+.tp-marker { position: relative; width: 40px; height: 40px; }
+.tp-marker-icon {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(20,22,26,.55); border: 2.5px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.45);
+  transition: transform .15s, background .15s; font-weight: 800; font-size: 22px; line-height: 1;
+}
+.tp-marker-icon svg { width: 24px; height: 24px; fill: #fff; }
+.tp-hs:hover .tp-marker-icon { transform: scale(1.12); background: rgba(20,22,26,.8); }
+.tp-marker-scene .tp-marker-icon { background: rgba(255,176,32,.85); border-color: #fff; }
+.tp-marker-scene .tp-marker-icon svg { transform: rotate(-90deg); }
+.tp-marker-info .tp-marker-icon { background: rgba(37,132,255,.85); }
+.tp-marker-quiz .tp-marker-icon { background: rgba(155,89,255,.88); }
+.tp-marker-link .tp-marker-icon { background: rgba(22,170,120,.88); }
+.tp-marker-icon span { color: #fff; }
+.tp-marker::after { /* 은은한 맥박 효과 */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.7);
+  animation: tp-pulse 2.2s infinite; pointer-events: none;
+}
+@keyframes tp-pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.8); opacity: 0; } }
+.tp-marker-label {
+  position: absolute; left: 50%; top: 46px; transform: translateX(-50%); white-space: nowrap;
+  background: rgba(0,0,0,.62); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 700;
+  text-align: center; line-height: 1.3; text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.tp-panel { border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.tp-panel-img img { display: block; width: 100%; height: auto; }
+.tp-panel-txt { background: rgba(10,12,16,.78); padding: 14px 16px; font-size: 16px; line-height: 1.6; border: 1px solid rgba(255,255,255,.25); }
+
+/* 평면 이미지 장면 */
+.tp-flat { display: grid; place-items: center; background: #101418; }
+.tp-flat-box { position: relative; }
+.tp-flat-img { display: block; width: 100%; height: 100%; user-select: none; }
+.tp-flat-layer { position: absolute; inset: 0; }
+.tp-flat-hs { position: absolute; transform: translate(-50%, -50%); }
+.tp-flat-hs .tp-marker { width: 40px; height: 40px; }
+
+/* 편집기에서 선택된 핫스팟 */
+.tp-selected .tp-marker-icon, .tp-selected .tp-panel { outline: 3px solid #ff3b6b; outline-offset: 3px; }
+.tp-selected .tp-marker::after { border-color: #ff3b6b; }
+
+/* ---------- 상단 바 ---------- */
+.tp-top {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0)); pointer-events: none;
+}
+.tp-top > * { pointer-events: auto; }
+.tp-titles { flex: 1; min-width: 0; }
+.tp-tour-title { font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-scene-title { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000; }
+.tp-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.tp-btn {
+  border: 0; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 700; color: #fff;
+  background: rgba(30,33,38,.75); cursor: pointer; backdrop-filter: blur(4px);
+}
+.tp-btn:hover { background: rgba(60,64,72,.9); }
+.tp-btn.tp-off { opacity: .5; text-decoration: line-through; }
+.tp-b-narr { background: var(--tp-accent); color: #1b1300; }
+.tp-quiz-score { background: rgba(155,89,255,.9); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; }
+
+/* ---------- 썸네일 줄 ---------- */
+.tp-thumbs {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: var(--tp-thumbs-h); display: flex; gap: 8px;
+  padding: 8px 12px; overflow-x: auto; background: rgba(0,0,0,.55); transition: transform .25s; scrollbar-width: thin;
+}
+.tp-hide-thumbs .tp-thumbs { transform: translateY(100%); }
+.tp-thumb {
+  position: relative; flex: 0 0 auto; width: 128px; height: 100%; padding: 0; border: 2px solid transparent; border-radius: 8px;
+  overflow: hidden; background: #222; cursor: pointer; color: #fff;
+}
+.tp-thumb img, .tp-thumb-blank { width: 100%; height: 100%; object-fit: cover; display: block; background: #2a2f36; }
+.tp-thumb span {
+  position: absolute; left: 0; right: 0; bottom: 0; font-size: 12px; font-weight: 700; padding: 3px 6px; text-align: left;
+  background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.85)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tp-thumb.tp-active { border-color: var(--tp-accent); }
+
+/* ---------- 미니맵 ---------- */
+.tp-minimap {
+  position: absolute; right: 12px; bottom: calc(var(--tp-thumbs-h) + 12px); z-index: 4; width: min(260px, 40vw);
+  background: rgba(0,0,0,.6); padding: 6px; border-radius: 10px; transition: bottom .25s, opacity .2s;
+}
+.tp-hide-thumbs .tp-minimap { bottom: 12px; }
+.tp-hide-map .tp-minimap { opacity: 0; pointer-events: none; }
+.tp-mm-box { position: relative; }
+.tp-mm-box img { display: block; width: 100%; border-radius: 6px; }
+.tp-mm-dot {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid #fff;
+  background: #2584ff; cursor: pointer; padding: 0;
+}
+.tp-mm-dot.tp-active { background: var(--tp-accent); width: 18px; height: 18px; margin: -9px 0 0 -9px; box-shadow: 0 0 0 4px rgba(255,176,32,.35); }
+
+/* ---------- 모달 (정보 카드·퀴즈) ---------- */
+.tp-modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 16px; }
+.tp-modal[hidden] { display: none; }
+.tp-modal-card {
+  position: relative; width: min(560px, 100%); max-height: 100%; overflow: auto; background: #fff; color: #1d2329;
+  border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.5);
+}
+.tp-modal-wide .tp-modal-card { width: min(1100px, 100%); background: #000; }
+.tp-modal-x {
+  position: absolute; right: 10px; top: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 16px; cursor: pointer;
+}
+.tp-modal-body { padding: 22px 22px 24px; }
+.tp-modal-wide .tp-modal-body { padding: 0; }
+.tp-modal-body h2 { margin: 4px 0 12px; font-size: 20px; line-height: 1.4; }
+.tp-card-img { display: block; width: calc(100% + 44px); margin: -22px -22px 16px; max-height: 360px; object-fit: cover; cursor: zoom-in; }
+.tp-card-text { font-size: 16px; line-height: 1.7; }
+.tp-lightbox { display: block; width: 100%; height: auto; max-height: 86vh; object-fit: contain; }
+.tp-quiz-tag { display: inline-block; background: #9b59ff; color: #fff; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.tp-choices { display: grid; gap: 8px; }
+.tp-choice {
+  text-align: left; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 10px; border: 2px solid #dfe3e8;
+  background: #f7f8fa; cursor: pointer; color: #1d2329;
+}
+.tp-choice b { display: inline-block; width: 22px; color: #9b59ff; }
+.tp-choice:hover:not(:disabled) { border-color: #9b59ff; }
+.tp-choice:disabled { cursor: default; }
+.tp-choice.tp-correct { border-color: #18a058; background: #e8f7ee; }
+.tp-choice.tp-wrong { border-color: #e5484d; background: #fdecec; }
+.tp-quiz-result { margin-top: 14px; padding: 12px 14px; border-radius: 10px; line-height: 1.6; }
+.tp-quiz-result.tp-ok { background: #e8f7ee; }
+.tp-quiz-result.tp-no { background: #fff4e5; }
+
+/* ---------- 시작 화면 ---------- */
+.tp-intro { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(5,7,10,.62); padding: 20px; }
+.tp-intro-card { max-width: 560px; text-align: center; }
+.tp-intro-card h1 { font-size: clamp(26px, 5vw, 40px); margin: 0 0 12px; text-shadow: 0 2px 8px #000; }
+.tp-intro-card p { font-size: 16px; line-height: 1.7; opacity: .92; margin: 0 0 22px; }
+.tp-intro-go {
+  font: inherit; font-size: 18px; font-weight: 800; padding: 14px 34px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--tp-accent); color: #1b1300; box-shadow: 0 6px 20px rgba(255,176,32,.4);
+}
+
+@media (max-width: 700px) {
+  .tp-root { --tp-thumbs-h: 80px; }
+  .tp-thumb { width: 100px; }
+  .tp-scene-title { font-size: 16px; }
+  .tp-btn { padding: 7px 9px; font-size: 13px; }
+  .tp-marker-label { font-size: 12px; }
+}

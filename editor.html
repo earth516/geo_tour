@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>가상 답사 편집기</title>
+<link rel="stylesheet" href="assets/vendor/pannellum.css">
+<link rel="stylesheet" href="assets/css/player.css">
+<link rel="stylesheet" href="assets/css/editor.css">
+</head>
+<body>
+<header class="ed-header">
+  <div class="ed-brand">가상 답사 편집기</div>
+  <div class="ed-actions">
+    <button id="bNew">새 투어</button>
+    <button id="bOpen">불러오기</button>
+    <button id="bPreview" class="ed-primary-ghost">미리보기</button>
+    <button id="bExport" class="ed-primary">내보내기 (zip)</button>
+  </div>
+  <div id="status" class="ed-status"></div>
+</header>
+
+<main class="ed-main">
+  <!-- 왼쪽: 투어 설정 · 장면 목록 · 점검 -->
+  <aside class="ed-left">
+    <details class="ed-sec" id="secTour">
+      <summary>투어 설정</summary>
+      <div class="ed-form" id="tourForm"></div>
+    </details>
+    <section class="ed-sec">
+      <div class="ed-sec-head">
+        <h3>장면 <span id="sceneCount"></span></h3>
+      </div>
+      <div class="ed-add-scene">
+        <label class="ed-filebtn">+ 360° 사진<input type="file" id="fPano" accept="image/*" multiple hidden></label>
+        <label class="ed-filebtn ed-ghost">+ 평면 이미지(지도 등)<input type="file" id="fFlat" accept="image/*" multiple hidden></label>
+      </div>
+      <ul id="sceneList" class="ed-scene-list"></ul>
+    </section>
+    <section class="ed-sec">
+      <div class="ed-sec-head"><h3>점검 <span id="issueCount"></span></h3></div>
+      <ul id="issueList" class="ed-issues"></ul>
+    </section>
+  </aside>
+
+  <!-- 가운데: 장면 화면 -->
+  <section class="ed-center">
+    <div class="ed-toolbar" id="toolbar">
+      <span class="ed-tb-label">핫스팟 추가</span>
+      <button data-add="scene" class="ed-tb ed-tb-scene" title="다른 장면으로 이동">➜ 장면 이동</button>
+      <button data-add="info" class="ed-tb ed-tb-info" title="누르면 설명 카드가 열림">i 정보 카드</button>
+      <button data-add="quiz" class="ed-tb ed-tb-quiz" title="누르면 퀴즈가 열림">? 퀴즈</button>
+      <button data-add="link" class="ed-tb ed-tb-link" title="외부 사이트(시뮬레이션 등) 열기">↗ 링크</button>
+      <button data-add="panel-image" class="ed-tb" title="장면 안에 붙는 이미지 판">▣ 이미지 패널</button>
+      <button data-add="panel-text" class="ed-tb" title="장면 안에 붙는 글 판">T 글 패널</button>
+      <span class="ed-tb-sep"></span>
+      <button id="bSetView" class="ed-tb" title="지금 보고 있는 방향을 이 장면의 시작 방향으로">◎ 현재 시점을 시작 시점으로</button>
+    </div>
+    <div class="ed-hint" id="hint" hidden></div>
+    <div class="ed-stage" id="stage"></div>
+  </section>
+
+  <!-- 오른쪽: 속성 -->
+  <aside class="ed-right" id="inspector"></aside>
+</main>
+
+<div class="ed-modal" id="modal" hidden>
+  <div class="ed-modal-card">
+    <button class="ed-modal-x" id="modalX" title="닫기">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="ed-preview" id="preview" hidden>
+  <button class="ed-preview-x" id="previewX">편집으로 돌아가기</button>
+  <div id="previewBox"></div>
+</div>
+<input type="file" id="fAny" hidden>
+
+<script src="assets/vendor/pannellum.js"></script>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="assets/js/tourplayer.js"></script>
+<script src="assets/js/editor.js"></script>
+</body>
+</html>

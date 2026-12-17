@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가상 답사</title>
+<link rel="stylesheet" href="assets/vendor/pannellum.css">
+<link rel="stylesheet" href="assets/css/player.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d10; }
+  #player { position: fixed; inset: 0; }
+  .msg { position: fixed; inset: 0; display: grid; place-items: center; color: #cfd6de; font: 16px/1.7 system-ui, sans-serif; text-align: center; padding: 20px; }
+  .msg a { color: #ffb020; }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script src="assets/vendor/pannellum.js"></script>
+<script src="assets/js/tourplayer.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  const id = (q.get('tour') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const box = document.getElementById('player');
+  const fail = (m) => { box.innerHTML = '<div class="msg"><div>' + m + '<br><a href="./">목록으로</a></div></div>'; };
+  if (!id) return fail('투어가 지정되지 않았어요.');
+  const base = 'tours/' + id + '/';
+  try {
+    const r = await fetch(base + 'tour.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const tour = await r.json();
+    document.title = tour.title || '가상 답사';
+    const player = new TourPlayer(box, tour, {
+      resolve: (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : base + p),
+      skipIntro: q.get('intro') === '0',
+      onSceneChange: (sid) => {
+        const u = new URL(location.href);
+        u.searchParams.set('scene', sid);
+        history.replaceState(null, '', u);
+      }
+    });
+    player.start(q.get('scene'));
+  } catch (e) {
+    fail('투어(' + id + ')를 불러오지 못했어요.');
+  }
+})();
+</script>
+</body>
+</html>

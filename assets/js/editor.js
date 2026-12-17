@@ -1,0 +1,929 @@
+/* 가상 답사 편집기 */
+(function () {
+  'use strict';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = TourPlayer.esc;
+  const uid = () => Math.random().toString(36).slice(2, 8);
+
+  const TYPE_NAME = { scene: '장면 이동', info: '정보 카드', quiz: '퀴즈', link: '링크', panel: '패널' };
+  const TYPE_ICON = { scene: '➜', info: 'i', quiz: '?', link: '↗', panel: '▣' };
+
+  const S = {
+    tour: null,
+    files: new Map(),   // 경로 → Blob (편집기에서 새로 올린 파일)
+    urls: new Map(),    // 경로 → objectURL
+    baseUrl: '',        // 사이트에서 불러온 투어의 폴더 주소
+    sceneId: null,
+    hsId: null,
+    addMode: null,      // { type, preset }
+    repickId: null,
+    player: null
+  };
+
+  /* ============ 저장소 (IndexedDB: 작업 자동 저장) ============ */
+  const DB = {
+    _db: null,
+    open() {
+      if (this._db) return Promise.resolve(this._db);
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('vtour-editor', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this._db = r.result; res(r.result); };
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async tx(mode, fn) {
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const t = db.transaction('kv', mode);
+        const out = fn(t.objectStore('kv'));
+        t.oncomplete = () => res(out && out.result);
+        t.onerror = () => rej(t.error);
+      });
+    },
+    put(k, v) { return this.tx('readwrite', (s) => s.put(v, k)); },
+    get(k) { return this.tx('readonly', (s) => s.get(k)); },
+    clear() { return this.tx('readwrite', (s) => s.clear()); }
+  };
+
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        await DB.put('draft', { tour: S.tour, baseUrl: S.baseUrl, paths: Array.from(S.files.keys()), sceneId: S.sceneId, savedAt: Date.now() });
+        setStatus('자동 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
+      } catch (e) {
+        setStatus('자동 저장 실패: ' + e.message);
+      }
+    }, 600);
+  }
+
+  /* ============ 파일 경로 ============ */
+  function resolve(p) {
+    if (!p) return '';
+    if (/^(https?:|data:|blob:)/.test(p)) return p;
+    if (S.files.has(p)) {
+      if (!S.urls.has(p)) S.urls.set(p, URL.createObjectURL(S.files.get(p)));
+      return S.urls.get(p);
+    }
+    return S.baseUrl + p;
+  }
+  function putFile(path, blob) {
+    if (S.urls.has(path)) { URL.revokeObjectURL(S.urls.get(path)); S.urls.delete(path); }
+    S.files.set(path, blob);
+    DB.put('file:' + path, blob).catch(() => {});
+  }
+  function resetFiles() {
+    S.urls.forEach((u) => URL.revokeObjectURL(u));
+    S.urls.clear();
+    S.files.clear();
+  }
+  function extOf(blob, fallback) {
+    const t = (blob.type || '').toLowerCase();
+    if (t.includes('png')) return 'png';
+    if (t.includes('jpeg') || t.includes('jpg')) return 'jpg';
+    if (t.includes('webp')) return 'webp';
+    if (t.includes('mpeg') || t.includes('mp3')) return 'mp3';
+    if (t.includes('ogg')) return 'ogg';
+    if (t.includes('wav')) return 'wav';
+    if (t.includes('mp4') || t.includes('m4a') || t.includes('aac')) return 'm4a';
+    return fallback;
+  }
+  const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/mp4', json: 'application/json' };
+
+  /* ============ 이미지 처리 ============ */
+  function maxWidth() { return Number(localStorage.getItem('vtour-maxw') || 8192); }
+
+  async function processImage(file, maxW, keepPng) {
+    const bmp = await createImageBitmap(file);
+    const w = bmp.width, h = bmp.height;
+    const isJpg = /jpe?g/i.test(file.type);
+    const isPng = /png/i.test(file.type);
+    if (w <= maxW && (isJpg || (keepPng && isPng))) { bmp.close(); return { blob: file, w, h }; }
+    const s = Math.min(1, maxW / w);
+    const W = Math.round(w * s), H = Math.round(h * s);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, W, H);
+    bmp.close();
+    const type = keepPng && isPng ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise((r) => c.toBlob(r, type, 0.88));
+    return { blob, w: W, h: H };
+  }
+
+  async function makeThumb(blob, type) {
+    const bmp = await createImageBitmap(blob);
+    const W = 400, H = 240;
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+    if (type === 'pano') { sx = bmp.width * 0.25; sw = bmp.width * 0.5; sy = bmp.height * 0.2; sh = bmp.height * 0.6; }
+    const r = Math.max(W / sw, H / sh);
+    const cw = W / r, ch = H / r;
+    sx += (sw - cw) / 2; sy += (sh - ch) / 2;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, sx, sy, cw, ch, 0, 0, W, H);
+    bmp.close();
+    return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.8));
+  }
+
+  /* ============ 상태 표시 ============ */
+  function setStatus(t) { $('#status').textContent = t || ''; }
+
+  /* ============ 투어 만들기/불러오기 ============ */
+  function blankTour() {
+    return { version: 1, id: 'new-tour', title: '새 가상 답사', description: '', firstScene: null, bgm: '', map: { image: '' }, scenes: [] };
+  }
+
+  function normalize(t) {
+    t.scenes = t.scenes || [];
+    t.map = t.map || { image: '' };
+    t.scenes.forEach((s) => { s.type = s.type || 'pano'; s.hotspots = s.hotspots || []; });
+    return t;
+  }
+
+  async function setTour(tour, baseUrl, keepFiles) {
+    if (!keepFiles) resetFiles();
+    S.tour = normalize(tour);
+    S.baseUrl = baseUrl || '';
+    S.hsId = null;
+    S.addMode = null;
+    S.repickId = null;
+    S.sceneId = null;
+    if (S.player) S.player.sceneId = null;
+    renderAll();
+    const first = S.tour.scenes.find((s) => s.id === S.tour.firstScene) || S.tour.scenes[0];
+    selectScene(first ? first.id : null);
+  }
+
+  async function newTour() {
+    if (S.tour && S.tour.scenes.length && !confirm('지금 작업 중인 투어를 닫고 새로 만들까요?\n(내보내지 않은 내용은 사라져요)')) return;
+    await DB.clear();
+    await setTour(blankTour(), '');
+    $('#secTour').open = true;
+    scheduleSave();
+  }
+
+  async function restoreDraft(d) {
+    resetFiles();
+    for (const p of d.paths || []) {
+      const b = await DB.get('file:' + p);
+      if (b) S.files.set(p, b);
+    }
+    await setTour(d.tour, d.baseUrl, true);
+    if (d.sceneId && getScene(d.sceneId)) selectScene(d.sceneId);
+    setStatus('저장된 작업을 불러왔어요.');
+  }
+
+  function openDialog() {
+    modal('<h2>투어 불러오기</h2>' +
+      '<div class="ed-choicebox">' +
+      '<button id="oSite"><b>이 사이트에 올라가 있는 투어 고치기</b><span>tours 폴더에 있는 투어 목록에서 고릅니다.</span></button>' +
+      '<label class="ed-filebtn ed-ghost" style="padding:12px 14px"><b style="display:block;font-size:15px">내보낸 zip 파일 열기</b><span class="ed-muted">편집기에서 내보낸 zip을 다시 엽니다.</span><input type="file" id="oZip" accept=".zip" hidden></label>' +
+      '</div><div id="siteList" style="margin-top:12px"></div>');
+    $('#oSite').onclick = async () => {
+      const box = $('#siteList');
+      box.innerHTML = '<span class="ed-muted">목록을 불러오는 중…</span>';
+      try {
+        const list = await (await fetch('tours/index.json', { cache: 'no-cache' })).json();
+        box.innerHTML = '<div class="ed-choicebox">' + list.map((t) =>
+          '<button data-id="' + esc(t.id) + '"><b>' + esc(t.title) + '</b><span>tours/' + esc(t.id) + '</span></button>').join('') + '</div>';
+        $$('button[data-id]', box).forEach((b) => b.onclick = () => loadFromSite(b.dataset.id));
+      } catch (e) {
+        box.innerHTML = '<span class="ed-muted">tours/index.json을 불러오지 못했어요. (내 컴퓨터에서 파일을 바로 열면 안 되고, 웹 서버나 GitHub Pages에서 열어야 해요)</span>';
+      }
+    };
+    $('#oZip').onchange = (e) => { if (e.target.files[0]) loadZip(e.target.files[0]); };
+  }
+
+  async function loadFromSite(id) {
+    if (S.tour && S.tour.scenes.length && !confirm('지금 작업 중인 투어를 닫고 불러올까요?')) return;
+    try {
+      const base = 'tours/' + id + '/';
+      const tour = await (await fetch(base + 'tour.json', { cache: 'no-cache' })).json();
+      tour.id = tour.id || id;
+      await DB.clear();
+      await setTour(tour, base);
+      closeModal();
+      scheduleSave();
+      setStatus('"' + tour.title + '"을(를) 불러왔어요.');
+    } catch (e) {
+      alert('투어를 불러오지 못했어요: ' + e.message);
+    }
+  }
+
+  async function loadZip(file) {
+    if (S.tour && S.tour.scenes.length && !confirm('지금 작업 중인 투어를 닫고 zip을 열까요?')) return;
+    try {
+      setStatus('zip 여는 중…');
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.values(zip.files).filter((f) => !f.dir);
+      const tj = entries.filter((f) => /(^|\/)tour\.json$/.test(f.name)).sort((a, b) => a.name.length - b.name.length)[0];
+      if (!tj) throw new Error('zip 안에 tour.json이 없어요.');
+      const prefix = tj.name.slice(0, tj.name.length - 'tour.json'.length);
+      const tour = JSON.parse(await tj.async('string'));
+      await DB.clear();
+      resetFiles();
+      for (const f of entries) {
+        if (f === tj || !f.name.startsWith(prefix)) continue;
+        const p = f.name.slice(prefix.length);
+        const ext = (p.split('.').pop() || '').toLowerCase();
+        const blob = new Blob([await f.async('arraybuffer')], { type: MIME[ext] || '' });
+        putFile(p, blob);
+      }
+      await setTour(tour, '', true);
+      closeModal();
+      scheduleSave();
+      setStatus('zip을 열었어요.');
+    } catch (e) {
+      alert('zip을 열지 못했어요: ' + e.message);
+      setStatus('');
+    }
+  }
+
+  /* ============ 장면 ============ */
+  function getScene(id) { return S.tour ? S.tour.scenes.find((s) => s.id === id) || null : null; }
+  function curScene() { return getScene(S.sceneId); }
+  function curHs() { const s = curScene(); return s ? s.hotspots.find((h) => h.id === S.hsId) || null : null; }
+  function newId(prefix, exists) { let id; do { id = prefix + uid(); } while (exists(id)); return id; }
+
+  async function addScenes(files, type) {
+    if (!S.tour) return;
+    let last = null;
+    const list = Array.from(files);
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      setStatus('사진 처리 중… (' + (i + 1) + '/' + list.length + ') ' + f.name);
+      try {
+        const id = newId('s', getScene);
+        const { blob, w, h } = await processImage(f, type === 'flat' ? 4096 : maxWidth(), type === 'flat');
+        const path = 'images/' + id + '.' + extOf(blob, 'jpg');
+        putFile(path, blob);
+        const tpath = 'thumbs/' + id + '.jpg';
+        putFile(tpath, await makeThumb(blob, type));
+        const sc = { id, type, title: f.name.replace(/\.[^.]+$/, ''), panorama: path, thumb: tpath, hotspots: [] };
+        if (type === 'pano') sc.view = { pitch: 0, yaw: 0, hfov: 100 };
+        S.tour.scenes.push(sc);
+        if (!getScene(S.tour.firstScene)) S.tour.firstScene = id;
+        if (type === 'pano' && Math.abs(w / h - 2) > 0.05) {
+          alert('"' + f.name + '"은(는) 가로:세로가 2:1이 아니에요 (' + w + '×' + h + ').\n360° 사진(정방형 파노라마)이 맞는지 확인해 주세요.');
+        }
+        last = id;
+      } catch (e) {
+        alert('"' + f.name + '"을(를) 처리하지 못했어요: ' + e.message);
+      }
+    }
+    setStatus('');
+    changed();
+    if (last) selectScene(last);
+  }
+
+  async function replaceSceneImage(sc, file) {
+    setStatus('사진 처리 중…');
+    const { blob } = await processImage(file, sc.type === 'flat' ? 4096 : maxWidth(), sc.type === 'flat');
+    const v = uid();
+    sc.panorama = 'images/' + sc.id + '-' + v + '.' + extOf(blob, 'jpg');
+    putFile(sc.panorama, blob);
+    sc.thumb = 'thumbs/' + sc.id + '-' + v + '.jpg';
+    putFile(sc.thumb, await makeThumb(blob, sc.type));
+    setStatus('');
+    changed();
+    selectScene(sc.id, true);
+  }
+
+  function deleteScene(sc) {
+    const refs = S.tour.scenes.reduce((n, s) => n + s.hotspots.filter((h) => h.type === 'scene' && h.target === sc.id).length, 0);
+    if (!confirm('"' + sc.title + '" 장면을 삭제할까요?' + (refs ? '\n이 장면으로 가는 이동 핫스팟 ' + refs + '개는 목적지가 비게 돼요.' : ''))) return;
+    const i = S.tour.scenes.indexOf(sc);
+    S.tour.scenes.splice(i, 1);
+    if (S.tour.firstScene === sc.id) S.tour.firstScene = (S.tour.scenes[0] || {}).id || null;
+    changed();
+    const next = S.tour.scenes[Math.min(i, S.tour.scenes.length - 1)];
+    selectScene(next ? next.id : null);
+  }
+
+  function moveScene(sc, d) {
+    const a = S.tour.scenes, i = a.indexOf(sc), j = i + d;
+    if (j < 0 || j >= a.length) return;
+    a.splice(i, 1);
+    a.splice(j, 0, sc);
+    changed();
+    renderSceneList();
+  }
+
+  function selectScene(id, force) {
+    const same = id === S.sceneId;
+    S.sceneId = id;
+    S.hsId = null;
+    cancelAdd();
+    renderSceneList();
+    renderInspector();
+    if (!S.player) return;
+    S.player.selectedId = null;
+    if (!id) { S.player.stage.innerHTML = '<div class="tp-empty">왼쪽에서 <b>&nbsp;+ 360° 사진&nbsp;</b>을 눌러 장면을 추가하세요.</div>'; S.player.sceneId = null; return; }
+    if (!same || force || !S.player.sceneId) S.player.loadScene(id);
+    else S.player.refreshHotspots();
+  }
+
+  /* ============ 핫스팟 ============ */
+  function startAdd(kind) {
+    const s = curScene();
+    if (!s) { alert('먼저 장면을 추가하세요.'); return; }
+    if (kind === 'panel-image') {
+      pickFile('image/*', async (f) => {
+        setStatus('이미지 처리 중…');
+        const { blob } = await processImage(f, 2048, true);
+        const path = 'media/' + uid() + '.' + extOf(blob, 'jpg');
+        putFile(path, blob);
+        setStatus('');
+        beginPick({ type: 'panel', preset: { image: path, width: 360, label: f.name.replace(/\.[^.]+$/, '') } }, '이미지 패널');
+      });
+      return;
+    }
+    if (kind === 'panel-text') return beginPick({ type: 'panel', preset: { text: '설명을 입력하세요', width: 320 } }, '글 패널');
+    beginPick({ type: kind, preset: {} }, TYPE_NAME[kind]);
+  }
+
+  function beginPick(mode, name) {
+    S.addMode = mode;
+    S.repickId = null;
+    $$('.ed-tb').forEach((b) => b.classList.remove('ed-on'));
+    const btn = $('.ed-tb[data-add="' + (mode.type === 'panel' ? (mode.preset.image ? 'panel-image' : 'panel-text') : mode.type) + '"]');
+    if (btn) btn.classList.add('ed-on');
+    showHint('사진에서 [' + name + ']을(를) 놓을 곳을 클릭하세요. (Esc: 취소)');
+  }
+
+  function showHint(t) {
+    $('#hint').hidden = !t;
+    $('#hint').textContent = t || '';
+    $('#stage').classList.toggle('ed-picking', !!t);
+  }
+
+  function cancelAdd() {
+    S.addMode = null;
+    S.repickId = null;
+    $$('.ed-tb').forEach((b) => b.classList.remove('ed-on'));
+    showHint('');
+  }
+
+  function defaults(type) {
+    const others = S.tour.scenes.filter((s) => s.id !== S.sceneId);
+    switch (type) {
+      case 'scene': return { label: '', target: others[0] ? others[0].id : '' };
+      case 'info': return { label: '', title: '', text: '', image: '' };
+      case 'quiz': return { label: '', question: '', choices: ['', '', ''], answer: 0, explanation: '' };
+      case 'link': return { label: '', url: '' };
+      default: return {};
+    }
+  }
+
+  function onPick(coords) {
+    const s = curScene();
+    if (!s) return;
+    if (S.repickId) {
+      const h = s.hotspots.find((x) => x.id === S.repickId);
+      if (h) Object.assign(h, coords);
+      cancelAdd();
+      changed();
+      S.player.refreshHotspots();
+      return;
+    }
+    if (!S.addMode) return;
+    const h = Object.assign({ id: newId('h', (id) => S.tour.scenes.some((sc) => sc.hotspots.some((x) => x.id === id))), type: S.addMode.type },
+      coords, defaults(S.addMode.type), S.addMode.preset);
+    if (h.type === 'scene' && h.target) h.label = (getScene(h.target) || {}).title || '';
+    s.hotspots.push(h);
+    cancelAdd();
+    changed();
+    selectHs(h.id);
+  }
+
+  function selectHs(id) {
+    S.hsId = id;
+    S.player.selectedId = id;
+    S.player.refreshHotspots();
+    renderInspector();
+  }
+
+  function deleteHs(h) {
+    const s = curScene();
+    s.hotspots.splice(s.hotspots.indexOf(h), 1);
+    S.hsId = null;
+    S.player.selectedId = null;
+    S.player.refreshHotspots();
+    changed();
+    renderInspector();
+  }
+
+  /* ============ 변경 처리 ============ */
+  let refreshTimer = null;
+  function changed(opts) {
+    renderIssues();
+    scheduleSave();
+    if (opts && opts.hotspots) {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => S.player && S.player.refreshHotspots(), 250);
+    }
+    if (opts && opts.list) renderSceneList();
+  }
+
+  /* ============ 점검 ============ */
+  function validate() {
+    const t = S.tour, out = [];
+    if (!t) return out;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(t.id || '')) out.push({ level: 'error', msg: '투어 폴더 이름은 영어 소문자·숫자·하이픈(-)만 쓸 수 있어요.', tour: true });
+    if (!t.title) out.push({ level: 'warn', msg: '투어 제목이 없어요.', tour: true });
+    if (!t.scenes.length) { out.push({ level: 'warn', msg: '장면이 없어요.' }); return out; }
+    if (!getScene(t.firstScene)) out.push({ level: 'error', msg: '첫 장면이 지정되지 않았어요.' });
+    const ids = new Set(t.scenes.map((s) => s.id));
+    t.scenes.forEach((s) => {
+      const name = '<b>' + esc(s.title || '(제목 없음)') + '</b>: ';
+      if (!s.title) out.push({ level: 'warn', sceneId: s.id, msg: name + '장면 제목이 없어요.' });
+      s.hotspots.forEach((h) => {
+        const where = { sceneId: s.id, hsId: h.id };
+        if (h.type === 'scene' && (!h.target || !ids.has(h.target))) out.push(Object.assign({ level: 'error', msg: name + '이동 핫스팟 "' + esc(h.label || '') + '"의 목적지 장면이 없어요.' }, where));
+        if (h.type === 'scene' && h.target === s.id) out.push(Object.assign({ level: 'warn', msg: name + '이동 핫스팟이 자기 자신을 가리켜요.' }, where));
+        if (h.type === 'quiz') {
+          const filled = (h.choices || []).filter((c) => String(c).trim());
+          if (!String(h.question || '').trim()) out.push(Object.assign({ level: 'error', msg: name + '퀴즈 질문이 비어 있어요.' }, where));
+          if (filled.length < 2) out.push(Object.assign({ level: 'error', msg: name + '퀴즈 보기가 2개보다 적어요.' }, where));
+          if (!String((h.choices || [])[h.answer] || '').trim()) out.push(Object.assign({ level: 'error', msg: name + '퀴즈 정답이 비어 있는 보기로 지정돼 있어요.' }, where));
+        }
+        if (h.type === 'link' && !/^https?:\/\//.test(h.url || '')) out.push(Object.assign({ level: 'error', msg: name + '링크 주소가 없거나 http로 시작하지 않아요.' }, where));
+        if (h.type === 'info' && !h.title && !h.text && !h.image) out.push(Object.assign({ level: 'warn', msg: name + '정보 카드 내용이 비어 있어요.' }, where));
+      });
+      if (t.scenes.length > 1 && !s.hotspots.some((h) => h.type === 'scene' && ids.has(h.target) && h.target !== s.id)) {
+        out.push({ level: 'warn', sceneId: s.id, msg: name + '다른 장면으로 나가는 핫스팟이 없어요 (막다른 장면).' });
+      }
+      if (t.map && t.map.image && !s.mapPos && s.type === 'pano') {
+        out.push({ level: 'info', sceneId: s.id, msg: name + '미니맵 위치가 없어요.' });
+      }
+    });
+    // 첫 장면에서 이동 핫스팟으로 갈 수 있는지
+    if (getScene(t.firstScene)) {
+      const seen = new Set([t.firstScene]), q = [t.firstScene];
+      while (q.length) {
+        const s = getScene(q.shift());
+        s.hotspots.forEach((h) => { if (h.type === 'scene' && ids.has(h.target) && !seen.has(h.target)) { seen.add(h.target); q.push(h.target); } });
+      }
+      t.scenes.filter((s) => !seen.has(s.id)).forEach((s) => out.push({
+        level: 'warn', sceneId: s.id, msg: '<b>' + esc(s.title || '(제목 없음)') + '</b>: 첫 장면에서 이동 핫스팟으로 갈 수 없어요 (장면 목록으로만 들어갈 수 있음).'
+      }));
+    }
+    return out;
+  }
+
+  function renderIssues() {
+    const list = validate().filter((i) => i.level !== 'info' || true);
+    const order = { error: 0, warn: 1, info: 2 };
+    list.sort((a, b) => order[a.level] - order[b.level]);
+    const errs = list.filter((i) => i.level === 'error').length;
+    const warns = list.filter((i) => i.level === 'warn').length;
+    $('#issueCount').textContent = errs + warns ? '(오류 ' + errs + ' · 주의 ' + warns + ')' : '';
+    const ul = $('#issueList');
+    if (!list.length) { ul.innerHTML = '<li class="ed-issue ok">문제가 없어요.</li>'; return; }
+    ul.innerHTML = list.map((i, k) => '<li class="ed-issue ' + (i.level === 'info' ? 'warn' : i.level) + '" data-k="' + k + '">' + i.msg + '</li>').join('');
+    $$('.ed-issue', ul).forEach((li) => li.onclick = () => {
+      const i = list[Number(li.dataset.k)];
+      if (i.tour) { $('#secTour').open = true; return; }
+      if (i.sceneId) {
+        if (i.sceneId !== S.sceneId) selectScene(i.sceneId);
+        if (i.hsId) selectHs(i.hsId);
+      }
+    });
+    renderSceneList();
+  }
+
+  /* ============ 화면 그리기 ============ */
+  function renderAll() {
+    renderTourForm();
+    renderSceneList();
+    renderIssues();
+    renderInspector();
+  }
+
+  function field(label, inner, help) {
+    return '<label class="ed-field"><span>' + label + '</span>' + inner + (help ? '<small>' + help + '</small>' : '') + '</label>';
+  }
+
+  function renderTourForm() {
+    const t = S.tour;
+    const box = $('#tourForm');
+    box.innerHTML =
+      field('투어 제목', '<input type="text" data-k="title" value="' + esc(t.title) + '">') +
+      field('폴더 이름 (영어)', '<input type="text" data-k="id" value="' + esc(t.id) + '">', '주소에 쓰여요: viewer.html?tour=<b id="idPrev">' + esc(t.id) + '</b>') +
+      field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
+      '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
+      '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
+      field('업로드할 때 360° 사진 최대 가로 크기',
+        '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
+        '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
+    $('#maxW').value = String(maxWidth());
+    $('#maxW').onchange = (e) => localStorage.setItem('vtour-maxw', e.target.value);
+    $$('[data-k]', box).forEach((inp) => inp.oninput = () => {
+      let v = inp.value;
+      if (inp.dataset.k === 'id') { v = v.toLowerCase().replace(/[^a-z0-9-]/g, '-'); }
+      t[inp.dataset.k] = v;
+      if (inp.dataset.k === 'id') $('#idPrev').textContent = v;
+      changed();
+    });
+    // 배경음악
+    const bgm = $('#bgmBox');
+    bgm.innerHTML = (t.bgm ? '<audio controls src="' + esc(resolve(t.bgm)) + '"></audio><button class="ed-danger" id="bgmDel">삭제</button>' : '<span class="ed-muted">없음</span>') +
+      '<label class="ed-filebtn ed-ghost">' + (t.bgm ? '바꾸기' : '파일 선택') + '<input type="file" accept="audio/*" hidden></label>';
+    $('input', bgm).onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      t.bgm = 'audio/bgm-' + uid() + '.' + extOf(f, 'mp3');
+      putFile(t.bgm, f);
+      changed();
+      renderTourForm();
+    };
+    if ($('#bgmDel')) $('#bgmDel').onclick = () => { t.bgm = ''; changed(); renderTourForm(); };
+    // 미니맵
+    const mb = $('#mapBox');
+    mb.innerHTML = (t.map.image ? '<img src="' + esc(resolve(t.map.image)) + '" alt=""><button class="ed-danger" id="mapDel">삭제</button>' : '<span class="ed-muted">없음</span>') +
+      '<label class="ed-filebtn ed-ghost">' + (t.map.image ? '바꾸기' : '파일 선택') + '<input type="file" accept="image/*" hidden></label>';
+    $('input', mb).onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const { blob } = await processImage(f, 1600, true);
+      t.map.image = 'media/map-' + uid() + '.' + extOf(blob, 'jpg');
+      putFile(t.map.image, blob);
+      changed();
+      renderTourForm();
+      renderInspector();
+    };
+    if ($('#mapDel')) $('#mapDel').onclick = () => {
+      if (!confirm('미니맵을 삭제할까요? (장면별 지도 위치도 지워져요)')) return;
+      t.map.image = '';
+      t.scenes.forEach((s) => delete s.mapPos);
+      changed();
+      renderTourForm();
+      renderInspector();
+    };
+  }
+
+  function renderSceneList() {
+    if (!S.tour) return;
+    const issues = validate();
+    const ul = $('#sceneList');
+    $('#sceneCount').textContent = S.tour.scenes.length ? '(' + S.tour.scenes.length + ')' : '';
+    ul.innerHTML = S.tour.scenes.map((s, i) => {
+      const bad = issues.some((x) => x.sceneId === s.id && (x.level === 'error' || x.level === 'warn'));
+      return '<li class="ed-scene-item' + (s.id === S.sceneId ? ' ed-active' : '') + '" data-id="' + s.id + '">' +
+        (s.thumb ? '<img src="' + esc(resolve(s.thumb)) + '" alt="">' : '<div class="ed-noimg"></div>') +
+        '<div style="min-width:0"><div class="ed-scene-name">' + esc(s.title || '(제목 없음)') + '</div><div class="ed-badges">' +
+        (s.id === S.tour.firstScene ? '<span class="ed-badge first">첫 장면</span>' : '') +
+        (s.type === 'flat' ? '<span class="ed-badge">평면</span>' : '') +
+        '<span class="ed-badge">핫스팟 ' + s.hotspots.length + '</span>' +
+        (bad ? '<span class="ed-badge warn">확인</span>' : '') +
+        '</div></div>' +
+        '<div class="ed-move"><button data-mv="-1" ' + (i === 0 ? 'disabled' : '') + ' title="위로">▲</button><button data-mv="1" ' + (i === S.tour.scenes.length - 1 ? 'disabled' : '') + ' title="아래로">▼</button></div></li>';
+    }).join('');
+    $$('.ed-scene-item', ul).forEach((li) => {
+      li.onclick = (e) => {
+        const mv = e.target.closest('[data-mv]');
+        const sc = getScene(li.dataset.id);
+        if (mv) { e.stopPropagation(); moveScene(sc, Number(mv.dataset.mv)); return; }
+        if (li.dataset.id !== S.sceneId || S.hsId) selectScene(li.dataset.id);
+      };
+    });
+  }
+
+  function renderInspector() {
+    const box = $('#inspector');
+    const s = curScene();
+    if (!S.tour) { box.innerHTML = ''; return; }
+    if (!s) { box.innerHTML = '<p class="ed-muted">장면을 추가하거나 고르면 여기에서 설정할 수 있어요.</p>'; return; }
+    const h = curHs();
+    if (h) renderHsForm(box, s, h);
+    else renderSceneForm(box, s);
+  }
+
+  function hsSummary(h) {
+    if (h.type === 'scene') return (h.label || '') + ' → ' + ((getScene(h.target) || {}).title || '목적지 없음');
+    if (h.type === 'quiz') return h.question || h.label || '(질문 없음)';
+    if (h.type === 'info') return h.title || h.label || '(제목 없음)';
+    if (h.type === 'link') return h.label || h.url || '(주소 없음)';
+    if (h.type === 'panel') return h.image ? '이미지 패널 ' + (h.label || '') : (h.text || '').slice(0, 30);
+    return '';
+  }
+
+  function renderSceneForm(box, s) {
+    const t = S.tour;
+    const v = s.view || {};
+    box.innerHTML =
+      '<h3 class="ed-insp-title">장면 설정 <span class="ed-type">' + (s.type === 'flat' ? '평면 이미지' : '360°') + '</span></h3>' +
+      '<div class="ed-form">' +
+      field('장면 제목', '<input type="text" id="scTitle" value="' + esc(s.title) + '">') +
+      (s.type === 'pano' ? '<div class="ed-field"><span>시작 시점</span><div class="ed-muted">좌우 ' + Math.round(v.yaw || 0) + '° · 위아래 ' + Math.round(v.pitch || 0) + '° · 확대 ' + Math.round(v.hfov || 100) + '</div><small>사진을 돌려 원하는 방향을 보고, 위쪽 [◎ 현재 시점을 시작 시점으로]를 누르세요.</small></div>' : '') +
+      '<div class="ed-field"><span>음성 설명 (선택)</span><div class="ed-media" id="audBox"></div><small>장면에 들어오면 [▶ 음성 설명] 버튼이 나와요.</small></div>' +
+      (t.map.image && s.type === 'pano' ? '<div class="ed-field"><span>미니맵 위치</span><div class="ed-row"><span class="ed-muted">' + (s.mapPos ? '지정됨' : '없음') + '</span><button id="scMap">지도에서 지정</button>' + (s.mapPos ? '<button id="scMapDel">지우기</button>' : '') + '</div></div>' : '') +
+      '<div class="ed-row">' +
+      (t.firstScene !== s.id ? '<button id="scFirst">첫 장면으로 지정</button>' : '<span class="ed-badge first">첫 장면</span>') +
+      '<label class="ed-filebtn ed-ghost">사진 바꾸기<input type="file" id="scReplace" accept="image/*" hidden></label>' +
+      '<button class="ed-danger" id="scDel">장면 삭제</button></div>' +
+      '</div><hr class="ed-divider">' +
+      '<h3 class="ed-insp-title">핫스팟 <span class="ed-type">' + s.hotspots.length + '</span></h3>' +
+      (s.hotspots.length ? '<ul class="ed-hs-list">' + s.hotspots.map((h) =>
+        '<li class="ed-hs-item" data-id="' + h.id + '"><span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span><span class="ed-hs-text">' + esc(hsSummary(h)) + '</span></li>').join('') + '</ul>'
+        : '<p class="ed-muted">위쪽 [핫스팟 추가] 버튼을 누른 뒤 사진에서 위치를 클릭하세요.</p>');
+
+    $('#scTitle').oninput = (e) => { s.title = e.target.value; changed({ list: true }); };
+    $('#scDel').onclick = () => deleteScene(s);
+    $('#scReplace').onchange = (e) => { if (e.target.files[0]) replaceSceneImage(s, e.target.files[0]); };
+    if ($('#scFirst')) $('#scFirst').onclick = () => { t.firstScene = s.id; changed({ list: true }); renderInspector(); };
+    if ($('#scMap')) $('#scMap').onclick = () => mapPicker(s);
+    if ($('#scMapDel')) $('#scMapDel').onclick = () => { delete s.mapPos; changed(); renderInspector(); };
+    const aud = $('#audBox');
+    aud.innerHTML = (s.audio ? '<audio controls src="' + esc(resolve(s.audio)) + '"></audio><button class="ed-danger" id="audDel">삭제</button>' : '<span class="ed-muted">없음</span>') +
+      '<label class="ed-filebtn ed-ghost">' + (s.audio ? '바꾸기' : '파일 선택') + '<input type="file" accept="audio/*" hidden></label>';
+    $('input', aud).onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      s.audio = 'audio/' + s.id + '-' + uid() + '.' + extOf(f, 'mp3');
+      putFile(s.audio, f);
+      changed();
+      renderInspector();
+    };
+    if ($('#audDel')) $('#audDel').onclick = () => { delete s.audio; changed(); renderInspector(); };
+    $$('.ed-hs-item', box).forEach((li) => li.onclick = () => {
+      const h = s.hotspots.find((x) => x.id === li.dataset.id);
+      selectHs(h.id);
+      if (h.pitch != null) S.player.lookAt(h.pitch, h.yaw);
+    });
+  }
+
+  function renderHsForm(box, s, h) {
+    const sceneOpts = S.tour.scenes.map((sc) => '<option value="' + sc.id + '"' + (sc.id === h.target ? ' selected' : '') + '>' + esc(sc.title || sc.id) + (sc.id === s.id ? ' (현재 장면)' : '') + '</option>').join('');
+    let body = '';
+    if (h.type !== 'panel') {
+      body += field('사진에 보이는 글자', '<textarea data-k="label" rows="2">' + esc(h.label) + '</textarea>', '아이콘 아래에 나와요. 줄바꿈 가능.');
+    }
+    if (h.type === 'scene') {
+      body += field('이동할 장면', '<select data-k="target"><option value="">— 고르세요 —</option>' + sceneOpts + '</select>');
+    } else if (h.type === 'info') {
+      body += field('카드 제목', '<input type="text" data-k="title" value="' + esc(h.title) + '">') +
+        field('카드 내용', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>') +
+        '<div class="ed-field"><span>카드 사진 (선택)</span><div class="ed-media" id="hsImg"></div></div>';
+    } else if (h.type === 'quiz') {
+      body += field('질문', '<textarea data-k="question" rows="3">' + esc(h.question) + '</textarea>') +
+        '<div class="ed-field"><span>보기 (동그라미 = 정답)</span><div id="choices" style="display:grid;gap:6px"></div><div><button id="addChoice">+ 보기 추가</button></div></div>' +
+        field('해설', '<textarea data-k="explanation" rows="3">' + esc(h.explanation) + '</textarea>', '답을 고르면 정답과 함께 보여요.');
+    } else if (h.type === 'link') {
+      body += field('주소 (URL)', '<input type="url" data-k="url" value="' + esc(h.url) + '" placeholder="https://">', '새 창으로 열려요. 예: javalab 시뮬레이션');
+    } else if (h.type === 'panel') {
+      if (h.image) body += '<div class="ed-field"><span>패널 이미지</span><div class="ed-media" id="hsImg"></div></div>';
+      else body += field('패널 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>');
+      body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', '확대·축소에 맞춰 크기가 함께 변해요.' + (h.image ? ' 학생이 누르면 크게 볼 수 있어요.' : ''));
+    }
+    box.innerHTML =
+      '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + TYPE_NAME[h.type] + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
+      '<div class="ed-form">' + body +
+      '<div class="ed-row"><button id="hsRepick">위치 다시 지정</button><button id="hsDup">복제</button><button class="ed-danger" id="hsDel">삭제</button></div></div>';
+
+    $('#hsBack').onclick = () => { S.hsId = null; S.player.selectedId = null; S.player.refreshHotspots(); renderInspector(); };
+    $('#hsDel').onclick = () => deleteHs(h);
+    $('#hsRepick').onclick = () => {
+      S.addMode = null;
+      S.repickId = h.id;
+      showHint('사진에서 새 위치를 클릭하세요. (Esc: 취소)');
+    };
+    $('#hsDup').onclick = () => {
+      const c = JSON.parse(JSON.stringify(h));
+      c.id = newId('h', (id) => S.tour.scenes.some((sc) => sc.hotspots.some((x) => x.id === id)));
+      if (c.yaw != null) c.yaw = Math.round(((c.yaw + 8 + 540) % 360 - 180) * 100) / 100;
+      if (c.x != null) c.x = Math.min(0.98, c.x + 0.03);
+      s.hotspots.push(c);
+      changed();
+      selectHs(c.id);
+    };
+    $$('[data-k]', box).forEach((inp) => {
+      const ev = inp.tagName === 'SELECT' ? 'onchange' : 'oninput';
+      inp[ev] = () => {
+        const k = inp.dataset.k;
+        h[k] = inp.dataset.num ? Number(inp.value) : inp.value;
+        if (k === 'width') $('#wVal').textContent = inp.value + 'px';
+        if (k === 'target' && !h.label) { h.label = (getScene(h.target) || {}).title || ''; const l = $('[data-k=label]', box); if (l) l.value = h.label; }
+        changed({ hotspots: true });
+      };
+    });
+    // 이미지 (정보 카드 · 이미지 패널)
+    const ib = $('#hsImg');
+    if (ib) {
+      const renderImg = () => {
+        ib.innerHTML = (h.image ? '<img src="' + esc(resolve(h.image)) + '" alt="">' : '<span class="ed-muted">없음</span>') +
+          '<label class="ed-filebtn ed-ghost">' + (h.image ? '바꾸기' : '사진 선택') + '<input type="file" accept="image/*" hidden></label>' +
+          (h.image && h.type === 'info' ? '<button class="ed-danger" id="imgDel">빼기</button>' : '');
+        $('input', ib).onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const { blob } = await processImage(f, 2048, true);
+          h.image = 'media/' + uid() + '.' + extOf(blob, 'jpg');
+          putFile(h.image, blob);
+          changed({ hotspots: true });
+          renderImg();
+        };
+        if ($('#imgDel')) $('#imgDel').onclick = () => { h.image = ''; changed({ hotspots: true }); renderImg(); };
+      };
+      renderImg();
+    }
+    // 퀴즈 보기
+    if (h.type === 'quiz') {
+      const renderChoices = () => {
+        const cb = $('#choices');
+        cb.innerHTML = h.choices.map((c, i) =>
+          '<div class="ed-choice"><input type="radio" name="ans" value="' + i + '"' + (Number(h.answer) === i ? ' checked' : '') + ' title="정답으로"><input type="text" data-ci="' + i + '" value="' + esc(c) + '" placeholder="보기 ' + (i + 1) + '"><button data-rm="' + i + '" title="빼기">✕</button></div>').join('');
+        $$('input[type=radio]', cb).forEach((r) => r.onchange = () => { h.answer = Number(r.value); changed(); });
+        $$('input[data-ci]', cb).forEach((r) => r.oninput = () => { h.choices[Number(r.dataset.ci)] = r.value; changed(); });
+        $$('button[data-rm]', cb).forEach((b) => b.onclick = () => {
+          const i = Number(b.dataset.rm);
+          if (h.choices.length <= 2) return alert('보기는 2개 이상 있어야 해요.');
+          h.choices.splice(i, 1);
+          if (Number(h.answer) === i) h.answer = 0; else if (Number(h.answer) > i) h.answer -= 1;
+          changed();
+          renderChoices();
+        });
+      };
+      renderChoices();
+      $('#addChoice').onclick = () => { if (h.choices.length >= 6) return; h.choices.push(''); changed(); renderChoices(); };
+    }
+  }
+
+  /* ============ 미니맵 위치 지정 ============ */
+  function mapPicker(s) {
+    const t = S.tour;
+    modal('<h2>"' + esc(s.title) + '" 위치를 지도에서 클릭하세요</h2><div class="ed-map-pick" id="mapPick"><img src="' + esc(resolve(t.map.image)) + '" alt=""></div>', true);
+    const box = $('#mapPick');
+    const draw = () => {
+      $$('.ed-map-dot', box).forEach((d) => d.remove());
+      t.scenes.filter((x) => x.mapPos).forEach((x) => {
+        const d = document.createElement('div');
+        d.className = 'ed-map-dot' + (x.id === s.id ? ' cur' : '');
+        d.style.left = x.mapPos.x * 100 + '%';
+        d.style.top = x.mapPos.y * 100 + '%';
+        d.innerHTML = '<i>' + esc(x.title) + '</i>';
+        box.appendChild(d);
+      });
+    };
+    draw();
+    box.onclick = (e) => {
+      const r = $('img', box).getBoundingClientRect();
+      s.mapPos = { x: Math.round((e.clientX - r.left) / r.width * 10000) / 10000, y: Math.round((e.clientY - r.top) / r.height * 10000) / 10000 };
+      changed();
+      draw();
+      renderInspector();
+    };
+  }
+
+  /* ============ 미리보기 ============ */
+  let previewPlayer = null;
+  function openPreview() {
+    if (!S.tour || !S.tour.scenes.length) return alert('장면이 없어요.');
+    $('#preview').hidden = false;
+    previewPlayer = new TourPlayer($('#previewBox'), JSON.parse(JSON.stringify(S.tour)), { resolve, skipIntro: false });
+    previewPlayer.start(S.sceneId);
+  }
+  function closePreview() {
+    if (previewPlayer) { previewPlayer.destroy(); previewPlayer = null; }
+    $('#preview').hidden = true;
+  }
+
+  /* ============ 내보내기 ============ */
+  function collectPaths(t) {
+    const set = new Set();
+    const add = (p) => { if (p && !/^(https?:|data:|blob:)/.test(p)) set.add(p); };
+    add(t.bgm);
+    add(t.map && t.map.image);
+    t.scenes.forEach((s) => {
+      add(s.panorama); add(s.thumb); add(s.audio);
+      s.hotspots.forEach((h) => add(h.image));
+    });
+    return Array.from(set);
+  }
+
+  async function exportZip() {
+    const t = S.tour;
+    if (!t || !t.scenes.length) return alert('장면이 없어요.');
+    const errs = validate().filter((i) => i.level === 'error');
+    if (errs.length && !confirm('오류가 ' + errs.length + '개 있어요. 그래도 내보낼까요?\n(왼쪽 아래 [점검]에서 확인할 수 있어요)')) return;
+    try {
+      const zip = new JSZip();
+      const dir = zip.folder(t.id);
+      const paths = collectPaths(t);
+      for (let i = 0; i < paths.length; i++) {
+        const p = paths[i];
+        setStatus('파일 모으는 중… (' + (i + 1) + '/' + paths.length + ')');
+        let blob = S.files.get(p);
+        if (!blob) {
+          const r = await fetch(resolve(p));
+          if (!r.ok) throw new Error(p + ' 파일을 찾을 수 없어요.');
+          blob = await r.blob();
+        }
+        dir.file(p, blob, { binary: true });
+      }
+      const clean = JSON.parse(JSON.stringify(t));
+      dir.file('tour.json', JSON.stringify(clean, null, 2));
+      const out = await zip.generateAsync({ type: 'blob' }, (m) => setStatus('zip 만드는 중… ' + Math.round(m.percent) + '%'));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(out);
+      a.download = t.id + '.zip';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      setStatus('내보내기 완료 (' + (out.size / 1048576).toFixed(1) + 'MB)');
+      const first = getScene(t.firstScene) || t.scenes[0];
+      const entry = { id: t.id, title: t.title, description: t.description, thumbnail: 'tours/' + t.id + '/' + (first.thumb || first.panorama) };
+      modal('<h2>내보내기 완료 — ' + esc(t.id) + '.zip</h2>' +
+        '<p><b>사이트에 올리는 방법</b></p><ol style="line-height:1.8;padding-left:20px">' +
+        '<li>zip을 풀면 <b>' + esc(t.id) + '</b> 폴더가 나와요. 이 폴더를 저장소의 <b>tours</b> 폴더 안에 넣어요.</li>' +
+        '<li>새 투어라면 <b>tours/index.json</b>에 아래 내용을 한 항목으로 추가해요. (이미 있는 투어를 고친 거면 건너뛰세요)</li>' +
+        '<li>GitHub에 올리면(커밋·푸시) 1~2분 뒤 사이트에 반영돼요.</li></ol>' +
+        '<textarea class="ed-code" readonly id="idxJson">' + esc(JSON.stringify(entry, null, 2)) + '</textarea>' +
+        '<div class="ed-row" style="margin-top:8px"><button id="cpIdx">복사</button></div>');
+      $('#cpIdx').onclick = () => { navigator.clipboard.writeText($('#idxJson').value); $('#cpIdx').textContent = '복사됨'; };
+    } catch (e) {
+      alert('내보내기 실패: ' + e.message);
+      setStatus('');
+    }
+  }
+
+  /* ============ 모달 · 파일 선택 ============ */
+  function modal(html, wide) {
+    $('#modalBody').innerHTML = html;
+    $('.ed-modal-card').classList.toggle('wide', !!wide);
+    $('#modal').hidden = false;
+  }
+  function closeModal() { $('#modal').hidden = true; }
+  function pickFile(accept, cb) {
+    const inp = $('#fAny');
+    inp.value = '';
+    inp.accept = accept;
+    inp.onchange = () => { if (inp.files[0]) cb(inp.files[0]); };
+    inp.click();
+  }
+
+  /* ============ 시작 ============ */
+  async function init() {
+    S.player = new TourPlayer($('#stage'), { scenes: [] }, {
+      editMode: true,
+      resolve,
+      onPick,
+      onHotspotClick: (h) => { if (!S.addMode && !S.repickId) selectHs(h.id); }
+    });
+    // 편집기 플레이어는 항상 S.tour를 보도록
+    Object.defineProperty(S.player, 'tour', { get: () => S.tour || { scenes: [] }, set: () => {} });
+
+    $('#bNew').onclick = newTour;
+    $('#bOpen').onclick = openDialog;
+    $('#bPreview').onclick = openPreview;
+    $('#bExport').onclick = exportZip;
+    $('#previewX').onclick = closePreview;
+    $('#modalX').onclick = closeModal;
+    $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+    $('#fPano').onchange = (e) => { addScenes(e.target.files, 'pano'); e.target.value = ''; };
+    $('#fFlat').onchange = (e) => { addScenes(e.target.files, 'flat'); e.target.value = ''; };
+    $$('[data-add]').forEach((b) => b.onclick = () => {
+      if (b.classList.contains('ed-on')) return cancelAdd();
+      startAdd(b.dataset.add);
+    });
+    $('#bSetView').onclick = () => {
+      const s = curScene();
+      if (!s || s.type !== 'pano') return alert('360° 장면에서만 쓸 수 있어요.');
+      const v = S.player.getView();
+      if (!v) return;
+      s.view = v;
+      changed();
+      renderInspector();
+      setStatus('시작 시점을 저장했어요.');
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!$('#preview').hidden) closePreview();
+        else if (!$('#modal').hidden) closeModal();
+        else cancelAdd();
+      }
+    });
+    window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); });
+
+    let draft = null;
+    try { draft = await DB.get('draft'); } catch (e) { /* 개인정보 보호 모드 등 */ }
+    if (draft && draft.tour) {
+      await restoreDraft(draft);
+    } else {
+      await setTour(blankTour(), '');
+      $('#secTour').open = true;
+      modal('<h2>가상 답사 편집기</h2><p>왼쪽 <b>+ 360° 사진</b>으로 장면을 추가해서 새 투어를 만들거나, 위쪽 <b>불러오기</b>로 사이트에 있는 투어를 고칠 수 있어요.</p>' +
+        '<p class="ed-muted">작업 내용은 이 브라우저에 자동 저장돼요. 다 만들면 <b>내보내기 (zip)</b>로 받아서 GitHub 저장소의 tours 폴더에 넣으면 돼요.</p>');
+    }
+  }
+
+  init();
+})();
