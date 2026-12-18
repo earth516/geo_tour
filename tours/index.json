@@ -1,5 +1,11 @@
 [
   {
+    "id": "daebudo",
+    "title": "대부도 방아머리 지질 답사",
+    "description": "해변의 연흔과 바위 노두의 습곡 관찰",
+    "thumbnail": "tours/daebudo/thumbs/fold.jpg"
+  },
+  {
     "id": "sample",
     "title": "샘플 가상 답사",
     "description": "편집기 사용법을 익히기 위한 샘플 투어",
