@@ -136,3 +136,8 @@ button:disabled { opacity: .45; cursor: default; }
 .ed-badge.mission { background: #22c07a; color: #fff; flex: 0 0 auto; margin-left: auto; }
 .ed-hs-item .ed-hs-text { flex: 1 1 auto; min-width: 0; }
 .ed-hs-list { grid-template-columns: minmax(0, 1fr); }
+
+/* 안내판 아이콘 빠른 선택 */
+.ed-icons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ed-icons input { width: 64px; text-align: center; font-size: 16px; }
+.ed-icons button { padding: 3px 6px; font-size: 16px; line-height: 1.2; min-width: 32px; }

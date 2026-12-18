@@ -346,7 +346,7 @@
       });
       return;
     }
-    if (kind === 'panel-text') return beginPick({ type: 'panel', preset: { text: '설명을 입력하세요', width: 320 } }, '글 패널');
+    if (kind === 'panel-text') return beginPick({ type: 'panel', preset: { style: 'sign', icon: '💡', text: '여기에 안내 글을 쓰세요.\n**강조할 말**은 별표 두 개로 감싸요.', width: 420, fontSize: 24 } }, '안내판');
     beginPick({ type: kind, preset: {} }, TYPE_NAME[kind]);
   }
 
@@ -612,7 +612,7 @@
     if (h.type === 'quiz') return h.question || h.label || '(질문 없음)';
     if (h.type === 'info') return h.title || h.label || '(제목 없음)';
     if (h.type === 'link') return h.label || h.url || '(주소 없음)';
-    if (h.type === 'panel') return h.image ? '이미지 패널 ' + (h.label || '') : (h.text || '').slice(0, 30);
+    if (h.type === 'panel') return h.image ? '이미지 패널 ' + (h.label || '') : (h.icon ? h.icon + ' ' : '') + (h.text || '').replace(/\*\*/g, '').slice(0, 30);
     return '';
   }
 
@@ -681,7 +681,17 @@
       body += field('주소 (URL)', '<input type="url" data-k="url" value="' + esc(h.url) + '" placeholder="https://">', '새 창으로 열려요. 예: javalab 시뮬레이션');
     } else if (h.type === 'panel') {
       if (h.image) body += '<div class="ed-field"><span>패널 이미지</span><div class="ed-media" id="hsImg"></div></div>';
-      else body += field('패널 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>');
+      else {
+        const st = h.style || 'dark';
+        body += field('모양', '<select data-k="style">' +
+            [['sign', '안내판 (흰 종이 · 손글씨)'], ['note', '메모지 (노란 종이 · 손글씨)'], ['dark', '어두운 판 (기본 글씨)']]
+              .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
+          field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
+            ['💡', '🔍', '❓', '📍', '⚠️', '👀', '🪨', '🌊'].map((e) => '<button type="button" data-icon="' + e + '">' + e + '</button>').join('') +
+            '<button type="button" data-icon="">✕</button></div>') +
+          field('안내판 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>', '<b>**글자**</b>처럼 별표 두 개로 감싸면 빨간 글씨로 강조돼요. 줄바꿈도 그대로 나와요.') +
+          field('글자 크기 <b id="fsVal">' + (h.fontSize || (st === 'dark' ? 16 : 24)) + 'px</b>', '<input type="range" data-k="fontSize" data-num="1" min="12" max="48" step="1" value="' + (h.fontSize || (st === 'dark' ? 16 : 24)) + '">');
+      }
       body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', '확대·축소에 맞춰 크기가 함께 변해요.' + (h.image ? ' 학생이 누르면 크게 볼 수 있어요.' : ''));
     }
     const autoMission = TourPlayer.missionText(Object.assign({}, h, { missionText: '' }), S.tour);
@@ -689,7 +699,7 @@
       '<div id="hsMissionMore"' + (h.mission ? '' : ' hidden') + '><input type="text" data-k="missionText" value="' + esc(h.missionText || '') + '" placeholder="' + esc(autoMission) + '"></div>' +
       '<small>학생 화면의 [미션] 목록에 나오고, 핫스팟을 열면(퀴즈는 정답을 맞히면) 체크돼요. 문구를 비워 두면 흐린 글자처럼 자동으로 정해져요.</small></div>';
     box.innerHTML =
-      '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + TYPE_NAME[h.type] + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
+      '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + (h.type === 'panel' ? (h.image ? '이미지 패널' : '안내판') : TYPE_NAME[h.type]) + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
       '<div class="ed-form">' + body +
       '<div class="ed-row"><button id="hsRepick">위치 다시 지정</button><button id="hsDup">복제</button><button class="ed-danger" id="hsDel">삭제</button></div></div>';
 
@@ -721,9 +731,17 @@
         h[k] = inp.dataset.num ? Number(inp.value) : inp.value;
         if (k === 'missionText' && !h.missionText) delete h.missionText;
         if (k === 'width') $('#wVal').textContent = inp.value + 'px';
+        if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
+        if (k === 'icon' && !h.icon) delete h.icon;
         if (k === 'target' && !h.label) { h.label = (getScene(h.target) || {}).title || ''; const l = $('[data-k=label]', box); if (l) l.value = h.label; }
         changed({ hotspots: true });
       };
+    });
+    // 안내판 아이콘 빠른 선택
+    $$('[data-icon]', box).forEach((b) => b.onclick = () => {
+      if (b.dataset.icon) h.icon = b.dataset.icon; else delete h.icon;
+      $('[data-k=icon]', box).value = h.icon || '';
+      changed({ hotspots: true });
     });
     // 이미지 (정보 카드 · 이미지 패널)
     const ib = $('#hsImg');

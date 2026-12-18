@@ -9,6 +9,7 @@
  *     id, type: "pano" | "flat", title, panorama, thumb, audio,
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
+ *                  (글 패널: text, style "sign"|"note"|"dark", icon, fontSize, width; **강조**)
  *                  pitch, yaw  (360° 장면)  또는  x, y (평면 장면, 0~1),
  *                  label, mission: true(필수 미션), missionText(미션 문구, 선택),
  *                  ...종류별 값 }]
@@ -21,6 +22,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
+  // 안내판 글: 줄바꿈 + **강조** → 빨간 글씨
+  const signText = (s) => nl2br(s).replace(/\*\*(.+?)\*\*/g, '<b class="tp-hl">$1</b>');
   const r2 = (n) => Math.round(n * 100) / 100;
   const r4 = (n) => Math.round(n * 10000) / 10000;
 
@@ -49,7 +52,11 @@
         img.draggable = false;
         box.appendChild(img);
       } else {
-        box.innerHTML = nl2br(h.text || '');
+        // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
+        box.classList.add('tp-style-' + (h.style || 'dark'));
+        if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
+        box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
+          '<div class="tp-sign-text">' + signText(h.text || '') + '</div>';
       }
       return box;
     }
