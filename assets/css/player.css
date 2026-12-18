@@ -41,7 +41,7 @@
   background: rgba(0,0,0,.62); padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 700;
   text-align: center; line-height: 1.3; text-shadow: 0 1px 2px #000; pointer-events: none;
 }
-.tp-panel { border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.tp-panel { border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.45); max-width: calc(100vw - 32px); }
 .tp-panel-img img { display: block; width: 100%; height: auto; }
 .tp-panel-txt { background: rgba(10,12,16,.78); padding: 14px 16px; font-size: 16px; line-height: 1.6; border: 1px solid rgba(255,255,255,.25); display: flex; gap: 10px; align-items: flex-start; }
 .tp-sign-text { flex: 1 1 auto; min-width: 0; word-break: keep-all; overflow-wrap: break-word; }
@@ -49,8 +49,13 @@
 .tp-hl { color: #ff8a8a; font-weight: inherit; }
 /* 안내판(흰 종이) · 메모(노란 종이): 손글씨 */
 @font-face { font-family: 'GeoPen'; src: url('../vendor/fonts/nanum-pen.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'GeoPretendard'; src: url('../vendor/fonts/pretendard-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'GeoPretendard'; src: url('../vendor/fonts/pretendard-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+.tp-font-pen { font-family: 'GeoPen', 'Nanum Pen Script', cursive; font-size: 24px; line-height: 1.32; }
+.tp-font-pretendard { font-family: 'GeoPretendard', 'Pretendard', system-ui, sans-serif; font-size: 19px; line-height: 1.5; letter-spacing: -0.01em; }
+.tp-font-pretendard .tp-hl { font-weight: 700; }
 .tp-style-sign, .tp-style-note {
-  font-family: 'GeoPen', 'Nanum Pen Script', cursive; font-size: 24px; line-height: 1.32; color: #1d1d1f;
+  color: #1d1d1f;
   border: 0; border-radius: 3px; padding: 12px 18px 13px; letter-spacing: .01em;
   box-shadow: 0 8px 22px rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.08);
 }
@@ -151,6 +156,16 @@ a.tp-btn { text-decoration: none; display: inline-flex; align-items: center; fle
   padding: 8px 12px; overflow-x: auto; background: rgba(0,0,0,.55); transition: transform .25s; scrollbar-width: thin;
 }
 .tp-hide-thumbs .tp-thumbs { transform: translateY(100%); }
+.tp-thumbs-handle {
+  position: absolute; left: 50%; bottom: var(--tp-thumbs-h); z-index: 4; transform: translateX(-50%);
+  border: 0; border-radius: 10px 10px 0 0; background: rgba(0,0,0,.55); color: #fff; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; padding: 2px 16px 0; min-width: 56px; height: 22px; line-height: 20px;
+  transition: bottom .25s, background .15s; white-space: nowrap;
+}
+.tp-thumbs-handle:hover { background: rgba(0,0,0,.78); }
+.tp-hide-thumbs .tp-thumbs-handle { bottom: 0; padding: 2px 14px 0; }
+.tp-chev { display: inline-block; font-size: 16px; line-height: 1; vertical-align: -2px; }
+.tp-btn.tp-b-thumbs.tp-on { background: rgba(255,255,255,.9); color: #111; }
 .tp-thumb {
   position: relative; flex: 0 0 auto; width: 128px; height: 100%; padding: 0; border: 2px solid transparent; border-radius: 8px;
   overflow: hidden; background: #222; cursor: pointer; color: #fff;

@@ -141,3 +141,6 @@ button:disabled { opacity: .45; cursor: default; }
 .ed-icons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .ed-icons input { width: 64px; text-align: center; font-size: 16px; }
 .ed-icons button { padding: 3px 6px; font-size: 16px; line-height: 1.2; min-width: 32px; }
+
+.ed-check-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ed-check-row input { width: 16px; height: 16px; margin: 0; }

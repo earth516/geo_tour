@@ -9,7 +9,9 @@
  *     id, type: "pano" | "flat", title, panorama, thumb, audio,
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
- *                  (글 패널: text, style "sign"|"note"|"dark", icon, fontSize, width; **강조**)
+ *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
+ *                  (글 패널: text, style "sign"|"note"|"dark", font "pen"|"pretendard"|"system",
+ *                   icon, fontSize, width; **강조**)
  *                  pitch, yaw  (360° 장면)  또는  x, y (평면 장면, 0~1),
  *                  label, mission: true(필수 미션), missionText(미션 문구, 선택),
  *                  ...종류별 값 }]
@@ -53,7 +55,10 @@
         box.appendChild(img);
       } else {
         // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
-        box.classList.add('tp-style-' + (h.style || 'dark'));
+        const st = h.style || 'dark';
+        box.classList.add('tp-style-' + st);
+        // font: pen(나눔손펜 손글씨) | pretendard(프리텐다드) | system(기본 글씨)
+        box.classList.add('tp-font-' + (h.font || (st === 'dark' ? 'system' : 'pen')));
         if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
         box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
           '<div class="tp-sign-text">' + signText(h.text || '') + '</div>';
@@ -361,8 +366,18 @@
       });
       this.root.appendChild(thumbs);
       this.ui.thumbs = thumbs;
-      top.querySelector('.tp-b-thumbs').onclick = () => this.root.classList.toggle('tp-hide-thumbs');
-      if (window.innerWidth < 700) this.root.classList.add('tp-hide-thumbs');
+      // 장면 목록 숨기기/보이기: 위쪽 [장면] 버튼, 또는 목록 위 손잡이
+      const handle = el('button', 'tp-thumbs-handle');
+      this.root.appendChild(handle);
+      const bThumbs = top.querySelector('.tp-b-thumbs');
+      const setThumbs = (hide) => {
+        this.root.classList.toggle('tp-hide-thumbs', hide);
+        bThumbs.classList.toggle('tp-on', !hide);
+        handle.innerHTML = hide ? '<span class="tp-chev">⌃</span> 장면 목록' : '<span class="tp-chev">⌄</span>';
+        handle.title = hide ? '장면 목록 보이기' : '장면 목록 숨기기';
+      };
+      bThumbs.onclick = handle.onclick = () => setThumbs(!this.root.classList.contains('tp-hide-thumbs'));
+      setThumbs(!!t.hideThumbs || window.innerWidth < 700);
 
       // 미니맵
       if (t.map && t.map.image) {

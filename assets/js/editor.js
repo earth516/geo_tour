@@ -520,10 +520,12 @@
       field('폴더 이름 (영어)', '<input type="text" data-k="id" value="' + esc(t.id) + '">', '주소에 쓰여요: viewer.html?tour=<b id="idPrev">' + esc(t.id) + '</b>') +
       field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
+      '<label class="ed-field ed-check-row"><input type="checkbox" id="hideThumbs"' + (t.hideThumbs ? ' checked' : '') + '> 처음에 아래 장면 목록 숨기기</label>' +
       '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
       field('업로드할 때 360° 사진 최대 가로 크기',
         '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
         '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
+    $('#hideThumbs').onchange = (e) => { if (e.target.checked) t.hideThumbs = true; else delete t.hideThumbs; changed(); };
     $('#maxW').value = String(maxWidth());
     $('#maxW').onchange = (e) => localStorage.setItem('vtour-maxw', e.target.value);
     $$('[data-k]', box).forEach((inp) => inp.oninput = () => {
@@ -683,14 +685,20 @@
       if (h.image) body += '<div class="ed-field"><span>패널 이미지</span><div class="ed-media" id="hsImg"></div></div>';
       else {
         const st = h.style || 'dark';
+        const fontNow = h.font || (st === 'dark' ? 'system' : 'pen');
+        const fsNow = h.fontSize || ({ pen: 24, pretendard: 19, system: 16 })[fontNow];
         body += field('모양', '<select data-k="style">' +
-            [['sign', '안내판 (흰 종이 · 손글씨)'], ['note', '메모지 (노란 종이 · 손글씨)'], ['dark', '어두운 판 (기본 글씨)']]
+            [['sign', '안내판 (흰 종이)'], ['note', '메모지 (노란 종이)'], ['dark', '어두운 판']]
               .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
+          field('글씨체', '<select data-k="font">' +
+            [['pen', '손글씨 (나눔손펜)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['system', '기본 글씨']]
+              .map(([v, t]) => '<option value="' + v + '"' + ((h.font || (st === 'dark' ? 'system' : 'pen')) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
+            '프리텐다드는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
           field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
             ['💡', '🔍', '❓', '📍', '⚠️', '👀', '🪨', '🌊'].map((e) => '<button type="button" data-icon="' + e + '">' + e + '</button>').join('') +
             '<button type="button" data-icon="">✕</button></div>') +
           field('안내판 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>', '<b>**글자**</b>처럼 별표 두 개로 감싸면 빨간 글씨로 강조돼요. 줄바꿈도 그대로 나와요.') +
-          field('글자 크기 <b id="fsVal">' + (h.fontSize || (st === 'dark' ? 16 : 24)) + 'px</b>', '<input type="range" data-k="fontSize" data-num="1" min="12" max="48" step="1" value="' + (h.fontSize || (st === 'dark' ? 16 : 24)) + '">');
+          field('글자 크기 <b id="fsVal">' + fsNow + 'px</b>', '<input type="range" data-k="fontSize" data-num="1" min="12" max="48" step="1" value="' + fsNow + '">');
       }
       body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', '확대·축소에 맞춰 크기가 함께 변해요.' + (h.image ? ' 학생이 누르면 크게 볼 수 있어요.' : ''));
     }
@@ -732,6 +740,7 @@
         if (k === 'missionText' && !h.missionText) delete h.missionText;
         if (k === 'width') $('#wVal').textContent = inp.value + 'px';
         if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
+        if (k === 'font' || k === 'style') { changed({ hotspots: true }); renderHsForm(box, s, h); return; }
         if (k === 'icon' && !h.icon) delete h.icon;
         if (k === 'target' && !h.label) { h.label = (getScene(h.target) || {}).title || ''; const l = $('[data-k=label]', box); if (l) l.value = h.label; }
         changed({ hotspots: true });
