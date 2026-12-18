@@ -72,6 +72,7 @@
   background: rgba(30,33,38,.75); cursor: pointer; backdrop-filter: blur(4px);
 }
 .tp-btn:hover { background: rgba(60,64,72,.9); }
+a.tp-btn { text-decoration: none; display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap; }
 .tp-btn.tp-off { opacity: .5; text-decoration: line-through; }
 .tp-b-narr { background: var(--tp-accent); color: #1b1300; }
 .tp-quiz-score { background: rgba(155,89,255,.9); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; }

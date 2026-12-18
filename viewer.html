@@ -32,6 +32,7 @@
     document.title = tour.title || '가상 답사';
     const player = new TourPlayer(box, tour, {
       resolve: (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : base + p),
+      homeUrl: './',
       skipIntro: q.get('intro') === '0',
       onSceneChange: (sid) => {
         const u = new URL(location.href);

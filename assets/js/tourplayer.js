@@ -291,6 +291,7 @@
       this.ui = {};
       const top = el('div', 'tp-top');
       top.innerHTML =
+        (this.opts.homeUrl ? '<a class="tp-btn tp-b-home" title="가상 투어 목록으로">⌂ 목록</a>' : '') +
         '<div class="tp-titles"><div class="tp-tour-title"></div><div class="tp-scene-title"></div></div>' +
         '<div class="tp-tools">' +
         '<span class="tp-quiz-score" hidden></span>' +
@@ -302,6 +303,8 @@
         '</div>';
       this.root.appendChild(top);
       top.querySelector('.tp-tour-title').textContent = t.title || '';
+      const bHome = top.querySelector('.tp-b-home');
+      if (bHome) bHome.href = this.opts.homeUrl;
       this.ui.sceneTitle = top.querySelector('.tp-scene-title');
       this.ui.score = top.querySelector('.tp-quiz-score');
       this.ui.bNarr = top.querySelector('.tp-b-narr');
@@ -405,7 +408,10 @@
       this.ui.sceneTitle.textContent = s.title || '';
       this.ui.thumbs.querySelectorAll('.tp-thumb').forEach((b) => b.classList.toggle('tp-active', b.dataset.id === s.id));
       const act = this.ui.thumbs.querySelector('.tp-active');
-      if (act) act.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      if (act) { // 썸네일 줄만 가로로 스크롤 (scrollIntoView는 화면 전체를 밀어 올릴 수 있음)
+        const box = this.ui.thumbs;
+        box.scrollTo({ left: act.offsetLeft - (box.clientWidth - act.offsetWidth) / 2, behavior: 'smooth' });
+      }
       if (this.ui.minimap) {
         this.ui.minimap.querySelectorAll('.tp-mm-dot').forEach((d) => d.classList.toggle('tp-active', d.dataset.id === s.id));
       }
