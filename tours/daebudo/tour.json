@@ -3,6 +3,7 @@
   "id": "daebudo",
   "title": "대부도 방아머리 지질 답사",
   "description": "썰물 때 드러난 해변에서 연흔(물결 자국)을, 바로 옆 바위 노두에서 습곡을 관찰해 보세요.\n사진을 끌어서 둘러보고, 핫스팟을 눌러 보세요.",
+  "hideThumbs": true,
   "firstScene": "ripple",
   "bgm": "",
   "map": {
