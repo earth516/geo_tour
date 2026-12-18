@@ -33,6 +33,7 @@
     const player = new TourPlayer(box, tour, {
       resolve: (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : base + p),
       homeUrl: './',
+      persist: true,
       skipIntro: q.get('intro') === '0',
       onSceneChange: (sid) => {
         const u = new URL(location.href);

@@ -10,7 +10,8 @@
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
  *                  pitch, yaw  (360° 장면)  또는  x, y (평면 장면, 0~1),
- *                  label, ...종류별 값 }]
+ *                  label, mission: true(필수 미션), missionText(미션 문구, 선택),
+ *                  ...종류별 값 }]
  *   }]
  * }
  */
@@ -58,6 +59,23 @@
     return wrap;
   }
 
+  // 필수 미션 문구 (missionText가 비어 있으면 핫스팟 내용으로 자동으로 만듦)
+  function missionText(h, tour) {
+    if (h.missionText && String(h.missionText).trim()) return String(h.missionText).trim();
+    const lab = String(h.label || '').replace(/\s+/g, ' ').trim();
+    switch (h.type) {
+      case 'info': return "'" + (h.title || lab || '정보') + "' 설명 읽기";
+      case 'quiz': return '퀴즈 풀기' + (lab && lab !== '퀴즈' ? ': ' + lab : '');
+      case 'scene': {
+        const t = ((tour && tour.scenes) || []).find((x) => x.id === h.target);
+        return lab ? lab + ' 이동하기' : "'" + ((t && t.title) || '다음 장면') + "' 장면으로 이동하기";
+      }
+      case 'link': return "'" + (lab || '링크') + "' 열어 보기";
+      case 'panel': return "'" + (lab || '그림') + "' 크게 보기";
+    }
+    return lab || '미션';
+  }
+
   const PANNELLUM_STRINGS = {
     loadButtonLabel: '눌러서 불러오기',
     loadingLabel: '불러오는 중…',
@@ -82,6 +100,8 @@
       this.sceneId = null;
       this.viewer = null;
       this.quiz = {};
+      this.done = {};
+      this._restore();
       this.root.classList.add('tp-root');
       if (this.edit) this.root.classList.add('tp-edit');
       this.root.innerHTML = '';
@@ -185,14 +205,20 @@
       this.viewer.on('error', (msg) => console.warn('[TourPlayer]', msg));
     }
 
+    _hsState(h) {
+      if (this.edit) return h.mission ? ' tp-mission-hs' : '';
+      return (h.mission ? ' tp-mission-hs' : '') + (this.done[h.id] ? ' tp-done' : '');
+    }
+
     _panoHotspots(s) {
+      this._hsEls = {};
       return (s.hotspots || []).filter((h) => h.pitch != null && h.yaw != null).map((h) => ({
         id: h.id,
         pitch: h.pitch,
         yaw: h.yaw,
         scale: h.type === 'panel',
-        cssClass: 'tp-hs tp-hs-' + h.type + (this.selectedId === h.id ? ' tp-selected' : ''),
-        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); },
+        cssClass: 'tp-hs tp-hs-' + h.type + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h),
+        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; },
         clickHandlerFunc: (ev) => this._hsClick(h, ev)
       }));
     }
@@ -226,8 +252,10 @@
     _renderFlatHotspots(s) {
       if (!this.flatLayer) return;
       this.flatLayer.innerHTML = '';
+      this._hsEls = {};
       (s.hotspots || []).filter((h) => h.x != null && h.y != null).forEach((h) => {
-        const d = el('div', 'tp-hs tp-hs-' + h.type + ' tp-flat-hs' + (this.selectedId === h.id ? ' tp-selected' : ''));
+        const d = el('div', 'tp-hs tp-hs-' + h.type + ' tp-flat-hs' + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h));
+        this._hsEls[h.id] = d;
         d.style.left = h.x * 100 + '%';
         d.style.top = h.y * 100 + '%';
         d.appendChild(buildHotspotEl(h, this.resolve));
@@ -270,6 +298,7 @@
     _hsClick(h, ev) {
       if (ev) ev.stopPropagation();
       if (this.edit) { if (this.opts.onHotspotClick) this.opts.onHotspotClick(h); return; }
+      if (h.type !== 'quiz') this._markDone(h);
       switch (h.type) {
         case 'scene':
           if (this.getScene(h.target)) this.loadScene(h.target);
@@ -291,10 +320,11 @@
       this.ui = {};
       const top = el('div', 'tp-top');
       top.innerHTML =
-        (this.opts.homeUrl ? '<a class="tp-btn tp-b-home" title="가상 투어 목록으로">⌂ 목록</a>' : '') +
+        (this.opts.homeUrl ? '<a class="tp-btn tp-b-home" title="가상 투어 목록으로">⌂<span class="tp-sm-hide">&nbsp;목록</span></a>' : '') +
         '<div class="tp-titles"><div class="tp-tour-title"></div><div class="tp-scene-title"></div></div>' +
         '<div class="tp-tools">' +
         '<span class="tp-quiz-score" hidden></span>' +
+        '<button class="tp-btn tp-b-mission" hidden title="답사 미션">미션</button>' +
         '<button class="tp-btn tp-b-narr" hidden title="음성 설명">▶ 음성 설명</button>' +
         '<button class="tp-btn tp-b-bgm" hidden title="배경음악">♪</button>' +
         '<button class="tp-btn tp-b-map" hidden title="지도">지도</button>' +
@@ -351,6 +381,22 @@
       // 퀴즈 점수
       this.quizTotal = (t.scenes || []).reduce((n, s) => n + (s.hotspots || []).filter((h) => h.type === 'quiz').length, 0);
       this._updateScore();
+
+      // 답사 미션 (핫스팟에 mission: true 로 표시한 것)
+      this.missions = [];
+      (t.scenes || []).forEach((s) => (s.hotspots || []).forEach((h) => {
+        if (h.mission) this.missions.push({ scene: s, h, text: missionText(h, t) });
+      }));
+      if (this.missions.length) {
+        const mp = el('div', 'tp-mission');
+        this.root.appendChild(mp);
+        this.ui.mission = mp;
+        this.ui.bMission = top.querySelector('.tp-b-mission');
+        this.ui.bMission.hidden = false;
+        this.ui.bMission.onclick = () => this.root.classList.toggle('tp-hide-mission');
+        if (window.innerWidth < 700) this.root.classList.add('tp-hide-mission');
+        this._renderMissions();
+      }
 
       // 오디오
       this.narr = new Audio();
@@ -433,7 +479,11 @@
       m.hidden = false;
       return m.querySelector('.tp-modal-body');
     }
-    _closeModal() { if (this.ui && this.ui.modal) this.ui.modal.hidden = true; }
+    _closeModal() {
+      if (!this.ui || !this.ui.modal || this.ui.modal.hidden) return;
+      this.ui.modal.hidden = true;
+      if (this._pendingFinish) setTimeout(() => this._showFinish(), 250);
+    }
 
     _openInfo(h) {
       const body = this._openModal(
@@ -445,50 +495,170 @@
     }
 
     _openQuiz(h) {
-      const st = this.quiz[h.id];
+      // 틀리면 고른 보기만 막고 다시 풀게 함. 맞히면 정답·해설을 보여 주고 미션 완료.
+      const st = this.quiz[h.id] || (this.quiz[h.id] = { tries: 0, wrong: [], ok: false, firstOk: false });
+      if (!st.wrong) st.wrong = [];
+      const ans = Number(h.answer);
       const choices = (h.choices || []).map((c, i) => ({ c, i })).filter((o) => String(o.c).trim() !== '');
       const body = this._openModal(
         '<div class="tp-quiz-tag">퀴즈</div><h2>' + nl2br(h.question || '') + '</h2>' +
         '<div class="tp-choices">' + choices.map((o, k) =>
           '<button class="tp-choice" data-i="' + o.i + '"><b>' + (k + 1) + '</b> ' + esc(o.c) + '</button>').join('') + '</div>' +
         '<div class="tp-quiz-result" hidden></div>');
-      const show = (picked) => {
-        const ok = picked === Number(h.answer);
+      const res = body.querySelector('.tp-quiz-result');
+      const paint = (justWrong) => {
         body.querySelectorAll('.tp-choice').forEach((b) => {
           const i = Number(b.dataset.i);
-          b.disabled = true;
-          if (i === Number(h.answer)) b.classList.add('tp-correct');
-          else if (i === picked) b.classList.add('tp-wrong');
+          const wrong = st.wrong.indexOf(i) >= 0;
+          b.classList.toggle('tp-wrong', wrong);
+          b.classList.toggle('tp-correct', st.ok && i === ans);
+          b.disabled = st.ok || wrong;
         });
-        const res = body.querySelector('.tp-quiz-result');
-        res.hidden = false;
-        res.innerHTML = '<b>' + (ok ? '정답이에요!' : '아쉬워요. 정답을 확인해 보세요.') + '</b>' +
-          (h.explanation ? '<div>' + nl2br(h.explanation) + '</div>' : '');
-        res.className = 'tp-quiz-result ' + (ok ? 'tp-ok' : 'tp-no');
+        if (st.ok) {
+          res.hidden = false;
+          res.className = 'tp-quiz-result tp-ok';
+          res.innerHTML = '<b>' + (st.firstOk ? '정답이에요!' : '정답이에요! (' + st.tries + '번 만에 맞혔어요)') + '</b>' +
+            (h.explanation ? '<div>' + nl2br(h.explanation) + '</div>' : '');
+        } else if (justWrong) {
+          res.hidden = false;
+          res.className = 'tp-quiz-result tp-no';
+          res.innerHTML = '<b>아쉬워요. 다른 답을 골라 보세요.</b>';
+        } else {
+          res.hidden = true;
+        }
       };
-      if (st) show(st.picked);
+      paint(false);
       body.querySelectorAll('.tp-choice').forEach((b) => {
         b.onclick = () => {
+          if (st.ok) return;
           const picked = Number(b.dataset.i);
-          this.quiz[h.id] = { picked, ok: picked === Number(h.answer) };
-          show(picked);
+          st.tries = (st.tries || 0) + 1;
+          if (picked === ans) {
+            st.ok = true;
+            st.firstOk = st.tries === 1;
+          } else if (st.wrong.indexOf(picked) < 0) {
+            st.wrong.push(picked);
+          }
+          paint(!st.ok);
           this._updateScore();
+          this._save();
+          if (st.ok) this._markDone(h);
         };
       });
+    }
+
+    /* ---------- 답사 미션 ---------- */
+    _markDone(h) {
+      if (!h.mission || this.done[h.id]) return;
+      this.done[h.id] = true;
+      const d = this._hsEls && this._hsEls[h.id];
+      if (d) d.classList.add('tp-done');
+      this._save();
+      this._renderMissions();
+      if (this.missions.every((m) => this.done[m.h.id])) {
+        // 마지막 카드·퀴즈 해설을 읽을 시간을 준 뒤, 그 창을 닫으면 완료 화면을 보여 줌
+        this._pendingFinish = true;
+        setTimeout(() => { if (this._pendingFinish && this.ui.modal.hidden) this._showFinish(); }, 400);
+      }
+    }
+
+    _renderMissions() {
+      const mp = this.ui && this.ui.mission;
+      if (!mp) return;
+      const total = this.missions.length;
+      const n = this.missions.filter((m) => this.done[m.h.id]).length;
+      const all = n === total;
+      this.ui.bMission.textContent = '미션 ' + n + '/' + total + (all ? ' ✓' : '');
+      this.ui.bMission.classList.toggle('tp-b-mission-done', all);
+      let html = '<div class="tp-ms-head"><b>답사 미션</b><span>' + n + ' / ' + total + '</span>' +
+        '<button class="tp-ms-x" title="접기">✕</button></div>' +
+        '<div class="tp-ms-bar"><i style="width:' + (n / total * 100) + '%"></i></div><div class="tp-ms-list">';
+      let last = null;
+      this.missions.forEach((m, i) => {
+        if (m.scene !== last) { html += '<div class="tp-ms-scene">' + esc(m.scene.title || '장면') + '</div>'; last = m.scene; }
+        const ok = !!this.done[m.h.id];
+        html += '<button class="tp-ms-item' + (ok ? ' tp-ok' : '') + '" data-i="' + i + '"><span class="tp-ms-box">' + (ok ? '✓' : '') + '</span>' + esc(m.text) + '</button>';
+      });
+      html += '</div>' + (all ? '<button class="tp-ms-finish">답사 완료 화면 보기</button>' : '') +
+        '<button class="tp-ms-reset">처음부터 다시 하기</button>';
+      mp.innerHTML = html;
+      mp.querySelector('.tp-ms-x').onclick = () => this.root.classList.add('tp-hide-mission');
+      mp.querySelectorAll('.tp-ms-item').forEach((b) => b.onclick = () => this._goMission(this.missions[Number(b.dataset.i)]));
+      const f = mp.querySelector('.tp-ms-finish');
+      if (f) f.onclick = () => this._showFinish();
+      mp.querySelector('.tp-ms-reset').onclick = () => {
+        if (!confirm('미션과 퀴즈 기록을 모두 지우고 처음부터 할까요?')) return;
+        this.done = {};
+        this.quiz = {};
+        this._save();
+        this._updateScore();
+        this._renderMissions();
+        this.refreshHotspots();
+      };
+    }
+
+    _goMission(m) {
+      const h = m.h;
+      if (window.innerWidth < 700) this.root.classList.add('tp-hide-mission');
+      if (this.sceneId !== m.scene.id) {
+        this.loadScene(m.scene.id, h.pitch != null ? { pitch: h.pitch, yaw: h.yaw } : null);
+      } else if (h.pitch != null) {
+        this.lookAt(h.pitch, h.yaw);
+      }
+      const d = this._hsEls && this._hsEls[h.id];
+      if (d) { d.classList.remove('tp-flash'); void d.offsetWidth; d.classList.add('tp-flash'); }
+      else setTimeout(() => { const e = this._hsEls && this._hsEls[h.id]; if (e) e.classList.add('tp-flash'); }, 1200);
+    }
+
+    _showFinish() {
+      this._pendingFinish = false;
+      const total = this.missions.length;
+      const first = Object.values(this.quiz).filter((q) => q.ok && q.firstOk).length;
+      const now = new Date();
+      const pad = (x) => String(x).padStart(2, '0');
+      const when = now.getFullYear() + '. ' + (now.getMonth() + 1) + '. ' + now.getDate() + '. ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      let name = '';
+      try { name = sessionStorage.getItem('tp-name') || ''; } catch (e) { /* ignore */ }
+      const body = this._openModal(
+        '<div class="tp-finish"><div class="tp-finish-badge">✓</div><h2>답사 완료!</h2>' +
+        '<div class="tp-finish-tour">' + esc(this.tour.title || '') + '</div>' +
+        '<input class="tp-finish-name" type="text" placeholder="학번과 이름을 적어 주세요" value="' + esc(name) + '">' +
+        '<dl><dt>미션</dt><dd>' + total + ' / ' + total + '</dd>' +
+        (this.quizTotal ? '<dt>퀴즈 한 번에 정답</dt><dd>' + first + ' / ' + this.quizTotal + '</dd>' : '') +
+        '<dt>완료 시각</dt><dd>' + when + '</dd></dl>' +
+        '<p class="tp-finish-note">이 화면을 캡처해 두면 답사 기록이 돼요.</p></div>');
+      const inp = body.querySelector('.tp-finish-name');
+      inp.oninput = () => { try { sessionStorage.setItem('tp-name', inp.value); } catch (e) { /* ignore */ } };
+    }
+
+    // 같은 탭에서 새로고침해도 진행 상황 유지 (탭을 닫으면 지워짐 → 공용 컴퓨터에서도 다음 학생에게 안 남음)
+    _storeKey() { return this.opts.persist && !this.edit ? 'tp-progress-' + (this.tour.id || 'tour') : null; }
+    _restore() {
+      const k = this._storeKey();
+      if (!k) return;
+      try {
+        const d = JSON.parse(sessionStorage.getItem(k) || 'null');
+        if (d) { this.done = d.done || {}; this.quiz = d.quiz || {}; }
+      } catch (e) { /* ignore */ }
+    }
+    _save() {
+      const k = this._storeKey();
+      if (!k) return;
+      try { sessionStorage.setItem(k, JSON.stringify({ done: this.done, quiz: this.quiz })); } catch (e) { /* ignore */ }
     }
 
     _updateScore() {
       if (!this.ui || !this.ui.score) return;
       if (!this.quizTotal) { this.ui.score.hidden = true; return; }
-      const done = Object.keys(this.quiz).length;
       const ok = Object.values(this.quiz).filter((q) => q.ok).length;
       this.ui.score.hidden = false;
-      this.ui.score.textContent = '퀴즈 정답 ' + ok + '/' + this.quizTotal + (done < this.quizTotal ? '' : ' ✓');
+      this.ui.score.innerHTML = '퀴즈<span class="tp-sm-hide"> 정답</span> ' + ok + '/' + this.quizTotal + (ok < this.quizTotal ? '' : ' ✓');
     }
   }
 
   TourPlayer.esc = esc;
   TourPlayer.nl2br = nl2br;
   TourPlayer.buildHotspotEl = buildHotspotEl;
+  TourPlayer.missionText = missionText;
   global.TourPlayer = TourPlayer;
 })(window);

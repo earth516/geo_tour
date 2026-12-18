@@ -128,3 +128,11 @@ button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 1100px) {
   .ed-main { grid-template-columns: 240px 1fr 280px; }
 }
+
+/* 필수 미션 */
+.ed-mission { background: #effaf4; border: 1px solid #bfe9d2; border-radius: 8px; padding: 8px 10px; }
+.ed-check { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #137a4b; cursor: pointer; }
+.ed-check input { width: 16px; height: 16px; margin: 0; }
+.ed-badge.mission { background: #22c07a; color: #fff; flex: 0 0 auto; margin-left: auto; }
+.ed-hs-item .ed-hs-text { flex: 1 1 auto; min-width: 0; }
+.ed-hs-list { grid-template-columns: minmax(0, 1fr); }

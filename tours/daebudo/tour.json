@@ -23,6 +23,7 @@
       "hotspots": [
         {
           "id": "r1",
+          "mission": true,
           "type": "info",
           "pitch": -24,
           "yaw": 12,
@@ -33,6 +34,7 @@
         },
         {
           "id": "r2",
+          "mission": true,
           "type": "quiz",
           "pitch": -14,
           "yaw": -38,
@@ -63,13 +65,14 @@
       "panorama": "images/fold.jpg",
       "thumb": "thumbs/fold.jpg",
       "view": {
-        "pitch": -28,
-        "yaw": 30,
+        "pitch": -36,
+        "yaw": 16,
         "hfov": 105
       },
       "hotspots": [
         {
           "id": "f1",
+          "mission": true,
           "type": "info",
           "pitch": -30,
           "yaw": 22,
@@ -80,9 +83,10 @@
         },
         {
           "id": "f2",
+          "mission": true,
           "type": "quiz",
-          "pitch": -12,
-          "yaw": 70,
+          "pitch": -10,
+          "yaw": -12,
           "label": "퀴즈",
           "question": "습곡이 만들어지는 데 가장 중요한 힘은 무엇일까요?",
           "choices": [

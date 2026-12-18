@@ -633,7 +633,7 @@
       '</div><hr class="ed-divider">' +
       '<h3 class="ed-insp-title">핫스팟 <span class="ed-type">' + s.hotspots.length + '</span></h3>' +
       (s.hotspots.length ? '<ul class="ed-hs-list">' + s.hotspots.map((h) =>
-        '<li class="ed-hs-item" data-id="' + h.id + '"><span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span><span class="ed-hs-text">' + esc(hsSummary(h)) + '</span></li>').join('') + '</ul>'
+        '<li class="ed-hs-item" data-id="' + h.id + '"><span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span><span class="ed-hs-text">' + esc(hsSummary(h)) + '</span>' + (h.mission ? '<span class="ed-badge mission">미션</span>' : '') + '</li>').join('') + '</ul>'
         : '<p class="ed-muted">위쪽 [핫스팟 추가] 버튼을 누른 뒤 사진에서 위치를 클릭하세요.</p>');
 
     $('#scTitle').oninput = (e) => { s.title = e.target.value; changed({ list: true }); };
@@ -676,7 +676,7 @@
     } else if (h.type === 'quiz') {
       body += field('질문', '<textarea data-k="question" rows="3">' + esc(h.question) + '</textarea>') +
         '<div class="ed-field"><span>보기 (동그라미 = 정답)</span><div id="choices" style="display:grid;gap:6px"></div><div><button id="addChoice">+ 보기 추가</button></div></div>' +
-        field('해설', '<textarea data-k="explanation" rows="3">' + esc(h.explanation) + '</textarea>', '답을 고르면 정답과 함께 보여요.');
+        field('해설', '<textarea data-k="explanation" rows="3">' + esc(h.explanation) + '</textarea>', '정답을 맞히면 함께 보여요.');
     } else if (h.type === 'link') {
       body += field('주소 (URL)', '<input type="url" data-k="url" value="' + esc(h.url) + '" placeholder="https://">', '새 창으로 열려요. 예: javalab 시뮬레이션');
     } else if (h.type === 'panel') {
@@ -684,6 +684,10 @@
       else body += field('패널 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>');
       body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', '확대·축소에 맞춰 크기가 함께 변해요.' + (h.image ? ' 학생이 누르면 크게 볼 수 있어요.' : ''));
     }
+    const autoMission = TourPlayer.missionText(Object.assign({}, h, { missionText: '' }), S.tour);
+    body += '<div class="ed-field ed-mission"><label class="ed-check"><input type="checkbox" id="hsMission"' + (h.mission ? ' checked' : '') + '> 필수 미션으로 지정</label>' +
+      '<div id="hsMissionMore"' + (h.mission ? '' : ' hidden') + '><input type="text" data-k="missionText" value="' + esc(h.missionText || '') + '" placeholder="' + esc(autoMission) + '"></div>' +
+      '<small>학생 화면의 [미션] 목록에 나오고, 핫스팟을 열면(퀴즈는 정답을 맞히면) 체크돼요. 문구를 비워 두면 흐린 글자처럼 자동으로 정해져요.</small></div>';
     box.innerHTML =
       '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + TYPE_NAME[h.type] + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
       '<div class="ed-form">' + body +
@@ -691,6 +695,11 @@
 
     $('#hsBack').onclick = () => { S.hsId = null; S.player.selectedId = null; S.player.refreshHotspots(); renderInspector(); };
     $('#hsDel').onclick = () => deleteHs(h);
+    $('#hsMission').onchange = (e) => {
+      if (e.target.checked) h.mission = true; else { delete h.mission; delete h.missionText; $('[data-k=missionText]', box).value = ''; }
+      $('#hsMissionMore').hidden = !e.target.checked;
+      changed({ hotspots: true });
+    };
     $('#hsRepick').onclick = () => {
       S.addMode = null;
       S.repickId = h.id;
@@ -710,6 +719,7 @@
       inp[ev] = () => {
         const k = inp.dataset.k;
         h[k] = inp.dataset.num ? Number(inp.value) : inp.value;
+        if (k === 'missionText' && !h.missionText) delete h.missionText;
         if (k === 'width') $('#wVal').textContent = inp.value + 'px';
         if (k === 'target' && !h.label) { h.label = (getScene(h.target) || {}).title || ''; const l = $('[data-k=label]', box); if (l) l.value = h.label; }
         changed({ hotspots: true });
