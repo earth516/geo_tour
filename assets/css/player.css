@@ -84,11 +84,13 @@
   box-shadow: 0 8px 22px rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.08);
 }
 .tp-style-sign { background: #fffefb; }
-.tp-style-note { background: #fff1a6; transform: scale(var(--tp-panel-scale, 1)) rotate(-1.5deg); }
+.tp-style-note { background: #fff1a6; --tp-tilt: -1.5deg; }
 /* 글 안내판은 눌러도 아무 일이 없으니, 학생 화면에서는 터치가 뒤의 버튼으로 지나가게 함 (편집기에서는 선택 가능) */
 .tp-root:not(.tp-edit) .tp-hs-txt, .tp-root:not(.tp-edit) .tp-hs-txt * { pointer-events: none; }
 /* 휴대폰 세로: 패널(안내판·이미지 패널)을 줄여서 버튼을 가리지 않게 */
-.tp-panel { transform: scale(var(--tp-panel-scale, 1)); }
+/* 판 크기 방식: fixed(기본) 항상 같은 크기 · zoom 확대·축소에 따라 · perspective 원근(JS가 --tp-persp 계산) */
+.tp-panel { --tp-z: 1; transform: var(--tp-persp, translateZ(0)) scale(calc(var(--tp-panel-scale, 1) * var(--tp-z))) rotate(var(--tp-tilt, 0deg)); }
+.tp-size-zoom { --tp-z: var(--tp-zoom, 1); }
 @media (max-width: 600px), (max-height: 500px) {
   .tp-root { --tp-panel-scale: .62; }
   .tp-panel { max-width: calc((100vw - 32px) / .62); }

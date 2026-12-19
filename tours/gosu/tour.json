@@ -43,8 +43,8 @@
         {
           "id": "e3",
           "type": "panel",
-          "pitch": 31,
-          "yaw": -2,
+          "pitch": 22,
+          "yaw": 16,
           "style": "sign",
           "icon": "💡",
           "width": 400,
@@ -451,7 +451,7 @@
         {
           "id": "g4",
           "type": "panel",
-          "pitch": 38,
+          "pitch": 24,
           "yaw": -28,
           "style": "sign",
           "icon": "👀",

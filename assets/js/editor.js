@@ -19,7 +19,8 @@
     hsId: null,
     addMode: null,      // { type, preset }
     repickId: null,
-    player: null
+    player: null,
+    dirty: new Set()    // PC 폴더에 아직 안 쓴(새로 올리거나 바꾼) 파일 경로
   };
 
   /* ============ 저장소 (IndexedDB: 작업 자동 저장) ============ */
@@ -54,7 +55,7 @@
     saveTimer = null;
     if (!S.tour) return;
     try {
-      await DB.put('draft', { tour: S.tour, baseUrl: S.baseUrl, paths: Array.from(S.files.keys()), sceneId: S.sceneId, savedAt: Date.now() });
+      await DB.put('draft', { tour: S.tour, baseUrl: S.baseUrl, paths: Array.from(S.files.keys()), dirty: Array.from(S.dirty), sceneId: S.sceneId, savedAt: Date.now() });
       setStatus('자동 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
     } catch (e) {
       setStatus('자동 저장 실패: ' + e.message);
@@ -78,12 +79,14 @@
   function putFile(path, blob) {
     if (S.urls.has(path)) { URL.revokeObjectURL(S.urls.get(path)); S.urls.delete(path); }
     S.files.set(path, blob);
+    S.dirty.add(path);
     DB.put('file:' + path, blob).catch(() => {});
   }
   function resetFiles() {
     S.urls.forEach((u) => URL.revokeObjectURL(u));
     S.urls.clear();
     S.files.clear();
+    S.dirty.clear();
   }
   function extOf(blob, fallback) {
     const t = (blob.type || '').toLowerCase();
@@ -181,6 +184,7 @@
       if (b) S.files.set(p, b);
     }
     await setTour(d.tour, d.baseUrl, true);
+    S.dirty = new Set(d.dirty || []);
     if (d.sceneId && getScene(d.sceneId)) selectScene(d.sceneId);
     setStatus('저장된 작업을 불러왔어요.');
   }
@@ -188,6 +192,7 @@
   function openDialog() {
     modal('<h2>투어 불러오기</h2>' +
       '<div class="ed-choicebox">' +
+      (HAS_FS ? '<button id="oRepo"><b>💻 PC 폴더(저장소)에서 열기 — 추천</b><span>내 컴퓨터의 geo_tour 폴더에 있는 최신 투어를 엽니다. 처음 한 번만 폴더를 골라요.</span></button>' : '') +
       '<button id="oSite"><b>이 사이트에 올라가 있는 투어 고치기</b><span>tours 폴더에 있는 투어 목록에서 고릅니다.</span></button>' +
       '<label class="ed-filebtn ed-ghost" style="padding:12px 14px"><b style="display:block;font-size:15px">내보낸 zip 파일 열기</b><span class="ed-muted">편집기에서 내보낸 zip을 다시 엽니다.</span><input type="file" id="oZip" accept=".zip" hidden></label>' +
       '</div><div id="siteList" style="margin-top:12px"></div>');
@@ -204,6 +209,7 @@
       }
     };
     $('#oZip').onchange = (e) => { if (e.target.files[0]) loadZip(e.target.files[0]); };
+    if ($('#oRepo')) $('#oRepo').onclick = () => openFromRepo(false);
   }
 
   async function loadFromSite(id) {
@@ -526,12 +532,17 @@
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
       field('버튼 기본 크기 <b id="tsVal">' + (t.hotspotSize || 100) + '%</b>', '<input type="range" id="hsSize" min="50" max="250" step="10" value="' + (t.hotspotSize || 100) + '">',
         '장면 이동·정보 카드·퀴즈·링크 버튼 전체 크기예요. 핫스팟마다 따로 바꿀 수도 있어요.') +
+      field('장면 시작 화면', '<select id="startView">' +
+          [['wide', '가장 넓게 축소해서 시작 (기본)'], ['saved', '장면마다 정한 시작 시점으로']]
+            .map(([v, x]) => '<option value="' + v + '"' + ((t.startView || 'wide') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
+        '기본은 학생이 넓은 화면에서 스스로 둘러보며 찾게 해요. (방향은 장면의 시작 시점 방향을 따라요)') +
       '<label class="ed-field ed-check-row"><input type="checkbox" id="hideThumbs"' + (t.hideThumbs ? ' checked' : '') + '> 처음에 아래 장면 목록 숨기기</label>' +
       '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
       field('업로드할 때 360° 사진 최대 가로 크기',
         '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
         '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
     $('#hideThumbs').onchange = (e) => { if (e.target.checked) t.hideThumbs = true; else delete t.hideThumbs; changed(); };
+    $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
       if (v === 100) delete t.hotspotSize; else t.hotspotSize = v;
@@ -729,7 +740,7 @@
             [['sign', '안내판 (흰 종이)'], ['note', '메모지 (노란 종이)'], ['dark', '어두운 판']]
               .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
           field('글씨체', '<select data-k="font">' +
-            [['pretendard', '프리텐다드 (깔끔한 글씨)'], ['gwedu', '강원교육모두 (부드러운 명조)'], ['system', '기본 글씨']]
+            [['gwedu', '강원교육모두 (기본)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['system', '기본 글씨']]
               .map(([v, t]) => '<option value="' + v + '"' + (fontNow === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
             '프리텐다드·강원교육모두는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
           field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
@@ -738,7 +749,12 @@
           field('안내판 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>', '<b>**글자**</b>처럼 별표 두 개로 감싸면 빨간 글씨로 강조돼요. 줄바꿈도 그대로 나와요.') +
           field('글자 크기 <b id="fsVal">' + fsNow + 'px</b>', '<input type="range" data-k="fontSize" data-num="1" min="12" max="48" step="1" value="' + fsNow + '">');
       }
-      body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', '확대·축소에 맞춰 크기가 함께 변해요.' + (h.image ? ' 학생이 누르면 크게 볼 수 있어요.' : ''));
+      const smNow = TourPlayer.SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'fixed';
+      body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', h.image ? '학생이 누르면 크게 볼 수 있어요.' : '');
+      body += field('크기 방식', '<select data-k="sizeMode">' +
+          [['fixed', '항상 같은 크기 (기본)'], ['zoom', '확대·축소할 때만 커지고 작아짐'], ['perspective', '원근 (장면에 붙은 판처럼 기울어짐)']]
+            .map(([v, t]) => '<option value="' + v + '"' + (smNow === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
+        '사진을 돌리거나 확대할 때 판 크기가 어떻게 보일지 정해요. 원근은 실감 나지만 화면 가장자리에서 글자가 비스듬해져요.');
     }
     const autoMission = TourPlayer.missionText(Object.assign({}, h, { missionText: '' }), S.tour);
     body += '<div class="ed-field ed-mission"><label class="ed-check"><input type="checkbox" id="hsMission"' + (h.mission ? ' checked' : '') + '> 필수 미션으로 지정</label>' +
@@ -780,6 +796,7 @@
         if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
         if (k === 'rotate') { $('#rotVal').textContent = inp.value + '°'; if (!h.rotate) delete h.rotate; }
         if (k === 'bg' && h.bg === 'circle') delete h.bg;
+        if (k === 'sizeMode' && h.sizeMode === 'fixed') delete h.sizeMode;
         if (k === 'size') {
           $('#szVal').textContent = inp.value + '%';
           if (!$('#szReset')) {
@@ -906,6 +923,171 @@
     $('#preview').hidden = true;
   }
 
+  /* ============ PC 폴더(저장소)에 바로 열기·저장 — 크롬·엣지 ============ */
+  // geo_tour 저장소 폴더를 한 번 고르면, tours/<id>에서 열고 저장해요. 폴더 정보는 이 브라우저에 기억해요.
+  const HAS_FS = typeof window.showDirectoryPicker === 'function';
+  const KV = { // DB.clear()로 지워지지 않는 별도 저장소
+    _p: null,
+    open() {
+      if (!this._p) this._p = new Promise((res, rej) => {
+        const r = indexedDB.open('vtour-editor-settings', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      return this._p;
+    },
+    async get(k) { const db = await this.open(); return new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); },
+    async put(k, v) { const db = await this.open(); return new Promise((res) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); }
+  };
+  let repo = null; // { root, tours } 디렉터리 핸들
+
+  // 저장소 폴더 확인: 고른 폴더가 geo_tour(안에 tours 폴더가 있음)인지, tours 폴더 자체인지 판단
+  async function resolveRepo(root) {
+    try { const tours = await root.getDirectoryHandle('tours'); return { root, tours }; } catch (e) { /* 아래에서 확인 */ }
+    try { await root.getFileHandle('index.json'); return { root: null, tours: root }; } catch (e) { /* */ }
+    try { await root.getFileHandle('tour.json'); throw new Error('투어 폴더 하나(tours/' + root.name + ')를 고르셨어요. 그 위의 geo_tour 폴더를 골라 주세요.'); } catch (e) { if (e.message.includes('geo_tour')) throw e; }
+    throw new Error('"' + root.name + '" 폴더 안에 tours 폴더가 없어요. GitHub 저장소 폴더(예: D:\\github\\geo_tour)를 골라 주세요.');
+  }
+  async function ensurePerm(h) {
+    if ((await h.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
+    return (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+  }
+  // 버튼을 누를 때(사용자 동작) 불러야 함: 기억해 둔 폴더를 쓰거나, 새로 고르게 함
+  async function getRepo(forcePick) {
+    if (!HAS_FS) throw new Error('이 브라우저는 PC 폴더 저장을 지원하지 않아요. 크롬이나 엣지를 써 주세요. (zip 내보내기는 그대로 쓸 수 있어요)');
+    if (repo && !forcePick && await ensurePerm(repo.root || repo.tours)) return repo;
+    let h = forcePick ? null : await KV.get('repoDir');
+    if (h && !(await ensurePerm(h))) h = null;
+    if (!h) {
+      h = await window.showDirectoryPicker({ id: 'geo-tour-repo', mode: 'readwrite' });
+      if (!(await ensurePerm(h))) throw new Error('폴더 수정 권한이 없어요.');
+    }
+    repo = await resolveRepo(h);
+    await KV.put('repoDir', h);
+    showRepoName();
+    return repo;
+  }
+  function showRepoName() {
+    const el = $('#repoName');
+    if (el) el.textContent = repo ? '📁 ' + (repo.root ? repo.root.name : repo.tours.name) : '';
+  }
+  async function readJson(dir, name) {
+    const f = await (await dir.getFileHandle(name)).getFile();
+    return JSON.parse(await f.text());
+  }
+  async function getDirPath(dir, path, create) { // 'images/a.jpg' → [images 폴더 핸들, 'a.jpg']
+    const parts = path.split('/'); const name = parts.pop();
+    for (const p of parts) dir = await dir.getDirectoryHandle(p, { create: !!create });
+    return [dir, name];
+  }
+  async function fileExists(dir, path) {
+    try { const [d, n] = await getDirPath(dir, path); await d.getFileHandle(n); return true; } catch (e) { return false; }
+  }
+  async function writeFile(dir, path, data) {
+    const [d, n] = await getDirPath(dir, path, true);
+    const w = await (await d.getFileHandle(n, { create: true })).createWritable();
+    await w.write(data); await w.close();
+  }
+
+  async function openFromRepo(forcePick) {
+    const box = $('#siteList');
+    try {
+      const r = await getRepo(forcePick);
+      let list = [];
+      try { list = await readJson(r.tours, 'index.json'); } catch (e) { list = []; }
+      // index.json에 없어도 tour.json이 있는 폴더는 보여 줌
+      for await (const [name, h] of r.tours.entries()) {
+        if (h.kind !== 'directory' || list.some((t) => t.id === name)) continue;
+        try { await h.getFileHandle('tour.json'); list.push({ id: name, title: name + ' (목록에 없음)' }); } catch (e) { /* */ }
+      }
+      box.innerHTML = '<p class="ed-muted" style="margin:0 0 6px">' + esc(r.root ? r.root.name : r.tours.name) + ' 폴더의 투어 · <a href="#" id="rePick">다른 폴더 고르기</a></p>' +
+        '<div class="ed-choicebox">' + list.map((t) =>
+          '<button data-rid="' + esc(t.id) + '"><b>' + esc(t.title) + '</b><span>tours/' + esc(t.id) + '</span></button>').join('') + '</div>';
+      $$('button[data-rid]', box).forEach((b) => b.onclick = () => loadFromRepo(b.dataset.rid));
+      $('#rePick').onclick = (e) => { e.preventDefault(); openFromRepo(true); };
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      box.innerHTML = '<span class="ed-muted">' + esc(e.message) + '</span>';
+    }
+  }
+
+  async function loadFromRepo(id) {
+    if (S.tour && S.tour.scenes.length && !confirm('지금 작업 중인 투어를 닫고 불러올까요?')) return;
+    try {
+      const r = await getRepo();
+      const dir = await r.tours.getDirectoryHandle(id);
+      const tour = await readJson(dir, 'tour.json');
+      tour.id = tour.id || id;
+      await DB.clear();
+      resetFiles();
+      const paths = collectPaths(tour);
+      for (let i = 0; i < paths.length; i++) {
+        setStatus('PC 폴더에서 읽는 중… (' + (i + 1) + '/' + paths.length + ')');
+        try { const [d, n] = await getDirPath(dir, paths[i]); putFile(paths[i], await (await d.getFileHandle(n)).getFile()); } catch (e) { /* 없는 파일은 점검에서 알려 줌 */ }
+      }
+      S.dirty.clear(); // 방금 읽은 파일은 바뀐 게 아님
+      await setTour(tour, '', true);
+      closeModal();
+      scheduleSave();
+      setStatus('PC 폴더에서 "' + tour.title + '"을(를) 열었어요.');
+    } catch (e) {
+      if (e.name !== 'AbortError') alert('PC 폴더에서 열지 못했어요: ' + e.message);
+      setStatus('');
+    }
+  }
+
+  async function saveToRepo() {
+    const t = S.tour;
+    if (!t || !t.scenes.length) return alert('장면이 없어요.');
+    if (!/^[a-z0-9][a-z0-9_-]*$/.test(t.id || '')) return alert('투어 설정의 폴더 이름(영어)을 먼저 정해 주세요. (영어 소문자·숫자·-·_)');
+    const errs = validate().filter((i) => i.level === 'error');
+    if (errs.length && !confirm('오류가 ' + errs.length + '개 있어요. 그래도 저장할까요?\n(왼쪽 아래 [점검]에서 확인할 수 있어요)')) return;
+    try {
+      const r = await getRepo();
+      const repoName = r.root ? r.root.name + '/tours' : r.tours.name;
+      let exists = true;
+      try { await r.tours.getDirectoryHandle(t.id); } catch (e) { exists = false; }
+      const dir = await r.tours.getDirectoryHandle(t.id, { create: true });
+      // 쓸 파일: 바뀐 파일 + 폴더에 아직 없는 파일
+      const paths = collectPaths(t);
+      const todo = [];
+      for (const p of paths) if (S.dirty.has(p) || !(await fileExists(dir, p))) todo.push(p);
+      if (!confirm((exists ? '덮어쓰기: ' : '새 투어 폴더 만들기: ') + repoName + '/' + t.id + '\n\n' +
+        'tour.json과 사진·소리 파일 ' + todo.length + '개를 저장할까요?\n(투어에서 뺀 파일은 지우지 않고 남겨 둬요)')) return;
+      for (let i = 0; i < todo.length; i++) {
+        const p = todo[i];
+        setStatus('PC 폴더에 저장 중… (' + (i + 1) + '/' + todo.length + ')');
+        let blob = S.files.get(p);
+        if (!blob) {
+          const res = await fetch(resolve(p));
+          if (!res.ok) throw new Error(p + ' 파일을 찾을 수 없어요.');
+          blob = await res.blob();
+        }
+        await writeFile(dir, p, blob);
+        S.dirty.delete(p);
+      }
+      await writeFile(dir, 'tour.json', JSON.stringify(JSON.parse(JSON.stringify(t)), null, 2) + '\n');
+      // tours/index.json: 새 투어면 추가, 있으면 제목·소개만 맞춤
+      let list = [];
+      try { list = await readJson(r.tours, 'index.json'); } catch (e) { list = []; }
+      const first = getScene(t.firstScene) || t.scenes[0];
+      const short = (t.description || '').split('\n')[0];
+      const ent = list.find((x) => x.id === t.id);
+      let idxMsg = '';
+      if (ent) { ent.title = t.title; }
+      else { list.push({ id: t.id, title: t.title, description: short, thumbnail: 'tours/' + t.id + '/' + (first.thumb || first.panorama) }); idxMsg = ' · 메인 화면 목록(tours/index.json)에 새로 추가했어요'; }
+      await writeFile(r.tours, 'index.json', JSON.stringify(list, null, 2) + '\n');
+      setStatus('PC 폴더에 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
+      modal('<h2>PC 폴더에 저장했어요</h2><p><b>' + esc(repoName + '/' + t.id) + '</b>' + esc(idxMsg) + '</p>' +
+        '<ol style="line-height:1.8;padding-left:20px"><li>GitHub Desktop을 열면 Changes에 바뀐 파일이 보여요.</li>' +
+        '<li>아래 Summary에 무엇을 고쳤는지 적고 <b>Commit to main</b> → <b>Push origin</b>을 눌러요.</li>' +
+        '<li>1~2분 뒤 사이트에 반영돼요.</li></ol>');
+    } catch (e) {
+      if (e.name !== 'AbortError') alert('PC 폴더에 저장하지 못했어요: ' + e.message);
+      setStatus('');
+    }
+  }
+
   /* ============ 내보내기 ============ */
   function collectPaths(t) {
     const set = new Set();
@@ -995,6 +1177,13 @@
     $('#bOpen').onclick = openDialog;
     $('#bPreview').onclick = openPreview;
     $('#bExport').onclick = exportZip;
+    if (HAS_FS) {
+      $('#bSaveRepo').onclick = saveToRepo;
+      KV.get('repoDir').then((h) => { if (h) { repo = null; $('#repoName').textContent = '📁 ' + h.name; } }).catch(() => {});
+    } else {
+      $('#bSaveRepo').hidden = true;
+      $('#bExport').classList.add('ed-primary');
+    }
     $('#previewX').onclick = closePreview;
     $('#modalX').onclick = closeModal;
     $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };

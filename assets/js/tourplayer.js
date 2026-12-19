@@ -10,6 +10,7 @@
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
  *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
+ *   startView: "wide"(기본: 가장 넓게, 눈높이에서 시작) | "saved"(장면마다 정한 시작 시점)
  *   hotspotSize: 버튼(장면 이동·정보·퀴즈·링크) 기본 크기 %, 핫스팟마다 size(%)로 따로 정할 수도 있음
  *                  (글 패널: text, style "sign"|"note"|"dark", font "pretendard"|"gwedu"|"system",
  *                   icon, fontSize, width; **강조**)
@@ -25,9 +26,11 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
+  const SIZE_MODES = ['fixed', 'zoom', 'perspective'];
+  const WIDE_HFOV = 120; // 가장 넓게 볼 수 있는 시야(축소 한계)
   // 안내판 글씨체 (예전 'pen'(나눔손펜)은 없앴으므로 기본값으로 바꿔 보여 줌)
   const PANEL_FONTS = ['pretendard', 'gwedu', 'system'];
-  const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : ((h.style || 'dark') === 'dark' ? 'system' : 'pretendard');
+  const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : 'gwedu'; // 기본: 강원교육모두
   // 안내판 글: 줄바꿈 + **강조** → 빨간 글씨
   const signText = (s) => nl2br(s).replace(/\*\*(.+?)\*\*/g, '<b class="tp-hl">$1</b>');
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -69,7 +72,10 @@
 
   function buildHotspotEl(h, resolve) {
     if (h.type === 'panel') {
-      const box = el('div', 'tp-panel' + (h.image ? ' tp-panel-img' : ' tp-panel-txt'));
+      // sizeMode: fixed(기본, 항상 같은 크기) | zoom(돌릴 땐 그대로, 확대·축소에 따라 커짐) | perspective(원근: 장면에 붙은 판처럼)
+      const mode = SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'fixed';
+      const box = el('div', 'tp-panel tp-size-' + mode + (h.image ? ' tp-panel-img' : ' tp-panel-txt'));
+      if (mode === 'perspective') { box.dataset.yaw = h.yaw; box.dataset.pitch = h.pitch; }
       box.style.width = (h.width || 320) + 'px';
       if (h.image) {
         const img = el('img');
@@ -81,7 +87,7 @@
         // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
         const st = h.style || 'dark';
         box.classList.add('tp-style-' + st);
-        // font: pretendard(프리텐다드) | gwedu(강원교육모두) | system(기본 글씨)
+        // font: gwedu(강원교육모두, 기본) | pretendard(프리텐다드) | system(기본 글씨)
         box.classList.add('tp-font-' + panelFont(h));
         if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
         box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
@@ -183,7 +189,13 @@
       const holder = el('div', 'tp-render');
       this.stage.appendChild(holder);
       if (s.type === 'flat') this._renderFlat(holder, s);
-      else this._renderPano(holder, s, Object.assign({}, s.view || {}, view || {}));
+      else {
+        // 시작 시점: wide(기본) = 가장 넓게 축소하고 눈높이(수평)에서 시작, 방향만 장면 설정을 따름
+        //            saved = 편집기에서 정한 시작 시점 그대로
+        let sv = Object.assign({}, s.view || {});
+        if (!this.edit && (this.tour.startView || 'wide') === 'wide') sv = { yaw: sv.yaw || 0, pitch: 0, hfov: WIDE_HFOV };
+        this._renderPano(holder, s, Object.assign(sv, view || {}));
+      }
       if (!this.edit) this._sceneUI(s, prev);
       if (this.opts.onSceneChange) this.opts.onSceneChange(id);
     }
@@ -238,7 +250,7 @@
         yaw: v.yaw || 0,
         hfov: v.hfov || 100,
         minHfov: 30,
-        maxHfov: 120,
+        maxHfov: WIDE_HFOV,
         showFullscreenCtrl: false,
         showZoomCtrl: true,
         compass: false,
@@ -247,6 +259,36 @@
         hotSpots: this._panoHotspots(s)
       });
       this.viewer.on('error', (msg) => console.warn('[TourPlayer]', msg));
+      this._startViewLoop(this.viewer, v.hfov || 100);
+    }
+
+    // 안내판 크기 방식(zoom·perspective)을 위해 보는 방향·확대 정도를 매 프레임 확인
+    _startViewLoop(viewer, baseHfov) {
+      let last = '';
+      const tick = () => {
+        if (this.viewer !== viewer) return; // 장면이 바뀌면 멈춤
+        let yaw, pitch, hfov;
+        try { yaw = viewer.getYaw(); pitch = viewer.getPitch(); hfov = viewer.getHfov(); } catch (e) { requestAnimationFrame(tick); return; }
+        const key = yaw.toFixed(2) + ',' + pitch.toFixed(2) + ',' + hfov.toFixed(2);
+        if (key !== last) {
+          last = key;
+          this.root.style.setProperty('--tp-zoom', (baseHfov / hfov).toFixed(4));
+          const ps = this.root.querySelectorAll('.tp-size-perspective');
+          if (ps.length) {
+            const canvas = viewer.getRenderer && viewer.getRenderer() && viewer.getRenderer().getCanvas ? viewer.getRenderer().getCanvas() : null;
+            const w = canvas ? canvas.clientWidth : this.root.clientWidth;
+            const f = (w / 2) / Math.tan(hfov * Math.PI / 360); // 화면의 초점 거리(px)
+            ps.forEach((p) => {
+              let dy = Number(p.dataset.yaw) - yaw;
+              dy = ((dy + 540) % 360) - 180;
+              const dp = Number(p.dataset.pitch) - pitch;
+              p.style.setProperty('--tp-persp', 'perspective(' + f.toFixed(0) + 'px) rotateY(' + (-dy).toFixed(2) + 'deg) rotateX(' + (-dp).toFixed(2) + 'deg)');
+            });
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
 
     // 투어 전체 버튼 기본 크기(%)
@@ -269,7 +311,7 @@
         id: h.id,
         pitch: h.pitch,
         yaw: h.yaw,
-        scale: h.type === 'panel',
+        scale: h.type === 'panel' && h.sizeMode === 'perspective', // 원근 모드만 Pannellum이 거리에 따라 크기 조절
         cssClass: 'tp-hs tp-hs-' + h.type + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h),
         createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; },
         clickHandlerFunc: (ev) => this._hsClick(h, ev)
@@ -727,5 +769,6 @@
   TourPlayer.SHAPES = SHAPES;
   TourPlayer.ICONS = ICONS;
   TourPlayer.panelFont = panelFont;
+  TourPlayer.SIZE_MODES = SIZE_MODES;
   global.TourPlayer = TourPlayer;
 })(window);

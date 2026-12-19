@@ -187,3 +187,5 @@ button:disabled { opacity: .45; cursor: default; }
   .ed-small-warn p { color: #b9c2cc; font-size: 14px; line-height: 1.6; margin: 10px 0 16px; }
   .ed-small-warn button { margin-left: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid #5b6672; background: none; color: #fff; font: inherit; font-size: 14px; }
 }
+
+.ed-repo { font-size: 12px; color: #5b6672; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
