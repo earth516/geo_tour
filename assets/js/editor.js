@@ -123,6 +123,15 @@
     return { blob, w: W, h: H };
   }
 
+  // 휴대폰용 가벼운 360° 사진 (가로 6144px). 휴대폰에서는 이 사진을, PC에서는 원래 사진을 보여 줘요.
+  const SMALL_W = 6144;
+  async function makeSmall(file, path) {
+    setStatus('휴대폰용 가벼운 사진 만드는 중…');
+    const { blob } = await processImage(file, SMALL_W, false);
+    putFile(path, blob);
+    return path;
+  }
+
   async function makeThumb(blob, type) {
     const bmp = await createImageBitmap(blob);
     const W = 400, H = 240;
@@ -278,6 +287,7 @@
         const tpath = 'thumbs/' + id + '.jpg';
         putFile(tpath, await makeThumb(blob, type));
         const sc = { id, type, title: f.name.replace(/\.[^.]+$/, ''), panorama: path, thumb: tpath, hotspots: [] };
+        if (type === 'pano' && w > SMALL_W) sc.panoramaSmall = await makeSmall(f, 'images/m/' + id + '.jpg');
         if (type === 'pano') sc.view = { pitch: 0, yaw: 0, hfov: 100 };
         S.tour.scenes.push(sc);
         if (!getScene(S.tour.firstScene)) S.tour.firstScene = id;
@@ -302,6 +312,11 @@
     putFile(sc.panorama, blob);
     sc.thumb = 'thumbs/' + sc.id + '-' + v + '.jpg';
     putFile(sc.thumb, await makeThumb(blob, sc.type));
+    delete sc.panoramaSmall;
+    if (sc.type === 'pano') {
+      const bm = await createImageBitmap(blob); const bmpW = bm.width; bm.close();
+      if (bmpW > SMALL_W) sc.panoramaSmall = await makeSmall(file, 'images/m/' + sc.id + '-' + v + '.jpg');
+    }
     setStatus('');
     changed();
     selectScene(sc.id, true);
@@ -1104,7 +1119,7 @@
     add(t.bgm);
     add(t.map && t.map.image);
     t.scenes.forEach((s) => {
-      add(s.panorama); add(s.thumb); add(s.audio);
+      add(s.panorama); add(s.panoramaSmall); add(s.thumb); add(s.audio);
       s.hotspots.forEach((h) => add(h.image));
     });
     return Array.from(set);

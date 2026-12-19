@@ -14,6 +14,7 @@
       "type": "pano",
       "title": "수월봉 입구",
       "panorama": "images/entrance.jpg",
+      "panoramaSmall": "images/m/entrance.jpg",
       "thumb": "thumbs/entrance.jpg",
       "view": {
         "pitch": 10,
@@ -90,6 +91,7 @@
       "type": "pano",
       "title": "화산재 절벽과 화산탄",
       "panorama": "images/tuffwall.jpg",
+      "panoramaSmall": "images/m/tuffwall.jpg",
       "thumb": "thumbs/tuffwall.jpg",
       "view": {
         "pitch": 20,
@@ -169,6 +171,7 @@
       "type": "pano",
       "title": "갱도진지 앞",
       "panorama": "images/tunnel.jpg",
+      "panoramaSmall": "images/m/tunnel.jpg",
       "thumb": "thumbs/tunnel.jpg",
       "view": {
         "pitch": 10,
@@ -232,6 +235,7 @@
       "type": "pano",
       "title": "엉알 해안 절벽",
       "panorama": "images/eongal.jpg",
+      "panoramaSmall": "images/m/eongal.jpg",
       "thumb": "thumbs/eongal.jpg",
       "view": {
         "pitch": 10,
@@ -310,6 +314,7 @@
       "type": "pano",
       "title": "수월봉 정상",
       "panorama": "images/summit.jpg",
+      "panoramaSmall": "images/m/summit.jpg",
       "thumb": "thumbs/summit.jpg",
       "view": {
         "pitch": 5,

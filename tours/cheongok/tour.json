@@ -14,6 +14,7 @@
       "type": "pano",
       "title": "동굴 안으로",
       "panorama": "images/hall.jpg",
+      "panoramaSmall": "images/m/hall.jpg",
       "thumb": "thumbs/hall.jpg",
       "view": {
         "pitch": 10,
@@ -78,6 +79,7 @@
       "type": "pano",
       "title": "침식붕",
       "panorama": "images/shelf.jpg",
+      "panoramaSmall": "images/m/shelf.jpg",
       "thumb": "thumbs/shelf.jpg",
       "view": {
         "pitch": 15,
@@ -157,6 +159,7 @@
       "type": "pano",
       "title": "종유석 회랑",
       "panorama": "images/gallery.jpg",
+      "panoramaSmall": "images/m/gallery.jpg",
       "thumb": "thumbs/gallery.jpg",
       "view": {
         "pitch": 20,
@@ -229,6 +232,7 @@
       "type": "pano",
       "title": "거대한 돌기둥",
       "panorama": "images/bigcolumn.jpg",
+      "panoramaSmall": "images/m/bigcolumn.jpg",
       "thumb": "thumbs/bigcolumn.jpg",
       "view": {
         "pitch": 10,
@@ -298,6 +302,7 @@
       "type": "pano",
       "title": "석주",
       "panorama": "images/column.jpg",
+      "panoramaSmall": "images/m/column.jpg",
       "thumb": "thumbs/column.jpg",
       "view": {
         "pitch": 5,
@@ -361,6 +366,7 @@
       "type": "pano",
       "title": "종유석과 석주",
       "panorama": "images/stalactite.jpg",
+      "panoramaSmall": "images/m/stalactite.jpg",
       "thumb": "thumbs/stalactite.jpg",
       "view": {
         "pitch": 10,

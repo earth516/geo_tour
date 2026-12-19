@@ -15,6 +15,7 @@
       "type": "pano",
       "title": "주상절리대 전망대",
       "panorama": "images/cliff.jpg",
+      "panoramaSmall": "images/m/cliff.jpg",
       "thumb": "thumbs/cliff.jpg",
       "view": {
         "pitch": -5,
