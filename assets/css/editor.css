@@ -144,3 +144,32 @@ button:disabled { opacity: .45; cursor: default; }
 
 .ed-check-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .ed-check-row input { width: 16px; height: 16px; margin: 0; }
+
+/* 투어 목록(메인 화면)으로 */
+.ed-home {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 8px; border: 1px solid #d8dee5;
+  background: #f4f6f8; color: #1d2330; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.ed-home:hover { background: #e8ecf1; }
+
+.ed-mini { padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+
+/* 버튼 꾸미기 */
+.ed-shapes { display: grid; grid-template-columns: repeat(auto-fill, 36px); gap: 4px; }
+.ed-shape {
+  width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 8px;
+  background: #3a4250; border: 2px solid transparent; cursor: pointer; color: #fff; font-weight: 800; font-size: 18px;
+}
+.ed-shape svg { width: 22px; height: 22px; fill: #fff; }
+.ed-shape span { color: #fff; }
+.ed-shape img { width: 26px; height: 26px; object-fit: contain; }
+.ed-shape.on { border-color: #ff8a00; box-shadow: 0 0 0 2px rgba(255,138,0,.3); }
+.ed-shape-img { background: #eef1f5; color: #5b6672; border: 2px dashed #b9c2cc; }
+.ed-colors { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.ed-color { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid #d8dee5; cursor: pointer; }
+.ed-color.on { outline: 3px solid #ff8a00; outline-offset: 1px; }
+.ed-color-def { width: auto; border-radius: 13px; padding: 0 8px; font-size: 11px; background: #f4f6f8; }
+.ed-colors input[type=color] { width: 32px; height: 28px; padding: 0; border: 1px solid #d8dee5; border-radius: 6px; background: #fff; }
+.ed-rot { display: flex; gap: 4px; align-items: center; }
+.ed-rot button { width: 30px; padding: 2px 0; font-size: 15px; }
+.ed-rot input[type=range] { flex: 1; }

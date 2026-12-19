@@ -52,10 +52,14 @@
         {
           "id": "r3",
           "type": "scene",
-          "pitch": -4,
+          "pitch": -12,
           "yaw": -18,
           "target": "fold",
-          "label": "습곡 노두로"
+          "label": "습곡 노두로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 130
         },
         {
           "id": "r4",

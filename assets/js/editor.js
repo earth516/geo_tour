@@ -49,16 +49,20 @@
   };
 
   let saveTimer = null;
+  async function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (!S.tour) return;
+    try {
+      await DB.put('draft', { tour: S.tour, baseUrl: S.baseUrl, paths: Array.from(S.files.keys()), sceneId: S.sceneId, savedAt: Date.now() });
+      setStatus('자동 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
+    } catch (e) {
+      setStatus('자동 저장 실패: ' + e.message);
+    }
+  }
   function scheduleSave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      try {
-        await DB.put('draft', { tour: S.tour, baseUrl: S.baseUrl, paths: Array.from(S.files.keys()), sceneId: S.sceneId, savedAt: Date.now() });
-        setStatus('자동 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
-      } catch (e) {
-        setStatus('자동 저장 실패: ' + e.message);
-      }
-    }, 600);
+    saveTimer = setTimeout(saveNow, 600);
   }
 
   /* ============ 파일 경로 ============ */
@@ -520,12 +524,20 @@
       field('폴더 이름 (영어)', '<input type="text" data-k="id" value="' + esc(t.id) + '">', '주소에 쓰여요: viewer.html?tour=<b id="idPrev">' + esc(t.id) + '</b>') +
       field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
+      field('버튼 기본 크기 <b id="tsVal">' + (t.hotspotSize || 100) + '%</b>', '<input type="range" id="hsSize" min="50" max="250" step="10" value="' + (t.hotspotSize || 100) + '">',
+        '장면 이동·정보 카드·퀴즈·링크 버튼 전체 크기예요. 핫스팟마다 따로 바꿀 수도 있어요.') +
       '<label class="ed-field ed-check-row"><input type="checkbox" id="hideThumbs"' + (t.hideThumbs ? ' checked' : '') + '> 처음에 아래 장면 목록 숨기기</label>' +
       '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
       field('업로드할 때 360° 사진 최대 가로 크기',
         '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
         '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
     $('#hideThumbs').onchange = (e) => { if (e.target.checked) t.hideThumbs = true; else delete t.hideThumbs; changed(); };
+    $('#hsSize').oninput = (e) => {
+      const v = Number(e.target.value);
+      if (v === 100) delete t.hotspotSize; else t.hotspotSize = v;
+      $('#tsVal').textContent = v + '%';
+      changed({ hotspots: true });
+    };
     $('#maxW').value = String(maxWidth());
     $('#maxW').onchange = (e) => localStorage.setItem('vtour-maxw', e.target.value);
     $$('[data-k]', box).forEach((inp) => inp.oninput = () => {
@@ -668,6 +680,32 @@
     let body = '';
     if (h.type !== 'panel') {
       body += field('사진에 보이는 글자', '<textarea data-k="label" rows="2">' + esc(h.label) + '</textarea>', '아이콘 아래에 나와요. 줄바꿈 가능.');
+      const szNow = h.size || S.tour.hotspotSize || 100;
+      body += '<div class="ed-field"><span>버튼 크기 <b id="szVal">' + szNow + '%</b> <span id="szNote">' + (h.size ? '<button type="button" id="szReset" class="ed-mini">기본값으로</button>' : '<small>(투어 기본값)</small>') + '</span></span>' +
+        '<input type="range" data-k="size" data-num="1" min="50" max="250" step="10" value="' + szNow + '">' +
+        '<small>아이콘과 글자가 함께 커지고 작아져요. 기본값은 투어 설정에서 바꿔요.</small></div>';
+      // 버튼 꾸미기
+      const shapeBtn = (key, html, title) => '<button type="button" class="ed-shape' + ((h.shape || 'default') === key ? ' on' : '') + '" data-shape="' + key + '" title="' + title + '">' + html + '</button>';
+      const SH = TourPlayer.SHAPES;
+      const colors = ['#ffb020', '#2584ff', '#9b59ff', '#16aa78', '#e8202a', '#ffffff', '#1d2330'];
+      const rot = Number(h.rotate || 0);
+      body += '<div class="ed-field ed-btnstyle"><span>버튼 모양</span><div class="ed-shapes">' +
+          shapeBtn('default', TourPlayer.ICONS[h.type] || '', '기본') +
+          Object.keys(SH).map((k) => shapeBtn(k, SH[k].html, SH[k].name)).join('') +
+          '<label class="ed-shape ed-shape-img' + (h.shape === 'image' ? ' on' : '') + '" title="내 이미지(PNG) 올리기">' +
+            (h.iconImage ? '<img src="' + esc(resolve(h.iconImage)) + '" alt="">' : '<b>+</b>') + '<input type="file" accept="image/*" hidden id="iconImgFile"></label>' +
+        '</div><small>마지막 칸(+)에 직접 만든 그림(PNG, 배경 투명 추천)을 올릴 수 있어요.</small></div>' +
+        field('배경', '<select data-k="bg">' + [['circle', '동그라미 (색 채움)'], ['ring', '테두리만'], ['square', '네모'], ['none', '배경 없음 (아이콘만)']]
+          .map(([v, t]) => '<option value="' + v + '"' + ((h.bg || 'circle') === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
+        '<div class="ed-field"><span>색</span><div class="ed-colors">' +
+          '<button type="button" class="ed-color ed-color-def' + (h.color ? '' : ' on') + '" data-color="" title="종류별 기본색">기본</button>' +
+          colors.map((c) => '<button type="button" class="ed-color' + (h.color === c ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('') +
+          '<input type="color" id="hsColorPick" value="' + (h.color || '#ffb020') + '" title="다른 색 고르기">' +
+        '</div><small>배경 없음·테두리만일 때는 아이콘 색이 돼요.</small></div>' +
+        '<div class="ed-field"><span>방향(회전) <b id="rotVal">' + rot + '°</b></span>' +
+          '<div class="ed-rot">' + [['↑', 0], ['→', 90], ['↓', 180], ['←', 270]].map(([a, v]) => '<button type="button" data-rot="' + v + '">' + a + '</button>').join('') +
+          '<input type="range" data-k="rotate" data-num="1" min="0" max="355" step="5" value="' + rot + '"></div></div>' +
+        '<label class="ed-field ed-check-row"><input type="checkbox" id="hsFloor"' + (h.floor ? ' checked' : '') + '> 바닥에 눕히기 (땅 위에 그려진 화살표처럼)</label>';
     }
     if (h.type === 'scene') {
       body += field('이동할 장면', '<select data-k="target"><option value="">— 고르세요 —</option>' + sceneOpts + '</select>');
@@ -686,14 +724,14 @@
       else {
         const st = h.style || 'dark';
         const fontNow = h.font || (st === 'dark' ? 'system' : 'pen');
-        const fsNow = h.fontSize || ({ pen: 24, pretendard: 19, system: 16 })[fontNow];
+        const fsNow = h.fontSize || ({ pen: 24, pretendard: 19, gwedu: 20, system: 16 })[fontNow];
         body += field('모양', '<select data-k="style">' +
             [['sign', '안내판 (흰 종이)'], ['note', '메모지 (노란 종이)'], ['dark', '어두운 판']]
               .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
           field('글씨체', '<select data-k="font">' +
-            [['pen', '손글씨 (나눔손펜)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['system', '기본 글씨']]
+            [['pen', '손글씨 (나눔손펜)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['gwedu', '강원교육모두 (부드러운 명조)'], ['system', '기본 글씨']]
               .map(([v, t]) => '<option value="' + v + '"' + ((h.font || (st === 'dark' ? 'system' : 'pen')) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
-            '프리텐다드는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
+            '프리텐다드·강원교육모두는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
           field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
             ['💡', '🔍', '❓', '📍', '⚠️', '👀', '🪨', '🌊'].map((e) => '<button type="button" data-icon="' + e + '">' + e + '</button>').join('') +
             '<button type="button" data-icon="">✕</button></div>') +
@@ -740,12 +778,47 @@
         if (k === 'missionText' && !h.missionText) delete h.missionText;
         if (k === 'width') $('#wVal').textContent = inp.value + 'px';
         if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
+        if (k === 'rotate') { $('#rotVal').textContent = inp.value + '°'; if (!h.rotate) delete h.rotate; }
+        if (k === 'bg' && h.bg === 'circle') delete h.bg;
+        if (k === 'size') {
+          $('#szVal').textContent = inp.value + '%';
+          if (!$('#szReset')) {
+            $('#szNote').innerHTML = '<button type="button" id="szReset" class="ed-mini">기본값으로</button>';
+            $('#szReset').onclick = () => { delete h.size; changed({ hotspots: true }); renderHsForm(box, s, h); };
+          }
+        }
         if (k === 'font' || k === 'style') { changed({ hotspots: true }); renderHsForm(box, s, h); return; }
         if (k === 'icon' && !h.icon) delete h.icon;
         if (k === 'target' && !h.label) { h.label = (getScene(h.target) || {}).title || ''; const l = $('[data-k=label]', box); if (l) l.value = h.label; }
         changed({ hotspots: true });
       };
     });
+    // 버튼 꾸미기 이벤트
+    $$('[data-shape]', box).forEach((b) => b.onclick = () => {
+      if (b.dataset.shape === 'default') delete h.shape; else h.shape = b.dataset.shape;
+      changed({ hotspots: true }); renderHsForm(box, s, h);
+    });
+    const iconFile = $('#iconImgFile');
+    if (iconFile) iconFile.onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const { blob } = await processImage(f, 512, true);
+      h.iconImage = 'media/icon-' + uid() + '.' + extOf(blob, 'png');
+      putFile(h.iconImage, blob);
+      h.shape = 'image';
+      changed({ hotspots: true }); renderHsForm(box, s, h);
+    };
+    const setColor = (c) => { if (c) h.color = c; else delete h.color; changed({ hotspots: true }); renderHsForm(box, s, h); };
+    $$('[data-color]', box).forEach((b) => b.onclick = () => setColor(b.dataset.color));
+    if ($('#hsColorPick')) $('#hsColorPick').onchange = (e) => setColor(e.target.value);
+    $$('[data-rot]', box).forEach((b) => b.onclick = () => {
+      const v = Number(b.dataset.rot);
+      if (v) h.rotate = v; else delete h.rotate;
+      $('[data-k=rotate]', box).value = v; $('#rotVal').textContent = v + '°';
+      changed({ hotspots: true });
+    });
+    if ($('#hsFloor')) $('#hsFloor').onchange = (e) => { if (e.target.checked) h.floor = true; else delete h.floor; changed({ hotspots: true }); };
+    if ($('#szReset')) $('#szReset').onclick = () => { delete h.size; changed({ hotspots: true }); renderHsForm(box, s, h); };
     // 안내판 아이콘 빠른 선택
     $$('[data-icon]', box).forEach((b) => b.onclick = () => {
       if (b.dataset.icon) h.icon = b.dataset.icon; else delete h.icon;
@@ -948,7 +1021,14 @@
         else cancelAdd();
       }
     });
-    window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); });
+    // 저장이 남아 있으면 떠나기 전에 바로 저장
+    window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+    // 투어 목록(메인 화면)으로: 저장을 마친 뒤 이동
+    $('#bHome').onclick = async (e) => {
+      e.preventDefault();
+      if (saveTimer) { setStatus('저장 중…'); await saveNow(); }
+      location.href = $('#bHome').getAttribute('href');
+    };
 
     let draft = null;
     try { draft = await DB.get('draft'); } catch (e) { /* 개인정보 보호 모드 등 */ }

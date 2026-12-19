@@ -10,7 +10,8 @@
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
  *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
- *                  (글 패널: text, style "sign"|"note"|"dark", font "pen"|"pretendard"|"system",
+ *   hotspotSize: 버튼(장면 이동·정보·퀴즈·링크) 기본 크기 %, 핫스팟마다 size(%)로 따로 정할 수도 있음
+ *                  (글 패널: text, style "sign"|"note"|"dark", font "pen"|"pretendard"|"gwedu"|"system",
  *                   icon, fontSize, width; **강조**)
  *                  pitch, yaw  (360° 장면)  또는  x, y (평면 장면, 0~1),
  *                  label, mission: true(필수 미션), missionText(미션 문구, 선택),
@@ -37,10 +38,29 @@
   }
 
   const ICONS = {
-    scene: '<svg viewBox="0 0 24 24"><path d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg>',
+    scene: '<svg viewBox="0 0 24 24"><path d="M12 4l-8 8 1.4 1.4L11 7.8V20h2V7.8l5.6 5.6L20 12z"/></svg>',
     info: '<svg viewBox="0 0 24 24"><path d="M11 10h2v8h-2zm0-4h2v2h-2z"/></svg>',
     quiz: '<span>?</span>',
     link: '<svg viewBox="0 0 24 24"><path d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3zM5 5h5V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-5h-2v5H5z"/></svg>'
+  };
+
+  // 버튼 모양 (모두 위쪽을 가리키는 방향으로 그림 → rotate로 방향을 바꿈)
+  const svg = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+  const SHAPES = {
+    arrow: { name: '화살표', html: ICONS.scene },
+    bigArrow: { name: '굵은 화살표', html: svg('M12 1.5L2.5 11.5H8V22h8V11.5h5.5z') },
+    chevron: { name: '이중 화살표', html: svg('M12 4.6l-7 7 1.6 1.6 5.4-5.4 5.4 5.4 1.6-1.6zM12 10.8l-7 7 1.6 1.6 5.4-5.4 5.4 5.4 1.6-1.6z') },
+    turnLeft: { name: '왼쪽으로 꺾기', html: svg('M6.83 11l1.59 1.59L7 14 3 10l4-4 1.41 1.41L6.83 9H15c1.1 0 2 .9 2 2v9h-2v-9H6.83z') },
+    turnRight: { name: '오른쪽으로 꺾기', html: svg('M17.17 11l-1.59 1.59L17 14l4-4-4-4-1.41 1.41L17.17 9H9c-1.1 0-2 .9-2 2v9h2v-9h8.17z') },
+    walk: { name: '걷기', html: svg('M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7') },
+    pin: { name: '위치 핀', html: svg('M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z') },
+    info: { name: '정보 i', html: ICONS.info },
+    quiz: { name: '물음표', html: ICONS.quiz },
+    search: { name: '돋보기', html: svg('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z') },
+    eye: { name: '눈(관찰)', html: svg('M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z') },
+    camera: { name: '카메라', html: svg('M9 2L7.2 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2h-3.2L15 2H9zm3 15a5 5 0 110-10 5 5 0 010 10zm0-8.2a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4z') },
+    star: { name: '별', html: svg('M12 17.3l6.2 3.7-1.6-7 5.4-4.7-7.1-.6L12 2 9.1 8.7 2 9.3l5.4 4.7-1.6 7z') },
+    link: { name: '링크', html: ICONS.link }
   };
 
   function buildHotspotEl(h, resolve) {
@@ -57,7 +77,7 @@
         // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
         const st = h.style || 'dark';
         box.classList.add('tp-style-' + st);
-        // font: pen(나눔손펜 손글씨) | pretendard(프리텐다드) | system(기본 글씨)
+        // font: pen(나눔손펜 손글씨) | pretendard(프리텐다드) | gwedu(강원교육모두) | system(기본 글씨)
         box.classList.add('tp-font-' + (h.font || (st === 'dark' ? 'system' : 'pen')));
         if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
         box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
@@ -65,8 +85,16 @@
       }
       return box;
     }
-    const wrap = el('div', 'tp-marker tp-marker-' + h.type);
-    wrap.appendChild(el('div', 'tp-marker-icon', ICONS[h.type] || ''));
+    // 버튼 꾸미기: shape(모양) · bg(circle|ring|square|none) · color · rotate(도) · floor(바닥에 눕히기) · iconImage(내 이미지)
+    const wrap = el('div', 'tp-marker tp-marker-' + h.type + ' tp-bg-' + (h.bg || 'circle') + (h.floor ? ' tp-floor' : ''));
+    if (h.size) wrap.style.setProperty('--hs-scale', h.size / 100); // 버튼 크기(%)
+    if (h.color) wrap.style.setProperty('--hs-color', h.color);
+    if (h.rotate) wrap.style.setProperty('--hs-rot', h.rotate + 'deg');
+    let glyph = ICONS[h.type] || '';
+    if (h.shape === 'image' && h.iconImage) glyph = '<img src="' + esc(resolve(h.iconImage)) + '" alt="" draggable="false">';
+    else if (h.shape && SHAPES[h.shape]) glyph = SHAPES[h.shape].html;
+    if (h.shape === 'image' && h.iconImage) wrap.classList.add('tp-has-img');
+    wrap.appendChild(el('div', 'tp-marker-icon', glyph));
     if (h.label) wrap.appendChild(el('div', 'tp-marker-label', nl2br(h.label)));
     return wrap;
   }
@@ -217,6 +245,13 @@
       this.viewer.on('error', (msg) => console.warn('[TourPlayer]', msg));
     }
 
+    // 투어 전체 버튼 기본 크기(%)
+    _applyHsSize() {
+      const v = Number(this.tour && this.tour.hotspotSize);
+      if (v && v !== 100) this.root.style.setProperty('--hs-scale', v / 100);
+      else this.root.style.removeProperty('--hs-scale');
+    }
+
     _hsState(h) {
       if (this.edit) return h.mission ? ' tp-mission-hs' : '';
       return (h.mission ? ' tp-mission-hs' : '') + (this.done[h.id] ? ' tp-done' : '');
@@ -224,6 +259,7 @@
 
     _panoHotspots(s) {
       this._hsEls = {};
+      this._applyHsSize();
       return (s.hotspots || []).filter((h) => h.pitch != null && h.yaw != null).map((h) => ({
         id: h.id,
         pitch: h.pitch,
@@ -265,6 +301,7 @@
       if (!this.flatLayer) return;
       this.flatLayer.innerHTML = '';
       this._hsEls = {};
+      this._applyHsSize();
       (s.hotspots || []).filter((h) => h.x != null && h.y != null).forEach((h) => {
         const d = el('div', 'tp-hs tp-hs-' + h.type + ' tp-flat-hs' + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h));
         this._hsEls[h.id] = d;
@@ -682,5 +719,7 @@
   TourPlayer.nl2br = nl2br;
   TourPlayer.buildHotspotEl = buildHotspotEl;
   TourPlayer.missionText = missionText;
+  TourPlayer.SHAPES = SHAPES;
+  TourPlayer.ICONS = ICONS;
   global.TourPlayer = TourPlayer;
 })(window);
