@@ -227,6 +227,82 @@
           "yaw": -165,
           "target": "tuffwall",
           "label": "화산재 절벽으로"
+        },
+        {
+          "id": "u6",
+          "type": "scene",
+          "pitch": -14,
+          "yaw": -15,
+          "target": "inside",
+          "label": "갱도 안으로"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "type": "pano",
+      "title": "갱도진지 내부",
+      "panorama": "images/inside.jpg",
+      "panoramaSmall": "images/m/inside.jpg",
+      "thumb": "thumbs/inside.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": 20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "v1",
+          "mission": true,
+          "type": "info",
+          "pitch": 15,
+          "yaw": 75,
+          "label": "굴 벽",
+          "title": "자연 암석일까, 콘크리트일까?",
+          "text": "굴 입구 쪽 벽과 천장은 무너지지 않도록 콘크리트로 덧발라 보강한 것으로 보여요. 문 옆 두꺼운 벽의 단면을 보면 시멘트 사이에 둥근 자갈이 섞여 있어요.\n바깥 절벽의 응회암에는 화산재가 한 겹씩 쌓인 줄무늬(층리)가 있지만, 콘크리트에는 이런 층리가 없어요.\n바깥 절벽과 굴 벽을 비교해 보세요."
+        },
+        {
+          "id": "v2",
+          "type": "info",
+          "pitch": 15,
+          "yaw": 5,
+          "label": "굴 안쪽",
+          "title": "둥근 천장의 긴 굴",
+          "text": "굴은 안쪽으로 길게 이어져 있어요.\n천장을 둥근 아치 모양으로 만들면 위에서 누르는 무게가 양옆으로 고르게 나뉘어 잘 무너지지 않아요."
+        },
+        {
+          "id": "v3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": -60,
+          "label": "퀴즈",
+          "question": "일본군이 수월봉 해안 절벽에 갱도를 판 까닭으로 가장 알맞은 것은?",
+          "choices": [
+            "화산재가 쌓여 굳은 응회암이 비교적 무르고 파기 쉬워서",
+            "단단한 화강암이라 무너질 걱정이 없어서",
+            "석회암이 물에 녹아 저절로 굴이 생겨서"
+          ],
+          "answer": 0,
+          "explanation": "수월봉 절벽은 화산재가 쌓여 굳은 응회암이에요. 응회암은 비교적 무르고 파기 쉬워서 제주의 오름과 해안 곳곳에 이런 갱도진지가 만들어졌어요.\n저절로 생긴 굴은 석회동굴이나 용암동굴이고, 이 굴은 사람이 판 인공 굴이에요."
+        },
+        {
+          "id": "v4",
+          "type": "panel",
+          "pitch": 35,
+          "yaw": 30,
+          "style": "note",
+          "icon": "🔍",
+          "width": 330,
+          "text": "바깥 **응회암 절벽**과\n굴 벽을 비교해 보자!"
+        },
+        {
+          "id": "v5",
+          "type": "scene",
+          "pitch": -15,
+          "yaw": 150,
+          "target": "tunnel",
+          "label": "갱도 밖으로"
         }
       ]
     },
