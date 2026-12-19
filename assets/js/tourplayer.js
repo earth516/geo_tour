@@ -6,7 +6,7 @@
  * {
  *   id, title, description, firstScene, bgm, map: { image },
  *   scenes: [{
- *     id, type: "pano" | "flat", title, panorama, thumb, audio,
+ *     id, type: "pano" | "flat", title, panorama, panoramaSmall(휴대폰용 가벼운 사진, 선택), thumb, audio,
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
  *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
@@ -27,7 +27,22 @@
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
   const SIZE_MODES = ['fixed', 'zoom', 'perspective'];
+  // 휴대폰(터치 화면이고 짧은 변이 820px 미만)에서는 가벼운 사진(panoramaSmall)을 씀
+  const SMALL_DEVICE = (() => {
+    try {
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      return coarse && Math.min(screen.width, screen.height) < 820 && !/[?&]hq=1/.test(location.search);
+    } catch (e) { return false; }
+  })();
   const WIDE_HFOV = 120; // 가장 넓게 볼 수 있는 시야(축소 한계)
+  // 세로로 긴 화면(휴대폰 세로)에서는 가로 120°로 시작하면 위아래가 심하게 휘어 보이므로
+  // 세로 시야가 약 115°를 넘지 않도록 시작 시야를 줄임
+  const wideHfov = (box) => {
+    const w = (box && box.clientWidth) || window.innerWidth, h = (box && box.clientHeight) || window.innerHeight;
+    if (!w || !h || h <= w) return WIDE_HFOV;
+    const deg = 2 * Math.atan(Math.tan(57.5 * Math.PI / 180) * w / h) * 180 / Math.PI;
+    return Math.max(60, Math.min(WIDE_HFOV, Math.round(deg)));
+  };
   // 안내판 글씨체 (예전 'pen'(나눔손펜)은 없앴으므로 기본값으로 바꿔 보여 줌)
   const PANEL_FONTS = ['pretendard', 'gwedu', 'system'];
   const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : 'gwedu'; // 기본: 강원교육모두
@@ -193,7 +208,7 @@
         // 시작 시점: wide(기본) = 가장 넓게 축소하고 눈높이(수평)에서 시작, 방향만 장면 설정을 따름
         //            saved = 편집기에서 정한 시작 시점 그대로
         let sv = Object.assign({}, s.view || {});
-        if (!this.edit && (this.tour.startView || 'wide') === 'wide') sv = { yaw: sv.yaw || 0, pitch: 0, hfov: WIDE_HFOV };
+        if (!this.edit && (this.tour.startView || 'wide') === 'wide') sv = { yaw: sv.yaw || 0, pitch: 0, hfov: wideHfov(this.root) };
         this._renderPano(holder, s, Object.assign(sv, view || {}));
       }
       if (!this.edit) this._sceneUI(s, prev);
@@ -244,7 +259,7 @@
     _renderPano(holder, s, v) {
       this.viewer = pannellum.viewer(holder, {
         type: 'equirectangular',
-        panorama: this.resolve(s.panorama),
+        panorama: this.resolve(!this.edit && s.panoramaSmall && SMALL_DEVICE ? s.panoramaSmall : s.panorama),
         autoLoad: true,
         pitch: v.pitch || 0,
         yaw: v.yaw || 0,
@@ -807,7 +822,7 @@
       this.root.classList.remove('tp-vr');
       if (this.viewer) {
         if (vr.startedOri) { try { this.viewer.stopOrientation(); } catch (e) { /* ignore */ } }
-        try { this.viewer.setHfov(WIDE_HFOV, false); } catch (e) { /* ignore */ }
+        try { this.viewer.setHfov(wideHfov(this.root), false); } catch (e) { /* ignore */ }
         setTimeout(() => { try { this.viewer.resize(); } catch (e) { /* ignore */ } }, 50);
       }
       try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
