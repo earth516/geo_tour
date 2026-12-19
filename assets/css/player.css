@@ -1,6 +1,6 @@
 /* TourPlayer 스타일 */
 .tp-root {
-  position: relative; overflow: hidden; background: #0b0d10; color: #fff;
+  position: relative; overflow: hidden; overflow: clip; background: #0b0d10; color: #fff; /* clip: 화면이 밀려 올라가지 않게 고정 */
   font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --tp-accent: #ffb020;
   --tp-thumbs-h: 96px;
@@ -86,7 +86,15 @@
   box-shadow: 0 8px 22px rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.08);
 }
 .tp-style-sign { background: #fffefb; }
-.tp-style-note { background: #fff1a6; transform: rotate(-1.5deg); }
+.tp-style-note { background: #fff1a6; transform: scale(var(--tp-panel-scale, 1)) rotate(-1.5deg); }
+/* 글 안내판은 눌러도 아무 일이 없으니, 학생 화면에서는 터치가 뒤의 버튼으로 지나가게 함 (편집기에서는 선택 가능) */
+.tp-root:not(.tp-edit) .tp-hs-txt, .tp-root:not(.tp-edit) .tp-hs-txt * { pointer-events: none; }
+/* 휴대폰 세로: 패널(안내판·이미지 패널)을 줄여서 버튼을 가리지 않게 */
+.tp-panel { transform: scale(var(--tp-panel-scale, 1)); }
+@media (max-width: 600px), (max-height: 500px) {
+  .tp-root { --tp-panel-scale: .62; }
+  .tp-panel { max-width: calc((100vw - 32px) / .62); }
+}
 .tp-style-sign .tp-hl, .tp-style-note .tp-hl { color: #e8202a; }
 
 /* 평면 이미지 장면 */

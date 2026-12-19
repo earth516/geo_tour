@@ -6,9 +6,9 @@
     "thumbnail": "tours/daebudo/thumbs/fold.jpg"
   },
   {
-    "id": "sample",
-    "title": "샘플 가상 답사",
-    "description": "편집기 사용법을 익히기 위한 샘플 투어",
-    "thumbnail": "tours/sample/thumbs/s1.jpg"
+    "id": "gosu",
+    "title": "단양 고수동굴 지질 답사",
+    "description": "석회암이 녹아 만들어진 동굴에서 종유석·석순·석주 찾기",
+    "thumbnail": "tours/gosu/thumbs/gallery.jpg"
   }
 ]

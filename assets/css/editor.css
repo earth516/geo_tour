@@ -173,3 +173,17 @@ button:disabled { opacity: .45; cursor: default; }
 .ed-rot { display: flex; gap: 4px; align-items: center; }
 .ed-rot button { width: 30px; padding: 2px 0; font-size: 15px; }
 .ed-rot input[type=range] { flex: 1; }
+
+/* 좁은 화면(휴대폰) 안내 */
+.ed-small-warn { display: none; }
+@media (max-width: 899px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .ed-small-warn {
+    display: grid; place-items: center; position: fixed; inset: 0; z-index: 9999; padding: 24px;
+    background: rgba(15,18,22,.92); color: #fff; text-align: center;
+  }
+  .ed-small-warn > div { max-width: 340px; background: #1d232c; border-radius: 14px; padding: 22px 20px; }
+  .ed-small-warn b { font-size: 18px; }
+  .ed-small-warn p { color: #b9c2cc; font-size: 14px; line-height: 1.6; margin: 10px 0 16px; }
+  .ed-small-warn button { margin-left: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid #5b6672; background: none; color: #fff; font: inherit; font-size: 14px; }
+}

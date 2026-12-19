@@ -253,8 +253,9 @@
     }
 
     _hsState(h) {
-      if (this.edit) return h.mission ? ' tp-mission-hs' : '';
-      return (h.mission ? ' tp-mission-hs' : '') + (this.done[h.id] ? ' tp-done' : '');
+      const txt = h.type === 'panel' && !h.image ? ' tp-hs-txt' : ''; // 글 안내판(누를 일 없음)
+      if (this.edit) return (h.mission ? ' tp-mission-hs' : '') + txt;
+      return (h.mission ? ' tp-mission-hs' : '') + (this.done[h.id] ? ' tp-done' : '') + txt;
     }
 
     _panoHotspots(s) {
@@ -414,7 +415,7 @@
         handle.title = hide ? '장면 목록 보이기' : '장면 목록 숨기기';
       };
       bThumbs.onclick = handle.onclick = () => setThumbs(!this.root.classList.contains('tp-hide-thumbs'));
-      setThumbs(!!t.hideThumbs || window.innerWidth < 700);
+      setThumbs(!!t.hideThumbs || (window.innerWidth < 700 || window.innerHeight < 500));
 
       // 미니맵
       if (t.map && t.map.image) {
@@ -434,7 +435,7 @@
         this.ui.minimap = mm;
         this.ui.bMap.hidden = false;
         this.ui.bMap.onclick = () => this.root.classList.toggle('tp-hide-map');
-        if (window.innerWidth < 700) this.root.classList.add('tp-hide-map');
+        if ((window.innerWidth < 700 || window.innerHeight < 500)) this.root.classList.add('tp-hide-map');
       }
 
       // 퀴즈 점수
@@ -453,7 +454,7 @@
         this.ui.bMission = top.querySelector('.tp-b-mission');
         this.ui.bMission.hidden = false;
         this.ui.bMission.onclick = () => this.root.classList.toggle('tp-hide-mission');
-        if (window.innerWidth < 700) this.root.classList.add('tp-hide-mission');
+        if ((window.innerWidth < 700 || window.innerHeight < 500)) this.root.classList.add('tp-hide-mission');
         this._renderMissions();
       }
 
@@ -658,7 +659,7 @@
 
     _goMission(m) {
       const h = m.h;
-      if (window.innerWidth < 700) this.root.classList.add('tp-hide-mission');
+      if ((window.innerWidth < 700 || window.innerHeight < 500)) this.root.classList.add('tp-hide-mission');
       if (this.sceneId !== m.scene.id) {
         this.loadScene(m.scene.id, h.pitch != null ? { pitch: h.pitch, yaw: h.yaw } : null);
       } else if (h.pitch != null) {

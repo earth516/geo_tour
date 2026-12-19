@@ -64,7 +64,7 @@
         {
           "id": "r4",
           "type": "panel",
-          "pitch": 6,
+          "pitch": 2,
           "yaw": 10,
           "style": "sign",
           "icon": "💡",
