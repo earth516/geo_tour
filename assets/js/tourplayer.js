@@ -11,7 +11,7 @@
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
  *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
  *   hotspotSize: 버튼(장면 이동·정보·퀴즈·링크) 기본 크기 %, 핫스팟마다 size(%)로 따로 정할 수도 있음
- *                  (글 패널: text, style "sign"|"note"|"dark", font "pen"|"pretendard"|"gwedu"|"system",
+ *                  (글 패널: text, style "sign"|"note"|"dark", font "pretendard"|"gwedu"|"system",
  *                   icon, fontSize, width; **강조**)
  *                  pitch, yaw  (360° 장면)  또는  x, y (평면 장면, 0~1),
  *                  label, mission: true(필수 미션), missionText(미션 문구, 선택),
@@ -25,6 +25,9 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
+  // 안내판 글씨체 (예전 'pen'(나눔손펜)은 없앴으므로 기본값으로 바꿔 보여 줌)
+  const PANEL_FONTS = ['pretendard', 'gwedu', 'system'];
+  const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : ((h.style || 'dark') === 'dark' ? 'system' : 'pretendard');
   // 안내판 글: 줄바꿈 + **강조** → 빨간 글씨
   const signText = (s) => nl2br(s).replace(/\*\*(.+?)\*\*/g, '<b class="tp-hl">$1</b>');
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -55,6 +58,7 @@
     walk: { name: '걷기', html: svg('M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7') },
     pin: { name: '위치 핀', html: svg('M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z') },
     info: { name: '정보 i', html: ICONS.info },
+    bulb: { name: '전구', html: svg('M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z') },
     quiz: { name: '물음표', html: ICONS.quiz },
     search: { name: '돋보기', html: svg('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z') },
     eye: { name: '눈(관찰)', html: svg('M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z') },
@@ -77,8 +81,8 @@
         // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
         const st = h.style || 'dark';
         box.classList.add('tp-style-' + st);
-        // font: pen(나눔손펜 손글씨) | pretendard(프리텐다드) | gwedu(강원교육모두) | system(기본 글씨)
-        box.classList.add('tp-font-' + (h.font || (st === 'dark' ? 'system' : 'pen')));
+        // font: pretendard(프리텐다드) | gwedu(강원교육모두) | system(기본 글씨)
+        box.classList.add('tp-font-' + panelFont(h));
         if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
         box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
           '<div class="tp-sign-text">' + signText(h.text || '') + '</div>';
@@ -722,5 +726,6 @@
   TourPlayer.missionText = missionText;
   TourPlayer.SHAPES = SHAPES;
   TourPlayer.ICONS = ICONS;
+  TourPlayer.panelFont = panelFont;
   global.TourPlayer = TourPlayer;
 })(window);

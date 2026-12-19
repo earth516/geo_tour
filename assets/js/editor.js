@@ -350,7 +350,7 @@
       });
       return;
     }
-    if (kind === 'panel-text') return beginPick({ type: 'panel', preset: { style: 'sign', icon: '💡', text: '여기에 안내 글을 쓰세요.\n**강조할 말**은 별표 두 개로 감싸요.', width: 420, fontSize: 24 } }, '안내판');
+    if (kind === 'panel-text') return beginPick({ type: 'panel', preset: { style: 'sign', icon: '💡', text: '여기에 안내 글을 쓰세요.\n**강조할 말**은 별표 두 개로 감싸요.', width: 420 } }, '안내판');
     beginPick({ type: kind, preset: {} }, TYPE_NAME[kind]);
   }
 
@@ -723,14 +723,14 @@
       if (h.image) body += '<div class="ed-field"><span>패널 이미지</span><div class="ed-media" id="hsImg"></div></div>';
       else {
         const st = h.style || 'dark';
-        const fontNow = h.font || (st === 'dark' ? 'system' : 'pen');
-        const fsNow = h.fontSize || ({ pen: 24, pretendard: 19, gwedu: 20, system: 16 })[fontNow];
+        const fontNow = TourPlayer.panelFont(h);
+        const fsNow = h.fontSize || ({ pretendard: 19, gwedu: 20, system: 16 })[fontNow];
         body += field('모양', '<select data-k="style">' +
             [['sign', '안내판 (흰 종이)'], ['note', '메모지 (노란 종이)'], ['dark', '어두운 판']]
               .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
           field('글씨체', '<select data-k="font">' +
-            [['pen', '손글씨 (나눔손펜)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['gwedu', '강원교육모두 (부드러운 명조)'], ['system', '기본 글씨']]
-              .map(([v, t]) => '<option value="' + v + '"' + ((h.font || (st === 'dark' ? 'system' : 'pen')) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
+            [['pretendard', '프리텐다드 (깔끔한 글씨)'], ['gwedu', '강원교육모두 (부드러운 명조)'], ['system', '기본 글씨']]
+              .map(([v, t]) => '<option value="' + v + '"' + (fontNow === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
             '프리텐다드·강원교육모두는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
           field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
             ['💡', '🔍', '❓', '📍', '⚠️', '👀', '🪨', '🌊'].map((e) => '<button type="button" data-icon="' + e + '">' + e + '</button>').join('') +
