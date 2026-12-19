@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "id": "suwolbong",
+  "title": "제주 수월봉 지질 답사",
+  "description": "약 1만 8천 년 전, 마그마가 물을 만나 격렬하게 폭발하며 만들어진 응회환이에요.\n해안 절벽에 켜켜이 쌓인 화산재 지층과 화산탄을 관찰해 보세요.",
+  "firstScene": "entrance",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "scenes": [
+    {
+      "id": "entrance",
+      "type": "pano",
+      "title": "수월봉 입구",
+      "panorama": "images/entrance.jpg",
+      "thumb": "thumbs/entrance.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -90,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "i1",
+          "mission": true,
+          "type": "info",
+          "pitch": 14,
+          "yaw": -90,
+          "label": "수월봉",
+          "title": "제주 수월봉",
+          "text": "제주시 한경면 고산리 바닷가에 있는 작은 화산체예요.\n약 1만 8천 년 전, 땅속에서 올라온 마그마가 물을 만나 격렬하게 폭발했어요(수성 화산 활동). 이때 뿜어져 나온 화산재가 화구 둘레에 낮고 넓게 쌓여 응회환이 만들어졌어요.\n해안 절벽을 따라 화산재 지층이 잘 드러나 있어 '화산학의 교과서'라고 불려요. 2009년 천연기념물로 지정되었고, 제주도 세계지질공원의 대표 지질 명소예요."
+        },
+        {
+          "id": "i2",
+          "type": "info",
+          "pitch": 2,
+          "yaw": -115,
+          "label": "층리",
+          "title": "화산재가 쌓인 층",
+          "text": "절벽에 얇은 줄무늬가 수없이 겹쳐 있어요. 폭발이 일어날 때마다 화산재가 한 겹씩 쌓인 흔적이에요.\n화산재가 쌓여 굳은 암석을 응회암이라고 해요."
+        },
+        {
+          "id": "i3",
+          "type": "info",
+          "pitch": 5,
+          "yaw": 60,
+          "label": "돌담",
+          "title": "현무암으로 쌓은 돌담",
+          "text": "오른쪽 검은 돌담은 제주에서 흔한 현무암으로 쌓았어요.\n현무암에 뚫린 구멍(기공)은 용암 속 기체가 빠져나간 자리예요.\n왼쪽 절벽(화산재가 쌓인 응회암)과 오른쪽 돌담(용암이 굳은 현무암)을 비교해 보세요. 둘 다 화산에서 왔지만 만들어진 방법이 달라요."
+        },
+        {
+          "id": "i4",
+          "type": "panel",
+          "pitch": 25,
+          "yaw": -60,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "화산재가 켜켜이 쌓인 **응회암** 절벽,\n가까이 가서 살펴볼까요?"
+        },
+        {
+          "id": "i5",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -165,
+          "target": "tuffwall",
+          "label": "화산재 절벽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "i6",
+          "type": "scene",
+          "pitch": -12,
+          "yaw": 3,
+          "target": "summit",
+          "label": "수월봉 정상으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "tuffwall",
+      "type": "pano",
+      "title": "화산재 절벽과 화산탄",
+      "panorama": "images/tuffwall.jpg",
+      "thumb": "thumbs/tuffwall.jpg",
+      "view": {
+        "pitch": 20,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "t1",
+          "mission": true,
+          "type": "info",
+          "pitch": 22,
+          "yaw": -8,
+          "label": "화산탄",
+          "title": "화산탄과 탄낭 구조",
+          "text": "지층 사이에 박힌 둥근 돌덩이가 보이나요? 폭발할 때 하늘로 튀어 올랐다가 떨어진 화산탄이에요.\n화산탄이 아직 부드러운 화산재 층 위에 떨어지면서 그 아래 층을 움푹 눌렀어요. 이렇게 층이 휘어진 모양을 탄낭 구조라고 해요.\n탄낭 구조는 폭발이 매우 격렬했다는 증거예요. 눌린 모양을 보면 화산탄이 어느 쪽에서 날아왔는지도 짐작할 수 있어요."
+        },
+        {
+          "id": "t2",
+          "type": "info",
+          "pitch": 35,
+          "yaw": 40,
+          "label": "물결 층",
+          "title": "물결치듯 쌓인 얇은 층",
+          "text": "층이 완전히 평평하지 않고 물결처럼 오르내려요.\n폭발로 생긴 화산재 구름이 땅 위를 따라 빠르게 퍼져 나가며(베이스 서지) 화산재를 물결 모양으로 쌓았기 때문이에요."
+        },
+        {
+          "id": "t3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": 8,
+          "yaw": -40,
+          "label": "퀴즈",
+          "question": "화산탄 아래의 지층이 움푹 휘어진 까닭은?",
+          "choices": [
+            "떨어진 화산탄이 부드러운 화산재 층을 눌러서",
+            "지각 변동으로 지층이 휘어져서(습곡)",
+            "파도가 지층을 깎아서"
+          ],
+          "answer": 0,
+          "explanation": "하늘에서 떨어진 화산탄이 아직 굳지 않은 화산재 층을 눌러 생긴 탄낭 구조예요.\n습곡은 큰 힘을 오랫동안 받아 지층 전체가 휘어진 구조여서, 돌덩이 바로 아래만 눌린 탄낭 구조와는 달라요."
+        },
+        {
+          "id": "t4",
+          "type": "panel",
+          "pitch": 33,
+          "yaw": -40,
+          "style": "note",
+          "icon": "🔍",
+          "width": 330,
+          "text": "층 사이에 박힌 **돌덩이**와\n그 아래 휘어진 층을 찾아보자!"
+        },
+        {
+          "id": "t5",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -100,
+          "target": "tunnel",
+          "label": "갱도진지로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "t6",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": 100,
+          "target": "entrance",
+          "label": "입구로"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "type": "pano",
+      "title": "갱도진지 앞",
+      "panorama": "images/tunnel.jpg",
+      "thumb": "thumbs/tunnel.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": 10,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "u1",
+          "mission": true,
+          "type": "info",
+          "pitch": 5,
+          "yaw": -15,
+          "label": "갱도진지",
+          "title": "일제강점기 갱도진지",
+          "text": "절벽에 뚫린 굴은 일제강점기 말, 태평양 전쟁 때 일본군이 만든 갱도진지예요.\n응회암은 화산재가 쌓여 굳은 암석이라 비교적 무르고 파기 쉬워요. 그래서 제주의 오름과 해안 곳곳에 이런 진지가 만들어졌어요.\n지질 명소이면서 아픈 역사의 흔적이기도 해요."
+        },
+        {
+          "id": "u2",
+          "type": "info",
+          "pitch": 20,
+          "yaw": 40,
+          "label": "층리",
+          "title": "비스듬히 쌓인 층",
+          "text": "층이 수평이 아니라 비스듬하거나 물결처럼 쌓인 곳이 있어요.\n화산재가 폭발 구름에 실려 옆으로 빠르게 흘러가면서 쌓였기 때문이에요."
+        },
+        {
+          "id": "u3",
+          "type": "panel",
+          "pitch": 30,
+          "yaw": 10,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "무른 **화산재 지층**을 파서 만든\n일제강점기의 굴이에요."
+        },
+        {
+          "id": "u4",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": 165,
+          "target": "eongal",
+          "label": "엉알 해안으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "u5",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": -165,
+          "target": "tuffwall",
+          "label": "화산재 절벽으로"
+        }
+      ]
+    },
+    {
+      "id": "eongal",
+      "type": "pano",
+      "title": "엉알 해안 절벽",
+      "panorama": "images/eongal.jpg",
+      "thumb": "thumbs/eongal.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -50,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "n1",
+          "mission": true,
+          "type": "info",
+          "pitch": 10,
+          "yaw": -60,
+          "label": "엉알",
+          "title": "움푹 파인 절벽 아래",
+          "text": "수월봉 절벽 아래 해안길을 엉알길이라고 해요.\n절벽 아랫부분이 움푹 파여 있어요. 층마다 단단한 정도가 달라서, 바람과 빗물, 파도에 무른 층이 더 빨리 깎여 나갔기 때문이에요(차별 침식)."
+        },
+        {
+          "id": "n2",
+          "type": "info",
+          "pitch": 28,
+          "yaw": -10,
+          "label": "알갱이 크기",
+          "title": "알갱이 크기가 다른 층",
+          "text": "어떤 층은 고운 화산재로, 어떤 층은 굵은 돌 조각(화산력)으로 이루어져 있어요.\n층마다 알갱이 크기가 다른 것은 폭발의 세기와 화산재가 날아온 방식이 그때그때 달랐기 때문이에요."
+        },
+        {
+          "id": "n3",
+          "type": "info",
+          "pitch": 2,
+          "yaw": -125,
+          "label": "갱도",
+          "title": "또 다른 갱도 입구",
+          "text": "왼쪽에도 콘크리트로 입구를 막은 갱도가 있어요. 수월봉 해안 절벽에는 이런 갱도가 여러 개 있어요."
+        },
+        {
+          "id": "n4",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -15,
+          "yaw": 30,
+          "label": "퀴즈",
+          "question": "수월봉을 만든 화산 폭발의 특징으로 옳은 것은?",
+          "choices": [
+            "마그마가 물을 만나 격렬하게 폭발했다",
+            "용암이 조용히 흘러넘쳐 넓게 퍼졌다",
+            "빙하가 녹으면서 흙과 자갈이 쌓였다"
+          ],
+          "answer": 0,
+          "explanation": "수월봉은 마그마가 바닷물이나 지하수를 만나 격렬하게 폭발한 수성 화산 활동으로 만들어졌어요. 그래서 용암보다 화산재가 쌓인 지층이 잘 발달해 있어요."
+        },
+        {
+          "id": "n5",
+          "type": "scene",
+          "pitch": -12,
+          "yaw": 45,
+          "target": "summit",
+          "label": "수월봉 정상으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "n6",
+          "type": "scene",
+          "pitch": -35,
+          "yaw": -155,
+          "target": "tunnel",
+          "label": "갱도진지로"
+        }
+      ]
+    },
+    {
+      "id": "summit",
+      "type": "pano",
+      "title": "수월봉 정상",
+      "panorama": "images/summit.jpg",
+      "thumb": "thumbs/summit.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": -25,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "m1",
+          "type": "info",
+          "pitch": 14,
+          "yaw": -27,
+          "label": "고산 기상대",
+          "title": "고산 기상대",
+          "text": "정상에 있는 하얀 공 모양 돔은 날씨를 관측하는 기상 레이더예요.\n바다를 향해 탁 트인 수월봉 정상은 비구름과 바람을 관측하기에 좋은 곳이에요."
+        },
+        {
+          "id": "m2",
+          "type": "info",
+          "pitch": 20,
+          "yaw": 165,
+          "label": "정자",
+          "title": "정상의 정자와 녹고·수월 전설",
+          "text": "수월봉에는 아픈 어머니를 위해 약초를 캐던 남매 '녹고'와 '수월'의 전설이 전해져요. 절벽에서 약초를 캐던 수월이 떨어지자, 녹고가 흘린 눈물이 절벽에서 솟는 샘물(녹고물)이 되었다고 해요."
+        },
+        {
+          "id": "m3",
+          "mission": true,
+          "type": "info",
+          "pitch": 3,
+          "yaw": 80,
+          "label": "바다",
+          "title": "화구는 어디에 있었을까?",
+          "text": "수월봉을 만든 폭발은 지금의 수월봉 앞 바다 쪽 화구에서 일어났어요.\n응회환은 화구 둘레에 화산재가 고리 모양으로 낮고 넓게 쌓인 화산체예요. 오랜 세월 파도에 깎여 지금은 일부만 남아 있고, 깎인 단면이 바로 엉알 해안의 화산재 절벽이에요."
+        },
+        {
+          "id": "m4",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": -90,
+          "label": "퀴즈",
+          "question": "수월봉(응회환)과 성산일출봉(응회구)을 비교한 것으로 옳은 것은?",
+          "choices": [
+            "수월봉은 더 낮고 넓게 퍼진 모양이다",
+            "수월봉은 용암이 흘러 만든 순상 화산이다",
+            "둘 다 지하수가 석회암을 녹여 만들었다"
+          ],
+          "answer": 0,
+          "explanation": "두 곳 모두 마그마가 물을 만나 폭발한 수성 화산이에요.\n화산재가 낮고 넓게 쌓이면 응회환(수월봉), 높고 가파르게 쌓이면 응회구(성산일출봉)라고 해요."
+        },
+        {
+          "id": "m5",
+          "type": "panel",
+          "pitch": 35,
+          "yaw": -25,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "수월봉 **정상**!\n화산재 언덕(응회환)의 꼭대기예요."
+        },
+        {
+          "id": "m6",
+          "type": "scene",
+          "pitch": -20,
+          "yaw": 120,
+          "target": "entrance",
+          "label": "입구로 내려가기",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    }
+  ]
+}

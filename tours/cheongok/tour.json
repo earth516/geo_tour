@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "id": "cheongok",
+  "title": "동해 천곡황금박쥐동굴 지질 답사",
+  "description": "도시 한가운데, 아파트 아래에 숨어 있던 석회동굴이에요.\n석회암이 지하수에 녹아 만들어진 동굴에서 침식붕·종유석·석순·석주를 찾아보세요.",
+  "firstScene": "hall",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "scenes": [
+    {
+      "id": "hall",
+      "type": "pano",
+      "title": "동굴 안으로",
+      "panorama": "images/hall.jpg",
+      "thumb": "thumbs/hall.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -72,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "h1",
+          "mission": true,
+          "type": "info",
+          "pitch": 30,
+          "yaw": -72,
+          "label": "천곡황금박쥐동굴",
+          "title": "천곡황금박쥐동굴",
+          "text": "강원특별자치도 동해시 천곡동 도심에 있는 석회동굴이에요. 1991년 아파트를 짓다가 우연히 발견되었어요.\n동굴의 총 길이는 약 1.5km이고, 그중 약 0.8km가 관람로로 열려 있어요. 동굴은 거의 수평으로 뻗어 있어요.\n멸종 위기 야생생물이자 천연기념물인 황금박쥐가 사는 곳으로 알려져 지금의 이름이 붙었어요.\n동굴 안은 1년 내내 약 14~15℃로 서늘해요."
+        },
+        {
+          "id": "h2",
+          "type": "info",
+          "pitch": 5,
+          "yaw": -135,
+          "label": "종유석",
+          "title": "벽을 따라 늘어진 종유석",
+          "text": "왼쪽 벽을 따라 길게 늘어진 돌이 보이나요? 천장에서 아래로 자란 종유석이에요.\n탄산칼슘이 녹아 있는 물이 천장에서 떨어질 때 물속의 이산화 탄소가 빠져나가면, 녹아 있던 탄산칼슘이 다시 굳어 조금씩 쌓여요."
+        },
+        {
+          "id": "h3",
+          "type": "info",
+          "pitch": 55,
+          "yaw": 30,
+          "label": "동굴 위",
+          "title": "동굴 위에는 무엇이 있을까?",
+          "text": "이 천장 위에는 아파트와 도로가 있는 도시가 있어요.\n동굴 주변 땅에는 석회암이 녹으면서 땅이 깔때기 모양으로 꺼진 웅덩이인 돌리네가 곳곳에 있어요. 돌리네도 석회동굴처럼 석회암이 물에 녹아서 생긴 지형이에요."
+        },
+        {
+          "id": "h4",
+          "type": "panel",
+          "pitch": 5,
+          "yaw": -110,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "바다에서 쌓인 **석회암**이\n지하수에 녹아 만들어진 동굴이에요.\n안으로 들어가 볼까요?"
+        },
+        {
+          "id": "h5",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": -5,
+          "target": "shelf",
+          "label": "안쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "type": "pano",
+      "title": "침식붕",
+      "panorama": "images/shelf.jpg",
+      "thumb": "thumbs/shelf.jpg",
+      "view": {
+        "pitch": 15,
+        "yaw": -125,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "s1",
+          "mission": true,
+          "type": "info",
+          "pitch": 27,
+          "yaw": -128,
+          "label": "침식붕",
+          "title": "침식붕 (선반 모양 지형)",
+          "text": "벽에서 선반처럼 평평하게 튀어나온 턱이 보이나요? 이것을 침식붕이라고 해요.\n옛날 동굴 속을 흐르던 물의 높이(수면)가 한동안 일정하게 유지되면, 그 높이의 벽이 옆으로 녹고 깎이면서 홈이 생겨요. 그 뒤 물의 높이가 낮아지면 홈 위쪽 부분이 선반처럼 남게 돼요.\n그래서 침식붕은 옛날 동굴 속 물의 높이를 알려 주는 흔적이에요."
+        },
+        {
+          "id": "s2",
+          "type": "info",
+          "pitch": 8,
+          "yaw": -110,
+          "label": "작은 종유석",
+          "title": "선반 아래에 매달린 작은 종유석",
+          "text": "선반 아래쪽 가장자리에 짧은 종유석들이 줄지어 매달려 있어요.\n물이 선반 가장자리를 따라 떨어지는 곳마다 종유석이 자라기 때문에 이렇게 한 줄로 늘어서게 돼요."
+        },
+        {
+          "id": "s3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": -60,
+          "label": "퀴즈",
+          "question": "침식붕이 알려 주는 것으로 가장 알맞은 것은?",
+          "choices": [
+            "예전에 동굴 속 물이 오랫동안 머물렀던 높이",
+            "화산이 폭발했던 시기",
+            "박쥐가 가장 많이 살았던 장소"
+          ],
+          "answer": 0,
+          "explanation": "동굴 속 물의 높이가 한동안 변하지 않으면 그 높이의 벽이 옆으로 깎이고 녹아요. 그래서 침식붕을 보면 예전 물의 높이를 알 수 있어요."
+        },
+        {
+          "id": "s4",
+          "type": "panel",
+          "pitch": 42,
+          "yaw": -160,
+          "style": "note",
+          "icon": "🔍",
+          "width": 330,
+          "text": "벽에 튀어나온\n**선반**을 찾아보자!"
+        },
+        {
+          "id": "s5",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": -10,
+          "target": "gallery",
+          "label": "안쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "s6",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": 170,
+          "target": "hall",
+          "label": "입구 쪽으로"
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "type": "pano",
+      "title": "종유석 회랑",
+      "panorama": "images/gallery.jpg",
+      "thumb": "thumbs/gallery.jpg",
+      "view": {
+        "pitch": 20,
+        "yaw": 95,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "g1",
+          "mission": true,
+          "type": "info",
+          "pitch": 30,
+          "yaw": 95,
+          "label": "종유석",
+          "title": "천장에 줄지어 매달린 종유석",
+          "text": "천장에서 고드름처럼 아래로 자란 돌들이 종유석이에요.\n지하수에는 석회암이 녹아 탄산칼슘이 들어 있어요. 이 물이 천장에 맺혀 있다가 이산화 탄소가 공기 중으로 빠져나가면, 녹아 있던 탄산칼슘이 다시 굳어 아주 얇게 쌓여요.\n이 과정이 아주 오랫동안 반복되어야 종유석이 자랄 수 있어요. 종유석이 1cm 자라는 데에도 보통 수십 년 이상 걸려요."
+        },
+        {
+          "id": "g2",
+          "type": "info",
+          "pitch": 5,
+          "yaw": 110,
+          "label": "석순·유석",
+          "title": "바닥에서 자란 덩어리",
+          "text": "종유석 아래 바닥에 울퉁불퉁한 덩어리가 솟아 있어요.\n종유석 끝에서 떨어진 물방울이 바닥에서 탄산칼슘을 남기면 위로 자라는 석순이 되고, 물이 바닥이나 벽을 얇게 타고 흐르며 쌓이면 유석이 돼요."
+        },
+        {
+          "id": "g3",
+          "type": "info",
+          "pitch": 20,
+          "yaw": -70,
+          "label": "용식 흔적",
+          "title": "벽에 남은 용식 흔적",
+          "text": "벽과 천장이 울퉁불퉁하게 파여 있어요.\n이산화 탄소가 녹아 약한 산성을 띠는 지하수가 석회암을 녹인 흔적이에요. 이렇게 물이 암석을 녹이는 작용을 용식이라고 해요."
+        },
+        {
+          "id": "g4",
+          "type": "panel",
+          "pitch": 45,
+          "yaw": 60,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "천장의 **종유석**은 아래로,\n바닥의 **석순**은 위로 자라요."
+        },
+        {
+          "id": "g5",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 0,
+          "target": "bigcolumn",
+          "label": "안쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "g6",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": 180,
+          "target": "shelf",
+          "label": "침식붕으로"
+        }
+      ]
+    },
+    {
+      "id": "bigcolumn",
+      "type": "pano",
+      "title": "거대한 돌기둥",
+      "panorama": "images/bigcolumn.jpg",
+      "thumb": "thumbs/bigcolumn.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": 112,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "c1",
+          "mission": true,
+          "type": "info",
+          "pitch": 15,
+          "yaw": 112,
+          "label": "큰 기둥",
+          "title": "천장에서 바닥까지 이어진 기둥",
+          "text": "천장에서 바닥까지 굵게 이어진 기둥이 보이나요?\n물이 같은 길을 따라 수없이 흘러내리면서 종유석과 유석이 계속 두꺼워져 바닥까지 이어졌어요.\n기둥 표면의 세로 줄무늬는 물이 흘러내린 길을 따라 탄산칼슘이 쌓인 흔적이에요."
+        },
+        {
+          "id": "c2",
+          "type": "info",
+          "pitch": -8,
+          "yaw": 145,
+          "label": "가는 종유석",
+          "title": "가늘고 짧은 종유석",
+          "text": "오른쪽에 가늘고 짧은 종유석들이 매달려 있어요.\n종유석은 처음에 물방울 둘레에 탄산칼슘이 고리처럼 쌓이면서 속이 빈 빨대 모양으로 자라기 시작해요. 시간이 지나면 점점 굵어져요."
+        },
+        {
+          "id": "c3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -15,
+          "yaw": 60,
+          "label": "퀴즈",
+          "question": "종유석과 석순이 만들어질 때, 탄산칼슘이 녹아 있는 물에서 빠져나가는 기체는?",
+          "choices": [
+            "이산화 탄소",
+            "산소",
+            "질소"
+          ],
+          "answer": 0,
+          "explanation": "탄산칼슘이 녹아 있는 물에서 이산화 탄소가 빠져나가면, 탄산칼슘이 더 이상 녹아 있지 못하고 다시 굳어(침전) 쌓여요. 이렇게 종유석과 석순이 자라요."
+        },
+        {
+          "id": "c4",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": 75,
+          "target": "column",
+          "label": "석주 앞으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "c5",
+          "type": "scene",
+          "pitch": -45,
+          "yaw": -40,
+          "target": "gallery",
+          "label": "종유석 회랑으로"
+        }
+      ]
+    },
+    {
+      "id": "column",
+      "type": "pano",
+      "title": "석주",
+      "panorama": "images/column.jpg",
+      "thumb": "thumbs/column.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": 14,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "d1",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": 14,
+          "label": "석주",
+          "title": "석주 (돌기둥)",
+          "text": "위에서 내려온 종유석과 아래에서 올라온 석순이 맞닿은 곳이 보이나요?\n종유석과 석순이 계속 자라 서로 이어지면 천장과 바닥을 잇는 기둥이 되는데, 이것을 석주라고 해요.\n가운데 잘록한 부분이 두 생성물이 만난 곳이에요."
+        },
+        {
+          "id": "d2",
+          "type": "info",
+          "pitch": 18,
+          "yaw": -25,
+          "label": "커튼",
+          "title": "커튼처럼 늘어진 종유석",
+          "text": "왼쪽에 얇고 넓적하게 늘어진 종유석이 보이나요?\n천장이 비스듬하면 물이 천장을 따라 한 줄로 흘러내리면서 탄산칼슘이 얇은 막처럼 쌓여 커튼(휘장) 모양이 돼요."
+        },
+        {
+          "id": "d3",
+          "type": "panel",
+          "pitch": 28,
+          "yaw": 14,
+          "style": "sign",
+          "icon": "💡",
+          "width": 400,
+          "text": "**종유석 + 석순 = 석주**\n둘이 만난 곳을 찾아보자!"
+        },
+        {
+          "id": "d4",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": 100,
+          "target": "stalactite",
+          "label": "안쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "d5",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": -110,
+          "target": "bigcolumn",
+          "label": "거대한 돌기둥으로"
+        }
+      ]
+    },
+    {
+      "id": "stalactite",
+      "type": "pano",
+      "title": "종유석과 석주",
+      "panorama": "images/stalactite.jpg",
+      "thumb": "thumbs/stalactite.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -75,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "e1",
+          "type": "info",
+          "pitch": 30,
+          "yaw": -84,
+          "label": "종유석 무리",
+          "title": "크고 작은 종유석들",
+          "text": "굵기와 길이가 다른 종유석들이 모여 있어요.\n물이 많이 떨어지는 곳일수록, 그리고 오래 자랄수록 종유석이 굵고 길어져요.\n오른쪽 아래에는 종유석과 석순이 이어진 석주도 보여요."
+        },
+        {
+          "id": "e2",
+          "type": "info",
+          "pitch": 45,
+          "yaw": 100,
+          "label": "석회암",
+          "title": "천장의 커다란 석회암",
+          "text": "위쪽의 커다란 바위 면은 동굴을 이루는 암석(모암)인 석회암이 그대로 드러난 부분이에요.\n석회암은 아주 오래전 바다에서 탄산칼슘이 쌓여 만들어졌어요. 이 석회암이 땅 위로 올라온 뒤 지하수에 녹으면서 지금의 동굴이 생겼어요."
+        },
+        {
+          "id": "e3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -20,
+          "yaw": -150,
+          "label": "퀴즈",
+          "question": "천곡황금박쥐동굴 같은 석회동굴이 만들어지는 과정으로 옳은 것은?",
+          "choices": [
+            "지하수가 석회암을 녹여 빈 공간이 생긴다",
+            "뜨거운 용암이 흘러 나가며 빈 공간이 생긴다",
+            "파도가 해안 절벽을 깎아 동굴이 생긴다"
+          ],
+          "answer": 0,
+          "explanation": "이산화 탄소가 녹아 약한 산성을 띠는 지하수가 석회암의 틈을 따라 흐르며 석회암을 녹여서(용식) 석회동굴이 만들어져요.\n용암이 흘러 나가며 생긴 동굴은 용암동굴(예: 제주 만장굴), 파도가 깎아 만든 동굴은 해식 동굴이에요."
+        },
+        {
+          "id": "e4",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": 0,
+          "target": "column",
+          "label": "석주 앞으로"
+        },
+        {
+          "id": "e5",
+          "type": "scene",
+          "pitch": -25,
+          "yaw": 150,
+          "target": "hall",
+          "label": "처음 장소로"
+        }
+      ]
+    }
+  ]
+}

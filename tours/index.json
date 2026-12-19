@@ -10,5 +10,29 @@
     "title": "단양 고수동굴 지질 답사",
     "description": "석회암이 녹아 만들어진 동굴에서 종유석·석순·석주 찾기",
     "thumbnail": "tours/gosu/thumbs/gallery.jpg"
+  },
+  {
+    "id": "chotdae",
+    "title": "동해 추암 촛대바위 지질 답사",
+    "description": "파도와 지하수가 깎고 녹여 만든 석회암 바위섬과 촛대바위 관찰",
+    "thumbnail": "tours/chotdae/thumbs/candle.jpg"
+  },
+  {
+    "id": "cheongok",
+    "title": "동해 천곡황금박쥐동굴 지질 답사",
+    "description": "도심 속 석회동굴에서 침식붕·종유석·석주 찾기",
+    "thumbnail": "tours/cheongok/thumbs/column.jpg"
+  },
+  {
+    "id": "jusang",
+    "title": "제주 중문·대포해안 주상절리대 지질 답사",
+    "description": "용암이 식으며 갈라져 만든 거대한 돌기둥 관찰",
+    "thumbnail": "tours/jusang/thumbs/cliff.jpg"
+  },
+  {
+    "id": "suwolbong",
+    "title": "제주 수월봉 지질 답사",
+    "description": "수성 화산 폭발로 쌓인 화산재 지층과 화산탄 관찰",
+    "thumbnail": "tours/suwolbong/thumbs/tuffwall.jpg"
   }
 ]

@@ -260,6 +260,7 @@
       });
       this.viewer.on('error', (msg) => console.warn('[TourPlayer]', msg));
       this._startViewLoop(this.viewer, v.hfov || 100);
+      if (this._vr) this.viewer.on('load', () => this._vrSetupViewer());
     }
 
     // 안내판 크기 방식(zoom·perspective)을 위해 보는 방향·확대 정도를 매 프레임 확인
@@ -313,7 +314,7 @@
         yaw: h.yaw,
         scale: h.type === 'panel' && h.sizeMode === 'perspective', // 원근 모드만 Pannellum이 거리에 따라 크기 조절
         cssClass: 'tp-hs tp-hs-' + h.type + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h),
-        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; },
+        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; if (this.edit) this._bindDrag(div, h, 'pano'); },
         clickHandlerFunc: (ev) => this._hsClick(h, ev)
       }));
     }
@@ -356,8 +357,50 @@
         d.style.top = h.y * 100 + '%';
         d.appendChild(buildHotspotEl(h, this.resolve));
         d.addEventListener('click', (ev) => { ev.stopPropagation(); this._hsClick(h, ev); });
+        if (this.edit) this._bindDrag(d, h, 'flat');
         this.flatLayer.appendChild(d);
       });
+    }
+
+    /* ---------- 편집기: 버튼을 끌어서 옮기기 ---------- */
+    _bindDrag(div, h, kind) {
+      const start = (e) => {
+        if (e.button != null && e.button !== 0) return;
+        e.stopPropagation(); // 사진이 같이 돌아가지 않게
+        const pt = e.touches ? e.touches[0] : e;
+        const sx = pt.clientX, sy = pt.clientY;
+        let moved = false, last = null;
+        const cfgHs = kind === 'pano' && this.viewer ? (this.viewer.getConfig().hotSpots || []).find((x) => x.id === h.id) : null;
+        const move = (ev) => {
+          const p = ev.touches ? ev.touches[0] : ev;
+          if (!moved && Math.hypot(p.clientX - sx, p.clientY - sy) < 5) return;
+          if (!moved) { moved = true; div.classList.add('tp-dragging'); }
+          ev.preventDefault();
+          if (kind === 'pano' && this.viewer) {
+            const c = this.viewer.mouseEventToCoords({ clientX: p.clientX, clientY: p.clientY });
+            last = { pitch: Math.round(c[0] * 100) / 100, yaw: Math.round((((c[1] + 540) % 360) - 180) * 100) / 100 };
+            if (cfgHs) { cfgHs.pitch = last.pitch; cfgHs.yaw = last.yaw; this.viewer.setPitch(this.viewer.getPitch(), false); }
+          } else if (kind === 'flat' && this.flatBox) {
+            const r = this.flatBox.getBoundingClientRect();
+            last = { x: Math.min(1, Math.max(0, (p.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (p.clientY - r.top) / r.height)) };
+            last.x = Math.round(last.x * 1000) / 1000; last.y = Math.round(last.y * 1000) / 1000;
+            div.style.left = last.x * 100 + '%'; div.style.top = last.y * 100 + '%';
+          }
+        };
+        const end = () => {
+          window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', end);
+          window.removeEventListener('touchmove', move); window.removeEventListener('touchend', end);
+          div.classList.remove('tp-dragging');
+          if (moved && last && this.opts.onHotspotMove) {
+            this._suppressClick = Date.now();
+            this.opts.onHotspotMove(h, last);
+          }
+        };
+        window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+        window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+      };
+      div.addEventListener('mousedown', start);
+      div.addEventListener('touchstart', start, { passive: true });
     }
 
     /* ---------- 클릭으로 위치 고르기 (편집기) ---------- */
@@ -393,7 +436,11 @@
     /* ---------- 핫스팟 동작 ---------- */
     _hsClick(h, ev) {
       if (ev) ev.stopPropagation();
-      if (this.edit) { if (this.opts.onHotspotClick) this.opts.onHotspotClick(h); return; }
+      if (this.edit) {
+        if (this._suppressClick && Date.now() - this._suppressClick < 400) return; // 끌기 직후 클릭은 무시
+        if (this.opts.onHotspotClick) this.opts.onHotspotClick(h);
+        return;
+      }
       if (h.type !== 'quiz') this._markDone(h);
       switch (h.type) {
         case 'scene':
@@ -425,6 +472,7 @@
         '<button class="tp-btn tp-b-bgm" hidden title="배경음악">♪</button>' +
         '<button class="tp-btn tp-b-map" hidden title="지도">지도</button>' +
         '<button class="tp-btn tp-b-thumbs" title="장면 목록">장면</button>' +
+        '<button class="tp-btn tp-b-set" title="설정 (VR · 소리)">⚙</button>' +
         '<button class="tp-btn tp-b-full" title="전체 화면">⛶</button>' +
         '</div>';
       this.root.appendChild(top);
@@ -450,6 +498,7 @@
       });
       this.root.appendChild(thumbs);
       this.ui.thumbs = thumbs;
+      if (t.noThumbs) this.root.classList.add('tp-no-thumbs'); // 탐험형: 장면 목록 없이 버튼으로만 이동
       // 장면 목록 숨기기/보이기: 위쪽 [장면] 버튼, 또는 목록 위 손잡이
       const handle = el('button', 'tp-thumbs-handle');
       this.root.appendChild(handle);
@@ -462,6 +511,25 @@
       };
       bThumbs.onclick = handle.onclick = () => setThumbs(!this.root.classList.contains('tp-hide-thumbs'));
       setThumbs(!!t.hideThumbs || (window.innerWidth < 700 || window.innerHeight < 500));
+
+      // ⚙ 설정: VR · 휴대폰 움직여 보기 · 소리 크기
+      const setBox = el('div', 'tp-settings');
+      setBox.hidden = true;
+      this.root.appendChild(setBox);
+      this.ui.settings = setBox;
+      top.querySelector('.tp-b-set').onclick = (e) => {
+        e.stopPropagation();
+        if (setBox.hidden) this._renderSettings();
+        setBox.hidden = !setBox.hidden;
+      };
+      this.root.addEventListener('click', (e) => {
+        if (!setBox.hidden && !e.target.closest('.tp-settings, .tp-b-set')) setBox.hidden = true;
+      });
+      this.vol = { bgm: 0.35, narr: 1 };
+      try {
+        const v = JSON.parse(localStorage.getItem('tp-volume') || 'null');
+        if (v) this.vol = Object.assign(this.vol, v);
+      } catch (e) { /* ignore */ }
 
       // 미니맵
       if (t.map && t.map.image) {
@@ -507,15 +575,16 @@
       // 오디오
       this.narr = new Audio();
       this.narr.preload = 'none';
-      this.narr.onplay = () => { this.ui.bNarr.textContent = '❚❚ 음성 설명'; if (this.bgm) this.bgm.volume = 0.08; };
-      const narrStop = () => { this.ui.bNarr.textContent = '▶ 음성 설명'; if (this.bgm) this.bgm.volume = 0.35; };
+      this.narr.volume = this.vol.narr;
+      this.narr.onplay = () => { this.ui.bNarr.textContent = '❚❚ 음성 설명'; if (this.bgm) this.bgm.volume = this.vol.bgm * 0.25; };
+      const narrStop = () => { this.ui.bNarr.textContent = '▶ 음성 설명'; if (this.bgm) this.bgm.volume = this.vol.bgm; };
       this.narr.onpause = narrStop;
       this.narr.onended = narrStop;
       this.ui.bNarr.onclick = () => { if (this.narr.paused) this.narr.play().catch(() => {}); else this.narr.pause(); };
       if (t.bgm) {
         this.bgm = new Audio(this.resolve(t.bgm));
         this.bgm.loop = true;
-        this.bgm.volume = 0.35;
+        this.bgm.volume = this.vol.bgm;
         this.ui.bBgm.hidden = false;
         this.ui.bBgm.onclick = () => this._setBgm(this.bgm.paused);
       }
@@ -653,6 +722,178 @@
       });
     }
 
+    /* ---------- ⚙ 설정 ---------- */
+    _renderSettings() {
+      const box = this.ui.settings;
+      const v = this.viewer;
+      const oriOk = !!(v && v.isOrientationSupported && v.isOrientationSupported());
+      const oriOn = !!(v && v.isOrientationActive && v.isOrientationActive());
+      const hasNarr = (this.tour.scenes || []).some((s) => s.audio);
+      let html = '<div class="tp-set-head"><b>설정</b><button class="tp-set-x" title="닫기">✕</button></div>' +
+        '<button class="tp-set-row tp-set-vr"><span class="tp-set-ic">🥽</span><span><b>VR로 보기</b><small>휴대폰을 카드보드 같은 VR 안경에 끼워서 봐요. 장면 이동 버튼을 2초 바라보면 이동해요.</small></span></button>' +
+        '<label class="tp-set-row' + (oriOk ? '' : ' tp-set-off') + '"><span class="tp-set-ic">📱</span><span><b>휴대폰을 움직여 둘러보기</b><small>' +
+          (oriOk ? '휴대폰을 돌리는 방향으로 화면이 따라 움직여요.' : '휴대폰·태블릿에서 쓸 수 있어요.') + '</small></span>' +
+          '<input type="checkbox" class="tp-set-ori"' + (oriOn ? ' checked' : '') + (oriOk ? '' : ' disabled') + '></label>';
+      if (this.bgm) html += '<div class="tp-set-row"><span class="tp-set-ic">🎵</span><span><b>배경음악</b>' +
+        '<input type="range" class="tp-set-bgm" min="0" max="100" value="' + Math.round(this.vol.bgm * 100) + '"></span>' +
+        '<input type="checkbox" class="tp-set-bgmon"' + (this.bgm.paused ? '' : ' checked') + ' title="켜기/끄기"></div>';
+      if (hasNarr) html += '<div class="tp-set-row"><span class="tp-set-ic">🎙</span><span><b>음성 설명 소리</b>' +
+        '<input type="range" class="tp-set-narr" min="0" max="100" value="' + Math.round(this.vol.narr * 100) + '"></span></div>';
+      if (!this.bgm && !hasNarr) html += '<div class="tp-set-row tp-set-off"><span class="tp-set-ic">🔇</span><span><b>소리</b><small>이 투어에는 배경음악이나 음성 설명이 없어요.</small></span></div>';
+      box.innerHTML = html;
+      box.querySelector('.tp-set-x').onclick = () => { box.hidden = true; };
+      box.querySelector('.tp-set-vr').onclick = () => { box.hidden = true; this.enterVR(); };
+      const ori = box.querySelector('.tp-set-ori');
+      if (ori) ori.onchange = () => { if (!this.viewer) return; if (ori.checked) this.viewer.startOrientation(); else this.viewer.stopOrientation(); };
+      const saveVol = () => { try { localStorage.setItem('tp-volume', JSON.stringify(this.vol)); } catch (e) { /* ignore */ } };
+      const sb = box.querySelector('.tp-set-bgm');
+      if (sb) sb.oninput = () => { this.vol.bgm = sb.value / 100; if (this.narr.paused) this.bgm.volume = this.vol.bgm; saveVol(); };
+      const sbo = box.querySelector('.tp-set-bgmon');
+      if (sbo) sbo.onchange = () => this._setBgm(sbo.checked);
+      const sn = box.querySelector('.tp-set-narr');
+      if (sn) sn.oninput = () => { this.vol.narr = sn.value / 100; this.narr.volume = this.vol.narr; saveVol(); };
+    }
+
+    _toast(msg) {
+      let t = this.root.querySelector('.tp-toast');
+      if (!t) { t = el('div', 'tp-toast'); this.root.appendChild(t); }
+      t.textContent = msg;
+      t.classList.add('tp-show');
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => t.classList.remove('tp-show'), 2600);
+    }
+
+    /* ---------- VR (카드보드식 좌우 화면) ---------- */
+    enterVR() {
+      if (this._vr) return;
+      if (!this.viewer) { this._toast('VR은 360° 장면에서만 볼 수 있어요.'); return; }
+      const vr = this._vr = { startedOri: false, dwell: null };
+      this.root.classList.add('tp-vr');
+      this._closeModal && this._closeModal();
+      const layer = el('div', 'tp-vr-layer');
+      layer.innerHTML = '<canvas class="tp-vr-right"></canvas><canvas class="tp-vr-over"></canvas>' +
+        '<button class="tp-vr-exit">✕ VR 끝내기</button><div class="tp-vr-tip">휴대폰을 가로로 돌려 VR 안경에 끼워 주세요</div>';
+      this.root.appendChild(layer);
+      vr.layer = layer;
+      vr.right = layer.querySelector('.tp-vr-right');
+      vr.over = layer.querySelector('.tp-vr-over');
+      layer.querySelector('.tp-vr-exit').onclick = () => this.exitVR();
+      setTimeout(() => { const tip = layer.querySelector('.tp-vr-tip'); if (tip) tip.remove(); }, 4000);
+      const fs = this.root.requestFullscreen || this.root.webkitRequestFullscreen;
+      if (fs) { try { const p = fs.call(this.root); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ } }).catch(() => {}); } catch (e) { /* ignore */ } }
+      vr.onFs = () => { if (this._vr && !(document.fullscreenElement || document.webkitFullscreenElement) && vr.wasFs) this.exitVR(); if (document.fullscreenElement || document.webkitFullscreenElement) vr.wasFs = true; };
+      document.addEventListener('fullscreenchange', vr.onFs);
+      document.addEventListener('webkitfullscreenchange', vr.onFs);
+      this._vrSetupViewer();
+      const loop = () => { if (this._vr !== vr) return; this._vrFrame(vr); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+
+    _vrSetupViewer() {
+      const vr = this._vr, v = this.viewer;
+      if (!vr || !v) return;
+      setTimeout(() => { try { v.resize(); } catch (e) { /* ignore */ } }, 50);
+      try { v.setHfov(90, false); } catch (e) { /* ignore */ }
+      if (v.isOrientationSupported && v.isOrientationSupported() && !v.isOrientationActive()) { v.startOrientation(); vr.startedOri = true; }
+    }
+
+    exitVR() {
+      const vr = this._vr;
+      if (!vr) return;
+      this._vr = null;
+      document.removeEventListener('fullscreenchange', vr.onFs);
+      document.removeEventListener('webkitfullscreenchange', vr.onFs);
+      vr.layer.remove();
+      this.root.classList.remove('tp-vr');
+      if (this.viewer) {
+        if (vr.startedOri) { try { this.viewer.stopOrientation(); } catch (e) { /* ignore */ } }
+        try { this.viewer.setHfov(WIDE_HFOV, false); } catch (e) { /* ignore */ }
+        setTimeout(() => { try { this.viewer.resize(); } catch (e) { /* ignore */ } }, 50);
+      }
+      try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        try { ex && ex.call(document); } catch (e) { /* ignore */ }
+      }
+    }
+
+    _vrFrame(vr) {
+      const v = this.viewer;
+      const W = this.root.clientWidth, H = this.root.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ew = W / 2;
+      for (const c of [vr.right, vr.over]) {
+        const cw = Math.round((c === vr.right ? ew : W) * dpr), ch = Math.round(H * dpr);
+        if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+      }
+      const oc = vr.over.getContext('2d');
+      oc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      oc.clearRect(0, 0, W, H);
+      if (!v) return;
+      // 왼쪽 눈(실제 화면)을 오른쪽 눈 캔버스에 그대로 복사
+      const src = this.stage.querySelector('.pnlm-render-container canvas');
+      if (src && src.width) { try { const rc = vr.right.getContext('2d'); rc.drawImage(src, 0, 0, vr.right.width, vr.right.height); } catch (e) { /* ignore */ } }
+      let yaw, pitch, hfov, roll = 0;
+      try { yaw = v.getYaw(); pitch = v.getPitch(); hfov = v.getHfov(); roll = (v.getConfig().roll || 0); } catch (e) { return; }
+      const f = (ew / 2) / Math.tan(hfov * Math.PI / 360);
+      const R = Math.PI / 180;
+      const dir = (yy, pp) => [Math.cos(pp * R) * Math.sin(yy * R), Math.sin(pp * R), Math.cos(pp * R) * Math.cos(yy * R)];
+      const proj = (yy, pp) => {
+        const p = dir(yy, pp);
+        const cy = Math.cos(-yaw * R), sy = Math.sin(-yaw * R);
+        const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy, y1 = p[1];
+        const cp = Math.cos(pitch * R), sp = Math.sin(pitch * R);
+        const y2 = y1 * cp - z1 * sp, z2 = y1 * sp + z1 * cp;
+        if (z2 <= 0.05) return null;
+        return [f * x1 / z2, -f * y2 / z2];
+      };
+      const center = dir(yaw, pitch);
+      const s = this.scene();
+      const targets = (s && s.hotspots || []).filter((h) => h.type === 'scene' && h.pitch != null && this.getScene(h.target));
+      let gaze = null;
+      targets.forEach((h) => {
+        const d = dir(h.yaw, h.pitch);
+        const ang = Math.acos(Math.max(-1, Math.min(1, d[0] * center[0] + d[1] * center[1] + d[2] * center[2]))) / R;
+        if (ang < 7 && (!gaze || ang < gaze.ang)) gaze = { h, ang };
+      });
+      const now = performance.now();
+      if (gaze) { if (!vr.dwell || vr.dwell.id !== gaze.h.id) vr.dwell = { id: gaze.h.id, t0: now }; }
+      else vr.dwell = null;
+      const prog = vr.dwell ? Math.min(1, (now - vr.dwell.t0) / 1800) : 0;
+      // 두 눈에 같은 표시(장면 이동 버튼 + 가운데 조준점)
+      for (let eye = 0; eye < 2; eye++) {
+        const ox = eye * ew + ew / 2, oy = H / 2;
+        oc.save();
+        oc.beginPath(); oc.rect(eye * ew, 0, ew, H); oc.clip();
+        oc.translate(ox, oy); oc.rotate(-roll * R);
+        targets.forEach((h) => {
+          const q = proj(h.yaw, h.pitch);
+          if (!q) return;
+          const on = vr.dwell && vr.dwell.id === h.id;
+          oc.beginPath(); oc.arc(q[0], q[1], on ? 26 : 22, 0, Math.PI * 2);
+          oc.fillStyle = on ? 'rgba(255,176,32,.95)' : 'rgba(255,176,32,.8)'; oc.fill();
+          oc.lineWidth = 3; oc.strokeStyle = '#fff'; oc.stroke();
+          oc.fillStyle = '#fff'; oc.beginPath(); oc.moveTo(q[0], q[1] - 11); oc.lineTo(q[0] - 9, q[1] + 2); oc.lineTo(q[0] - 3, q[1] + 2); oc.lineTo(q[0] - 3, q[1] + 11); oc.lineTo(q[0] + 3, q[1] + 11); oc.lineTo(q[0] + 3, q[1] + 2); oc.lineTo(q[0] + 9, q[1] + 2); oc.closePath(); oc.fill();
+          const label = String(h.label || (this.getScene(h.target) || {}).title || '').split('\n')[0];
+          if (label) {
+            oc.font = '600 15px ' + getComputedStyle(this.root).fontFamily;
+            const tw = oc.measureText(label).width + 14;
+            oc.fillStyle = 'rgba(0,0,0,.65)'; oc.fillRect(q[0] - tw / 2, q[1] + 32, tw, 24);
+            oc.fillStyle = '#fff'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(label, q[0], q[1] + 44);
+          }
+        });
+        oc.restore();
+        // 조준점과 진행 고리
+        oc.beginPath(); oc.arc(ox, oy, 5, 0, Math.PI * 2); oc.fillStyle = 'rgba(255,255,255,.9)'; oc.fill();
+        oc.lineWidth = 2; oc.strokeStyle = 'rgba(0,0,0,.5)'; oc.stroke();
+        if (prog > 0) { oc.beginPath(); oc.arc(ox, oy, 16, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); oc.lineWidth = 4; oc.strokeStyle = '#ffb020'; oc.stroke(); }
+      }
+      if (prog >= 1 && vr.dwell) {
+        const h = targets.find((x) => x.id === vr.dwell.id);
+        vr.dwell = null;
+        if (h) { if (!this.edit) this._markDone(h); this.loadScene(h.target); }
+      }
+    }
+
     /* ---------- 답사 미션 ---------- */
     _markDone(h) {
       if (!h.mission || this.done[h.id]) return;
@@ -705,6 +946,10 @@
 
     _goMission(m) {
       const h = m.h;
+      if (this.tour.noThumbs && this.sceneId !== m.scene.id) {
+        this._toast("이 미션은 '" + (m.scene.title || '다른 장소') + "'에서 할 수 있어요. 직접 찾아가 보세요!");
+        return;
+      }
       if ((window.innerWidth < 700 || window.innerHeight < 500)) this.root.classList.add('tp-hide-mission');
       if (this.sceneId !== m.scene.id) {
         this.loadScene(m.scene.id, h.pitch != null ? { pitch: h.pitch, yaw: h.yaw } : null);

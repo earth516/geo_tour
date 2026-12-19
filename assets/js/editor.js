@@ -536,12 +536,20 @@
           [['wide', '가장 넓게 축소해서 시작 (기본)'], ['saved', '장면마다 정한 시작 시점으로']]
             .map(([v, x]) => '<option value="' + v + '"' + ((t.startView || 'wide') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
         '기본은 학생이 넓은 화면에서 스스로 둘러보며 찾게 해요. (방향은 장면의 시작 시점 방향을 따라요)') +
-      '<label class="ed-field ed-check-row"><input type="checkbox" id="hideThumbs"' + (t.hideThumbs ? ' checked' : '') + '> 처음에 아래 장면 목록 숨기기</label>' +
+      field('아래 장면 목록', '<select id="thumbsMode">' +
+          [['show', '보이기'], ['hidden', '처음엔 숨기기 (학생이 펼칠 수 있음)'], ['none', '쓰지 않기 — 탐험형 (버튼으로만 이동)']]
+            .map(([v, x]) => '<option value="' + v + '"' + ((t.noThumbs ? 'none' : t.hideThumbs ? 'hidden' : 'show') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
+        '탐험형은 장면 목록과 [장면] 버튼이 없어서, 학생이 장면 이동 버튼을 찾아가며 둘러봐요. 미션 목록에서 다른 장소로 바로 이동하는 것도 막아요.') +
       '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
       field('업로드할 때 360° 사진 최대 가로 크기',
         '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
         '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
-    $('#hideThumbs').onchange = (e) => { if (e.target.checked) t.hideThumbs = true; else delete t.hideThumbs; changed(); };
+    $('#thumbsMode').onchange = (e) => {
+      delete t.hideThumbs; delete t.noThumbs;
+      if (e.target.value === 'hidden') t.hideThumbs = true;
+      if (e.target.value === 'none') t.noThumbs = true;
+      changed();
+    };
     $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
@@ -763,7 +771,8 @@
     box.innerHTML =
       '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + (h.type === 'panel' ? (h.image ? '이미지 패널' : '안내판') : TYPE_NAME[h.type]) + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
       '<div class="ed-form">' + body +
-      '<div class="ed-row"><button id="hsRepick">위치 다시 지정</button><button id="hsDup">복제</button><button class="ed-danger" id="hsDel">삭제</button></div></div>';
+      '<div class="ed-row"><button id="hsRepick">위치 다시 지정</button><button id="hsDup">복제</button><button class="ed-danger" id="hsDel">삭제</button></div>' +
+      '<p class="ed-muted" style="margin:6px 0 0;font-size:12px">💡 사진 위의 버튼을 마우스로 끌어서 옮길 수도 있어요.</p></div>';
 
     $('#hsBack').onclick = () => { S.hsId = null; S.player.selectedId = null; S.player.refreshHotspots(); renderInspector(); };
     $('#hsDel').onclick = () => deleteHs(h);
@@ -1168,7 +1177,17 @@
       editMode: true,
       resolve,
       onPick,
-      onHotspotClick: (h) => { if (!S.addMode && !S.repickId) selectHs(h.id); }
+      onHotspotClick: (h) => { if (!S.addMode && !S.repickId) selectHs(h.id); },
+      // 버튼을 끌어서 옮겼을 때
+      onHotspotMove: (h, coords) => {
+        const s = curScene();
+        const hh = s && s.hotspots.find((x) => x.id === h.id);
+        if (!hh) return;
+        Object.assign(hh, coords);
+        changed();
+        selectHs(hh.id);
+        setStatus('위치를 옮겼어요.');
+      }
     });
     // 편집기 플레이어는 항상 S.tour를 보도록
     Object.defineProperty(S.player, 'tour', { get: () => S.tour || { scenes: [] }, set: () => {} });
