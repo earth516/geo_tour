@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "id": "sainam",
+  "title": "단양 사인암 지질 답사",
+  "description": "남조천 옆에 70m 높이로 우뚝 선 화강암 절벽, 사인암이에요.\n가로와 세로로 갈라진 절리 때문에 레고 블록을 쌓아 올린 것처럼 보이는 바위를 여러 방향에서 관찰해 보세요.",
+  "firstScene": "entrance",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "사인암",
+    "region": "충청북도 단양군",
+    "lat": 36.894,
+    "lon": 128.341
+  },
+  "scenes": [
+    {
+      "id": "entrance",
+      "type": "pano",
+      "title": "사인암 입구",
+      "panorama": "images/entrance.jpg",
+      "panoramaSmall": "images/m/entrance.jpg",
+      "thumb": "thumbs/entrance.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": 5,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "a1",
+          "mission": true,
+          "type": "info",
+          "pitch": 27,
+          "yaw": 5,
+          "label": "사인암",
+          "title": "단양 사인암",
+          "text": "하천 건너편에 높이 약 70m의 바위 절벽이 기둥처럼 솟아 있어요. 단양팔경 가운데 하나인 사인암이에요.\n고려 말의 학자 우탁이 '사인(舍人)'이라는 벼슬에 있을 때 이곳에서 머물렀다고 해서 이런 이름이 붙었어요.\n경치와 지질의 가치를 인정받아 국가 명승으로 지정되었고, 단양 국가지질공원의 지질명소이기도 해요."
+        },
+        {
+          "id": "a2",
+          "type": "panel",
+          "pitch": 14,
+          "yaw": 40,
+          "style": "sign",
+          "icon": "🧱",
+          "width": 400,
+          "text": "사인암에서 관찰할 수 있는 지질 구조\n**판상 절리**와 **수직 절리**를\n찾아볼까요?"
+        },
+        {
+          "id": "a4",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -100,
+          "target": "front",
+          "label": "사인암 앞으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "a5",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 82,
+          "target": "bridge",
+          "label": "출렁다리로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "front",
+      "type": "pano",
+      "title": "사인암 앞 자갈밭",
+      "panorama": "images/front.jpg",
+      "panoramaSmall": "images/m/front.jpg",
+      "thumb": "thumbs/front.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "b1",
+          "mission": true,
+          "type": "info",
+          "pitch": 22,
+          "yaw": 0,
+          "label": "절리",
+          "title": "레고처럼 쌓인 바위, 판상 절리와 수직 절리",
+          "text": "사인암은 수평 및 수직 절리가 잘 발달하여 마치 레고를 쌓아 올린 것처럼 보여요.\n**수평 방향의 틈(판상 절리)**: 땅속 깊은 곳에 있던 화강암 위의 땅이 침식으로 깎여 없어지면, 위에서 누르던 압력이 줄어들어요. 그러면 암석이 위쪽으로 조금 부풀면서 지표와 나란한 방향으로 판처럼 갈라져요.\n**세로 방향의 틈(수직 절리)**: 마그마가 식으며 수축하거나 지각이 움직이는 힘을 받으면 세로 방향의 틈이 생겨요.\n두 방향의 틈이 만나 바위가 네모난 블록처럼 나뉘었어요."
+        },
+        {
+          "id": "b2",
+          "type": "info",
+          "pitch": 8,
+          "yaw": 30,
+          "label": "화강암",
+          "title": "사인암의 나이",
+          "text": "사인암은 중생대 백악기(약 9,000만 년 전)에 땅속 깊은 곳에서 마그마가 천천히 굳어서 만들어진 화강암이에요.\n그 뒤 위를 덮고 있던 땅이 오랜 시간 침식으로 사라지면서 화강암이 서서히 올라와 지금처럼 땅 위에 드러나게 되었어요.\n화강암은 마그마가 천천히 식어 만들어졌기 때문에 광물 알갱이가 커서 맨눈으로도 잘 보여요."
+        },
+        {
+          "id": "b3",
+          "type": "info",
+          "pitch": -28,
+          "yaw": -121,
+          "label": "둥근 자갈",
+          "title": "둥글둥글한 자갈",
+          "text": "발밑의 자갈은 대부분 모서리가 닳아 둥글어요.\n바위에서 떨어져 나온 돌 조각이 물에 실려 굴러가는 동안 서로 부딪히고 갈리면서 모서리가 깎여 둥글게 변했어요. 물에 오래, 멀리 운반될수록 더 둥글고 작아져요.\n여러 사람이 쌓아 올린 돌탑도 보이네요."
+        },
+        {
+          "id": "b4",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -14,
+          "yaw": 60,
+          "label": "퀴즈",
+          "question": "사인암을 이루는 암석은 무엇일까요?",
+          "choices": [
+            "화강암",
+            "현무암",
+            "석회암"
+          ],
+          "answer": 0,
+          "explanation": "사인암은 마그마가 땅속 깊은 곳에서 천천히 식어 만들어진 화강암이에요.\n단양에는 고수동굴처럼 석회암 지형이 많지만, 사인암은 석회암이 아니에요. 현무암은 용암이 땅 위에서 빨리 식어 만들어진 검은 암석이에요."
+        },
+        {
+          "id": "b5",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -14,
+          "yaw": -30,
+          "label": "퀴즈",
+          "question": "사인암에서 가로 방향의 틈(판상 절리)이 생긴 까닭으로 알맞은 것은?",
+          "choices": [
+            "위를 덮은 땅이 깎여 압력이 줄면서 암석이 부풀었기 때문",
+            "용암이 바닷물을 만나 갑자기 식었기 때문",
+            "파도가 절벽 아래를 깎았기 때문"
+          ],
+          "answer": 0,
+          "explanation": "땅속 깊은 곳에서 굳은 화강암은 위에서 누르는 큰 압력을 받고 있어요. 위의 땅이 침식으로 사라지면 압력이 줄어 암석이 위쪽으로 팽창하면서 지표와 나란한 판 모양의 틈이 생겨요. 이것이 판상 절리예요."
+        },
+        {
+          "id": "b6",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -150,
+          "target": "entrance",
+          "label": "입구로"
+        },
+        {
+          "id": "b7",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 100,
+          "target": "side",
+          "label": "사인암 옆으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "side",
+      "type": "pano",
+      "title": "사인암 옆모습",
+      "panorama": "images/side.jpg",
+      "panoramaSmall": "images/m/side.jpg",
+      "thumb": "thumbs/side.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": -160,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "c1",
+          "mission": true,
+          "type": "info",
+          "pitch": 20,
+          "yaw": -160,
+          "label": "수직 절리",
+          "title": "옆에서 본 사인암",
+          "text": "옆에서 보면 사인암에 세로로 길게 갈라진 틈이 여러 줄 보여요. 이 틈이 수직 절리예요.\n빗물과 얼음은 절리를 따라 스며들어 바위를 조금씩 벌리고 깎아요(풍화). 그러다 블록 하나가 떨어져 나가면 절벽은 평평한 벽처럼 남게 돼요. 사인암의 깎아지른 듯한 절벽도 이렇게 만들어졌어요."
+        },
+        {
+          "id": "c2",
+          "type": "info",
+          "pitch": -10,
+          "yaw": 110,
+          "label": "하천",
+          "title": "남조천이 하는 일",
+          "text": "사인암 앞을 흐르는 하천은 남조천(운계천)이에요.\n물은 절벽에서 떨어진 돌을 아래쪽으로 운반하고, 바닥의 바위를 깎기도 해요. 물이 느려지는 곳에는 이렇게 자갈과 모래가 쌓여 넓은 자갈밭이 생겨요."
+        },
+        {
+          "id": "c3",
+          "type": "panel",
+          "pitch": 10,
+          "yaw": 8,
+          "style": "note",
+          "icon": "🔍",
+          "width": 280,
+          "text": "사람 키와 비교하면\n절벽이 얼마나 높을까?"
+        },
+        {
+          "id": "c4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -110,
+          "target": "front",
+          "label": "사인암 앞으로"
+        },
+        {
+          "id": "c5",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 20,
+          "target": "bridge",
+          "label": "출렁다리로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "pano",
+      "title": "출렁다리",
+      "panorama": "images/bridge.jpg",
+      "panoramaSmall": "images/m/bridge.jpg",
+      "thumb": "thumbs/bridge.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": 147,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "d1",
+          "type": "info",
+          "pitch": 16,
+          "yaw": 147,
+          "label": "멀리서 본 사인암",
+          "title": "탑처럼 남은 바위, 토르",
+          "text": "다리 위에서 보면 사인암이 숲 위로 탑처럼 솟아 있어요.\n화강암 가운데 절리가 촘촘한 부분은 풍화와 침식으로 빨리 깎여 나가고, 절리가 적어 단단한 부분은 오래 남아요. 이렇게 주변보다 높이 홀로 남은 바위 덩어리를 토르라고 해요."
+        },
+        {
+          "id": "d2",
+          "mission": true,
+          "type": "info",
+          "pitch": -20,
+          "yaw": -15,
+          "label": "하천 바닥",
+          "title": "하천 바닥의 바위",
+          "text": "하천 바닥에도 화강암이 드러나 있어요. 넓고 평평한 바위를 너럭바위라고 해요.\n물에 실려 온 모래와 자갈이 바닥의 오목한 곳에서 소용돌이치며 바위를 갈아 내면, 항아리처럼 둥글게 파인 구멍(포트홀, 돌개구멍)이 생기기도 해요."
+        },
+        {
+          "id": "d3",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 64,
+          "target": "temple",
+          "label": "청련암으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "d4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -116,
+          "target": "entrance",
+          "label": "입구로"
+        },
+        {
+          "id": "d5",
+          "type": "scene",
+          "pitch": -40,
+          "yaw": 10,
+          "target": "sanseondae",
+          "label": "사선대로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "temple",
+      "type": "pano",
+      "title": "청련암",
+      "panorama": "images/temple.jpg",
+      "panoramaSmall": "images/m/temple.jpg",
+      "thumb": "thumbs/temple.jpg",
+      "view": {
+        "pitch": 6,
+        "yaw": 125,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "e1",
+          "type": "info",
+          "pitch": 10,
+          "yaw": 136,
+          "label": "청련암",
+          "title": "청련암",
+          "text": "사인암 바로 옆에 있는 작은 절이에요. 고려 시대에 처음 세워졌다고 전해져요.\n절 뒤로 보이는 바위 언덕도 사인암과 같은 화강암이에요."
+        },
+        {
+          "id": "e2",
+          "type": "panel",
+          "pitch": 20,
+          "yaw": 92,
+          "style": "note",
+          "icon": "🔍",
+          "width": 260,
+          "text": "절 뒤 바위에서도\n**절리**를 찾아보자!"
+        },
+        {
+          "id": "e3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 0,
+          "target": "bridge",
+          "label": "출렁다리로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "sanseondae",
+      "type": "pano",
+      "title": "사선대",
+      "panorama": "images/sanseondae.jpg",
+      "panoramaSmall": "images/m/sanseondae.jpg",
+      "thumb": "thumbs/sanseondae.jpg",
+      "view": {
+        "pitch": -6,
+        "yaw": -20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "f1",
+          "mission": true,
+          "type": "info",
+          "pitch": -18,
+          "yaw": -20,
+          "label": "분홍빛 바위",
+          "title": "분홍빛 너럭바위",
+          "text": "발밑의 바위가 분홍빛을 띠고 있어요. 화강암을 이루는 광물 가운데 분홍색 장석이 많이 들어 있으면 이런 색을 띠어요.\n바위 표면이 매끈하고 둥근 까닭은 오랫동안 흐르는 물과 물에 실려 온 모래가 바위를 갈아 냈기 때문이에요."
+        },
+        {
+          "id": "f2",
+          "type": "info",
+          "pitch": 24,
+          "yaw": -40,
+          "label": "사선대",
+          "title": "사선대",
+          "text": "전망 데크가 있는 이곳을 사선대라고 불러요. 이름에 '신선(仙)'이 들어 있을 만큼 예부터 경치가 아름다운 곳으로 알려졌어요."
+        },
+        {
+          "id": "f3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -16,
+          "yaw": 70,
+          "label": "퀴즈",
+          "question": "하천의 바위와 자갈이 둥글고 매끈한 까닭으로 알맞은 것은?",
+          "choices": [
+            "물과 함께 운반되는 모래·자갈에 갈려서",
+            "마그마가 둥글게 굳어서",
+            "바람에 날린 모래에 깎여서"
+          ],
+          "answer": 0,
+          "explanation": "하천에서는 물과 함께 움직이는 모래와 자갈이 바위를 계속 갈아 내고, 운반되는 돌끼리도 서로 부딪혀 모서리가 닳아요. 그래서 하천의 바위와 자갈은 둥글고 매끈해져요."
+        },
+        {
+          "id": "f4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 100,
+          "target": "bridge",
+          "label": "출렁다리로"
+        }
+      ]
+    }
+  ]
+}

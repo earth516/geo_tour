@@ -3,7 +3,7 @@
   "id": "chotdae",
   "title": "동해 추암 촛대바위 지질 답사",
   "description": "동해 추암 해안에는 하얀 석회암 바위들이 바다 위로 솟아 있어요.\n파도가 깎아 만든 바위섬과, 석회암이 녹아 만들어진 뾰족한 돌기둥(촛대바위)을 관찰해 보세요.",
-  "firstScene": "chuam",
+  "firstScene": "start",
   "bgm": "",
   "map": {
     "image": ""
@@ -15,6 +15,62 @@
     "lon": 129.163
   },
   "scenes": [
+    {
+      "id": "start",
+      "type": "pano",
+      "title": "해암정 옆 탐방로",
+      "panorama": "images/start.jpg",
+      "panoramaSmall": "images/m/start.jpg",
+      "thumb": "thumbs/start.jpg",
+      "view": {
+        "pitch": -3,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "s1",
+          "mission": true,
+          "type": "info",
+          "pitch": 9,
+          "yaw": 13,
+          "label": "촛대바위",
+          "title": "계단 아래로 보이는 바위들",
+          "text": "나무 사이로 바다 위에 솟은 하얀 바위들이 보여요. 가운데 가늘고 길쭉하게 선 바위가 오늘 관찰할 촛대바위예요.\n이 바위들은 모두 석회암이에요. 빗물과 바닷물에 조금씩 녹고 파도에 깎이면서 뾰족한 모양이 되었어요. 계단을 내려가 가까이에서 살펴봐요."
+        },
+        {
+          "id": "s2",
+          "type": "info",
+          "pitch": 20,
+          "yaw": 119,
+          "label": "해암정",
+          "title": "해암정",
+          "text": "언덕 위의 정자는 해암정이에요. 고려 시대에 처음 지어졌다고 전하고, 그 뒤 여러 번 고쳐 지었어요.\n옛사람들도 이곳에 올라 바다와 바위가 어우러진 경치를 즐겼어요."
+        },
+        {
+          "id": "s3",
+          "type": "panel",
+          "pitch": 20,
+          "yaw": -22,
+          "style": "note",
+          "icon": "🔍",
+          "width": 300,
+          "text": "바다 위로 솟은\n**가장 가느다란 바위**를 찾아보자!"
+        },
+        {
+          "id": "s4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -25,
+          "target": "candle",
+          "label": "촛대바위 전망대로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
     {
       "id": "chuam",
       "type": "pano",

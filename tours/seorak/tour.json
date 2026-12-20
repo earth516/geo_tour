@@ -1,0 +1,722 @@
+{
+  "version": 1,
+  "id": "seorak",
+  "title": "설악산 울산바위 지질 답사",
+  "description": "설악산 소공원에서 흔들바위와 계조암을 지나 울산바위 정상까지 올라가요.\n땅속 깊은 곳에서 만들어진 화강암이 드러나 풍화되며 생긴 둥근 바위, 판상 절리, 풍화혈을 관찰해 보세요.",
+  "firstScene": "park",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "설악산",
+    "region": "강원특별자치도 속초시",
+    "lat": 38.192,
+    "lon": 128.43
+  },
+  "scenes": [
+    {
+      "id": "park",
+      "type": "pano",
+      "title": "설악산 소공원",
+      "panorama": "images/park.jpg",
+      "panoramaSmall": "images/m/park.jpg",
+      "thumb": "thumbs/park.jpg",
+      "view": {
+        "pitch": 8,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "p1",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": 0,
+          "label": "설악산국립공원",
+          "title": "설악산은 어떻게 만들어졌을까?",
+          "text": "설악산국립공원은 한반도의 등줄기인 백두대간에 있는 산으로, 대부분 중생대 백악기에 땅속으로 파고든 마그마가 굳어 만들어진 화강암으로 이루어져 있어요.\n화강암이 만들어진 뒤 단층과 습곡 같은 지각 변동을 받으며 조금씩 솟아오르다가, 신생대에 태백산맥이 만들어질 때 동쪽이 크게 들리면서 지금처럼 높이 솟아올랐어요."
+        },
+        {
+          "id": "p2",
+          "type": "panel",
+          "pitch": 16,
+          "yaw": 60,
+          "style": "note",
+          "icon": "🥾",
+          "width": 300,
+          "text": "울산바위까지 출발!\n둥근 바위와 **절리**를 찾아보자"
+        },
+        {
+          "id": "p3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 30,
+          "target": "gate",
+          "label": "탐방로 입구로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "pano",
+      "title": "탐방로 입구",
+      "panorama": "images/gate.jpg",
+      "panoramaSmall": "images/m/gate.jpg",
+      "thumb": "thumbs/gate.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -80,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "g1",
+          "type": "info",
+          "pitch": 14,
+          "yaw": -90,
+          "label": "뾰족한 봉우리",
+          "title": "뾰족뾰족한 화강암 봉우리",
+          "text": "왼쪽으로 뾰족한 바위 봉우리들이 줄지어 보여요.\n화강암은 땅 위로 드러난 뒤 절리를 따라 풍화와 침식을 받아요. 틈이 많은 부분은 깎여 나가고 단단한 부분만 남아 톱니처럼 뾰족한 봉우리가 되었어요."
+        },
+        {
+          "id": "g2",
+          "type": "info",
+          "pitch": 2,
+          "yaw": 10,
+          "label": "생물권보전지역",
+          "title": "유네스코 생물권보전지역",
+          "text": "설악산은 자연과 생물이 잘 보전되어 유네스코 생물권보전지역으로 지정되었어요.\n지질뿐 아니라 다양한 동식물이 함께 살아가는 곳이니, 탐방로를 벗어나지 말고 자연을 아껴 주세요."
+        },
+        {
+          "id": "g3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 60,
+          "target": "buddha",
+          "label": "통일대불로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "g4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 150,
+          "target": "park",
+          "label": "소공원으로"
+        }
+      ]
+    },
+    {
+      "id": "buddha",
+      "type": "pano",
+      "title": "통일대불",
+      "panorama": "images/buddha.jpg",
+      "panoramaSmall": "images/m/buddha.jpg",
+      "thumb": "thumbs/buddha.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "u1",
+          "type": "info",
+          "pitch": 18,
+          "yaw": 0,
+          "label": "통일대불",
+          "title": "신흥사 통일대불",
+          "text": "신흥사 앞에 있는 청동 불상으로 높이 14.6m, 무게 108톤에 이르러요. 남북통일을 바라는 마음을 담아 만들었어요.\n뒤로 보이는 산들도 모두 화강암으로 이루어져 있어요."
+        },
+        {
+          "id": "u2",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 120,
+          "target": "stream",
+          "label": "계곡 다리로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "u3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -150,
+          "target": "gate",
+          "label": "입구로"
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "type": "pano",
+      "title": "계곡 다리",
+      "panorama": "images/stream.jpg",
+      "panoramaSmall": "images/m/stream.jpg",
+      "thumb": "thumbs/stream.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": -50,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "s1",
+          "mission": true,
+          "type": "info",
+          "pitch": -20,
+          "yaw": -45,
+          "label": "계곡의 돌",
+          "title": "계곡을 가득 메운 화강암 돌",
+          "text": "계곡 바닥에 둥글고 하얀 돌이 가득해요. 대부분 화강암이에요.\n산에서 떨어져 나온 바위가 비가 많이 올 때 물에 실려 내려오면서 서로 부딪히고 갈려 둥글어졌어요."
+        },
+        {
+          "id": "s2",
+          "type": "info",
+          "pitch": 22,
+          "yaw": -45,
+          "label": "봉우리",
+          "title": "계곡 너머의 바위 봉우리",
+          "text": "계곡 너머로 바위가 드러난 봉우리가 보여요. 흙이 얇은 산꼭대기에서는 화강암이 그대로 드러나 바람과 비, 얼었다 녹기를 되풀이하며 깎여요."
+        },
+        {
+          "id": "s3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 70,
+          "target": "boulders",
+          "label": "흔들바위 가는 길로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "s4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -150,
+          "target": "buddha",
+          "label": "통일대불로"
+        }
+      ]
+    },
+    {
+      "id": "boulders",
+      "type": "pano",
+      "title": "흔들바위 가는 길",
+      "panorama": "images/boulders.jpg",
+      "panoramaSmall": "images/m/boulders.jpg",
+      "thumb": "thumbs/boulders.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -140,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "r1",
+          "mission": true,
+          "type": "info",
+          "pitch": 12,
+          "yaw": -160,
+          "label": "둥근 바위",
+          "title": "왜 바위가 둥글까?",
+          "text": "집채만 한 바위들이 모서리 없이 둥글둥글해요.\n화강암은 가로세로 절리 때문에 네모난 블록으로 나뉘어요. 절리 틈으로 물이 스며들면 블록의 모서리와 꼭짓점이 여러 방향에서 풍화되어 가장 빨리 깎여요. 그래서 시간이 지나면 블록이 점점 둥근 바위가 돼요."
+        },
+        {
+          "id": "r2",
+          "type": "panel",
+          "pitch": 18,
+          "yaw": 55,
+          "style": "note",
+          "icon": "🥾",
+          "width": 260,
+          "text": "계조암과 흔들바위까지\n조금만 더!"
+        },
+        {
+          "id": "r3",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -55,
+          "target": "gyejo",
+          "label": "계조암으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "r4",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": -110,
+          "target": "stream",
+          "label": "계곡 다리로"
+        }
+      ]
+    },
+    {
+      "id": "gyejo",
+      "type": "pano",
+      "title": "계조암 석굴",
+      "panorama": "images/gyejo.jpg",
+      "panoramaSmall": "images/m/gyejo.jpg",
+      "thumb": "thumbs/gyejo.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "j1",
+          "type": "info",
+          "pitch": 30,
+          "yaw": -40,
+          "label": "계조암",
+          "title": "바위 속 절, 계조암",
+          "text": "커다란 바위 아래 석굴에 자리 잡은 계조암은 신흥사에 딸린 작은 암자예요. 신라의 자장율사가 수도했던 곳이라고 전해져요.\n석굴을 덮은 바위가 목탁처럼 생겨 '목탁바위'라고 불러요. 목탁바위 속에서 공부하면 다른 절에서 10년 걸릴 공부도 5년이면 끝낸다는 전설이 있어요."
+        },
+        {
+          "id": "j2",
+          "mission": true,
+          "type": "info",
+          "pitch": 2,
+          "yaw": 30,
+          "label": "바위의 홈",
+          "title": "바위 표면의 세로 홈",
+          "text": "오른쪽 둥근 바위 표면에 위에서 아래로 길게 파인 홈들이 보여요.\n빗물이 늘 같은 길로 흘러내리면서 화강암 표면을 조금씩 풍화시켜 생긴 홈이에요. 이런 작은 풍화 지형은 화강암 지역에서 흔히 볼 수 있어요."
+        },
+        {
+          "id": "j3",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 120,
+          "target": "rocking",
+          "label": "흔들바위로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "j4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -110,
+          "target": "boulders",
+          "label": "아래 길로"
+        }
+      ]
+    },
+    {
+      "id": "rocking",
+      "type": "pano",
+      "title": "흔들바위",
+      "panorama": "images/rocking.jpg",
+      "panoramaSmall": "images/m/rocking.jpg",
+      "thumb": "thumbs/rocking.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": -15,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "k1",
+          "mission": true,
+          "type": "info",
+          "pitch": 4,
+          "yaw": 12,
+          "label": "흔들바위",
+          "title": "흔들바위",
+          "text": "둥근 바위가 넓은 바위 위에 아슬아슬하게 올라앉아 있어요. 사람이 밀면 흔들린다고 해서 흔들바위라고 불러요.\n흔들바위는 풍화 작용으로 만들어졌어요. 원래 하나로 이어진 화강암 덩어리였는데, 절리 틈을 따라 풍화가 진행되면서 모서리가 둥글게 깎이고, 아래쪽 틈이 벌어지면서 단단한 기반암 위에 둥근 바위만 얹힌 모양이 되었어요."
+        },
+        {
+          "id": "k2",
+          "type": "info",
+          "pitch": 30,
+          "yaw": -45,
+          "label": "울산바위",
+          "title": "저 멀리 보이는 울산바위",
+          "text": "나무 위로 하얀 바위 봉우리가 보이나요? 오늘의 목적지 울산바위예요.\n전설에 따르면 울산에 있던 큰 바위가 금강산으로 가다가 이곳에 머물렀다고 해요."
+        },
+        {
+          "id": "k3",
+          "type": "info",
+          "pitch": -45,
+          "yaw": -70,
+          "label": "새긴 글자",
+          "title": "바위에 새긴 이름들",
+          "text": "발밑의 너럭바위에 옛사람들이 새긴 이름이 가득해요.\n바위에 글자를 새기거나 낙서를 하면 다시 되돌릴 수 없어요. 지질 유산은 눈으로만 관찰하고 소중히 지켜요."
+        },
+        {
+          "id": "k4",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": 60,
+          "label": "퀴즈",
+          "question": "흔들바위처럼 둥근 바위가 만들어지는 데 가장 큰 역할을 한 작용은?",
+          "choices": [
+            "절리를 따라 일어난 풍화 작용",
+            "빙하가 바위를 옮겨 놓은 작용",
+            "화산이 분출한 작용"
+          ],
+          "answer": 0,
+          "explanation": "화강암 블록은 절리 틈을 따라 풍화되면서 모서리부터 깎여 둥글어져요. 흔들바위도 이렇게 둥글어진 바위가 기반암 위에 남은 것이에요.\n우리나라 산에는 빙하가 바위를 옮긴 흔적이 거의 없고, 설악산은 화산이 아니에요."
+        },
+        {
+          "id": "k5",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 140,
+          "target": "mesh",
+          "label": "울산바위 가는 길로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "k6",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -40,
+          "target": "gyejo",
+          "label": "계조암으로"
+        }
+      ]
+    },
+    {
+      "id": "mesh",
+      "type": "pano",
+      "title": "숲속 탐방로",
+      "panorama": "images/mesh.jpg",
+      "panoramaSmall": "images/m/mesh.jpg",
+      "thumb": "thumbs/mesh.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": 25,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "m1",
+          "type": "info",
+          "pitch": -12,
+          "yaw": -90,
+          "label": "얇은 흙",
+          "title": "산 위로 갈수록 얇아지는 흙",
+          "text": "높이 올라갈수록 흙(토양층)이 얇아지고 바위가 드러난 곳이 많아져요.\n흙이 얇은 바위 위에는 큰 나무 대신 이끼 같은 선태식물이나 작은 관목이 자라요. 탁 트인 바위 봉우리는 독수리나 매 같은 맹금류가 쉬어 가는 곳이기도 해요."
+        },
+        {
+          "id": "m2",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 30,
+          "target": "steps",
+          "label": "돌계단으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "m3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -150,
+          "target": "rocking",
+          "label": "흔들바위로"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "type": "pano",
+      "title": "돌계단 길",
+      "panorama": "images/steps.jpg",
+      "panoramaSmall": "images/m/steps.jpg",
+      "thumb": "thumbs/steps.jpg",
+      "view": {
+        "pitch": 2,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "t1",
+          "mission": true,
+          "type": "info",
+          "pitch": 14,
+          "yaw": 15,
+          "label": "절리",
+          "title": "절리는 어떻게 생길까?",
+          "text": "절리는 암석에 생긴 틈이에요. 마그마가 식으면서 부피가 줄어들거나(수축), 지각 변동으로 힘을 받거나, 위를 누르던 압력이 줄어 암석이 팽창할 때 만들어져요.\n울산바위에서는 판처럼 갈라진 판상 절리와 세로로 갈라진 수직 절리를 모두 볼 수 있어요."
+        },
+        {
+          "id": "t2",
+          "type": "panel",
+          "pitch": 30,
+          "yaw": 0,
+          "style": "note",
+          "icon": "🥾",
+          "width": 280,
+          "text": "울산바위 정상까지\n**808개**의 계단이 기다려요!"
+        },
+        {
+          "id": "t3",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 3,
+          "target": "view",
+          "label": "전망대로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "t4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 180,
+          "target": "mesh",
+          "label": "숲속 탐방로로"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "pano",
+      "title": "울산바위 전망대",
+      "panorama": "images/view.jpg",
+      "panoramaSmall": "images/m/view.jpg",
+      "thumb": "thumbs/view.jpg",
+      "view": {
+        "pitch": 15,
+        "yaw": -100,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "v1",
+          "mission": true,
+          "type": "info",
+          "pitch": 28,
+          "yaw": -100,
+          "label": "울산바위",
+          "title": "화강암 지형의 대표, 울산바위",
+          "text": "설악산의 울산바위는 심성암 지형의 대표적인 예로, 주로 화강암으로 이루어진 우리나라의 대표적인 화강암 지형이에요.\n화강암은 마그마가 지하 깊은 곳에서 천천히 식으면서 만들어지고, 지각 변동과 침식으로 지표에 드러나요. 이 과정에서 압력이 줄어 팽창하면서 판 모양으로 갈라지는 판상 절리가 생겨요.\n판상 절리는 얇고 넓은 판 모양의 암석이 겹겹이 쌓인 형태로, 북한산·인왕산·설악산에서 잘 나타나요.\n울산바위는 화강암 봉우리 6개가 병풍처럼 이어져 있고, 경치가 뛰어나 국가 명승으로 지정되었어요.",
+          "image": "images/ulsan_photo.jpg"
+        },
+        {
+          "id": "v2",
+          "mission": true,
+          "type": "quiz",
+          "pitch": 6,
+          "yaw": -40,
+          "label": "퀴즈",
+          "question": "울산바위를 이루는 화강암이 만들어진 곳은?",
+          "choices": [
+            "땅속 깊은 곳",
+            "땅 위의 화산 분화구",
+            "얕은 바다 밑"
+          ],
+          "answer": 0,
+          "explanation": "화강암은 마그마가 땅속 깊은 곳에서 천천히 식어 굳은 암석(심성암)이에요. 천천히 식었기 때문에 광물 결정이 크게 자라요.\n지금 땅 위에서 보이는 까닭은 위를 덮던 암석이 오랜 시간 침식되어 없어졌기 때문이에요."
+        },
+        {
+          "id": "v3",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -30,
+          "target": "wall",
+          "label": "울산바위 쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "v4",
+          "type": "scene",
+          "pitch": -32,
+          "yaw": 165,
+          "target": "steps",
+          "label": "돌계단 길로"
+        }
+      ]
+    },
+    {
+      "id": "wall",
+      "type": "pano",
+      "title": "거대한 화강암 바위",
+      "panorama": "images/wall.jpg",
+      "panoramaSmall": "images/m/wall.jpg",
+      "thumb": "thumbs/wall.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": -30,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "w1",
+          "mission": true,
+          "type": "info",
+          "pitch": 20,
+          "yaw": -65,
+          "label": "판상 절리",
+          "title": "양파 껍질처럼 벗겨지는 바위",
+          "text": "눈앞의 거대한 바위 표면을 자세히 보세요. 바위 겉면이 둥근 판처럼 한 겹씩 벗겨진 자국이 보여요.\n땅속에서 큰 압력을 받던 화강암이 땅 위로 드러나면 압력이 줄어 팽창하면서, 표면과 나란한 방향으로 판처럼 갈라져요(판상 절리). 이 판이 한 겹씩 떨어져 나가면 바위는 점점 둥근 돔 모양이 돼요."
+        },
+        {
+          "id": "w2",
+          "type": "info",
+          "pitch": 8,
+          "yaw": 45,
+          "label": "낙석",
+          "title": "조심! 떨어지는 바위",
+          "text": "거대한 기둥처럼 보이는 바위에는 수직 절리가 발달해 있어요.\n절리 틈을 따라 풍화와 침식이 계속되면 바위 조각이 떨어져 내릴 수 있어요(낙석). 바위산을 오를 때에는 항상 정해진 길로 다니고 안전에 주의해요."
+        },
+        {
+          "id": "w3",
+          "type": "scene",
+          "pitch": -18,
+          "yaw": 18,
+          "target": "stairs",
+          "label": "철계단으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "w4",
+          "type": "scene",
+          "pitch": -36,
+          "yaw": 140,
+          "target": "view",
+          "label": "전망대로"
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "type": "pano",
+      "title": "정상 가는 철계단",
+      "panorama": "images/stairs.jpg",
+      "panoramaSmall": "images/m/stairs.jpg",
+      "thumb": "thumbs/stairs.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "x1",
+          "type": "info",
+          "pitch": 8,
+          "yaw": 80,
+          "label": "바위 봉우리",
+          "title": "울퉁불퉁한 바위 탑",
+          "text": "오른쪽으로 바위가 탑처럼 겹겹이 쌓인 봉우리가 보여요.\n화강암이 가로·세로 절리를 따라 블록으로 나뉘고, 블록의 모서리가 풍화되어 둥글어지면서 둥근 바위들이 쌓인 듯한 모양이 되었어요. 이렇게 주변보다 높이 남은 바위 덩어리를 토르라고 해요."
+        },
+        {
+          "id": "x2",
+          "type": "scene",
+          "pitch": -16,
+          "yaw": -45,
+          "target": "summit",
+          "label": "정상으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "x3",
+          "type": "scene",
+          "pitch": -36,
+          "yaw": 130,
+          "target": "wall",
+          "label": "아래로"
+        }
+      ]
+    },
+    {
+      "id": "summit",
+      "type": "pano",
+      "title": "울산바위 정상",
+      "panorama": "images/summit.jpg",
+      "panoramaSmall": "images/m/summit.jpg",
+      "thumb": "thumbs/summit.jpg",
+      "view": {
+        "pitch": 8,
+        "yaw": 100,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "z1",
+          "mission": true,
+          "type": "info",
+          "pitch": -36,
+          "yaw": 0,
+          "label": "풍화혈",
+          "title": "바위에 파인 구멍, 풍화혈",
+          "text": "정상의 평평한 바위 위를 보세요. 접시나 웅덩이처럼 움푹 파인 구멍들이 있어요. 이렇게 풍화로 바위에 파인 구멍을 풍화혈이라고 해요. 바위 옆면에 벌집처럼 파인 구멍은 따로 타포니라고 불러요.\n빗물이 고이는 오목한 곳은 물이 오래 머물며 광물을 조금씩 분해하고, 고인 물이 얼었다 녹기를 되풀이하면서 구멍이 점점 넓고 깊어져요. 바람은 부서진 알갱이를 날려 보내요.\n풍화혈은 오랜 세월 동안 자연이 바위에 남긴 기록이에요."
+        },
+        {
+          "id": "z2",
+          "type": "info",
+          "pitch": 10,
+          "yaw": -20,
+          "label": "정상",
+          "title": "울산바위 정상",
+          "text": "해발 873m의 울산바위 정상에 올랐어요!\n발아래로 지금까지 지나온 계곡과 숲, 멀리 속초 시내와 동해가 펼쳐져요."
+        },
+        {
+          "id": "z3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -12,
+          "yaw": 40,
+          "label": "퀴즈",
+          "question": "울산바위 정상의 바위에 움푹 파인 구멍(풍화혈)을 만든 작용으로 알맞은 것은?",
+          "choices": [
+            "물과 바람, 얼었다 녹기에 의한 풍화",
+            "용암이 흐르며 생긴 가스 구멍",
+            "파도가 바위를 깎은 침식"
+          ],
+          "answer": 0,
+          "explanation": "풍화혈은 물·바람·기온 변화로 바위 표면이 조금씩 부서져 생긴 구멍이에요.\n용암 속 가스가 빠져나간 구멍은 현무암에서 볼 수 있고, 해발 873m 산꼭대기에는 파도가 닿지 않아요."
+        },
+        {
+          "id": "z4",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": -130,
+          "target": "stairs",
+          "label": "철계단으로"
+        }
+      ]
+    }
+  ]
+}

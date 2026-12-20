@@ -1,0 +1,470 @@
+{
+  "version": 1,
+  "id": "chaeseok",
+  "title": "부안 변산반도 채석강 지질 답사",
+  "description": "격포항 옆 닭이봉 아래, 책을 수만 권 쌓아 놓은 것 같은 해안 절벽이 이어지는 채석강이에요.\n호수 바닥에 쌓인 지층과 파도가 만든 지형, 모래밭의 연흔을 관찰해 보세요. (썰물 때만 들어갈 수 있어요.)",
+  "firstScene": "sign",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "채석강",
+    "region": "전북특별자치도 부안군",
+    "lat": 35.62,
+    "lon": 126.47
+  },
+  "scenes": [
+    {
+      "id": "sign",
+      "type": "pano",
+      "title": "변산반도국립공원",
+      "panorama": "images/sign.jpg",
+      "panoramaSmall": "images/m/sign.jpg",
+      "thumb": "thumbs/sign.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": -20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "n1",
+          "type": "info",
+          "pitch": 17,
+          "yaw": -25,
+          "label": "변산반도국립공원",
+          "title": "변산반도국립공원",
+          "text": "변산반도는 바다와 산이 함께 있는 국립공원이에요. 채석강과 적벽강 일대는 전북 서해안 국가지질공원의 지질명소이기도 해요.\n채석강이라는 이름은 중국 당나라 시인 이태백이 즐겨 찾았다는 채석강과 경치가 닮았다고 해서 붙었어요."
+        },
+        {
+          "id": "n2",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 80,
+          "target": "beach",
+          "label": "격포해수욕장으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "type": "pano",
+      "title": "격포해수욕장",
+      "panorama": "images/beach.jpg",
+      "panoramaSmall": "images/m/beach.jpg",
+      "thumb": "thumbs/beach.jpg",
+      "view": {
+        "pitch": 2,
+        "yaw": -80,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "o1",
+          "type": "info",
+          "pitch": 4,
+          "yaw": -95,
+          "label": "닭이봉",
+          "title": "해수욕장 끝, 채석강",
+          "text": "모래사장 왼쪽 끝에 소나무가 덮인 언덕(닭이봉)이 보여요. 그 아래 바닷가 절벽이 채석강이에요.\n격포항에서 닭이봉 아래까지 약 1.5km에 걸쳐 지층이 드러난 절벽과 넓은 바위 바닥이 이어져요."
+        },
+        {
+          "id": "o2",
+          "type": "info",
+          "pitch": -30,
+          "yaw": 20,
+          "label": "모래사장",
+          "title": "파도가 쌓은 모래사장",
+          "text": "해수욕장은 파도와 연안류가 모래를 실어 와 쌓은 곳이에요(퇴적).\n바위가 드러난 곶에서는 파도가 깎고(침식), 안쪽으로 들어간 만에서는 파도가 쌓아요."
+        },
+        {
+          "id": "o3",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": -95,
+          "target": "fold",
+          "label": "채석강으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "o4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 110,
+          "target": "sign",
+          "label": "입구로"
+        }
+      ]
+    },
+    {
+      "id": "fold",
+      "type": "pano",
+      "title": "휘어진 지층",
+      "panorama": "images/fold.jpg",
+      "panoramaSmall": "images/m/fold.jpg",
+      "thumb": "thumbs/fold.jpg",
+      "view": {
+        "pitch": 2,
+        "yaw": -30,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "q1",
+          "mission": true,
+          "type": "info",
+          "pitch": 10,
+          "yaw": -20,
+          "label": "휘어진 지층",
+          "title": "물결처럼 휘어진 지층",
+          "text": "노란빛 바위의 줄무늬(지층)가 반듯하지 않고 물결처럼 구불구불 휘어 있어요.\n지층은 처음에 수평으로 쌓여요. 그런데 아직 단단히 굳지 않은 퇴적물이 비탈을 따라 미끄러지거나, 굳은 뒤 양쪽에서 미는 힘을 받으면 지층이 휘어요. 이렇게 지층이 휘어진 구조를 습곡이라고 해요."
+        },
+        {
+          "id": "q2",
+          "type": "panel",
+          "pitch": 24,
+          "yaw": 40,
+          "style": "note",
+          "icon": "🔍",
+          "width": 260,
+          "text": "줄무늬가 **휘어진 곳**을\n찾아보자!"
+        },
+        {
+          "id": "q3",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 120,
+          "target": "cliff",
+          "label": "층층이 쌓인 절벽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "q4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -150,
+          "target": "beach",
+          "label": "해수욕장으로"
+        }
+      ]
+    },
+    {
+      "id": "cliff",
+      "type": "pano",
+      "title": "책을 쌓은 듯한 절벽",
+      "panorama": "images/cliff.jpg",
+      "panoramaSmall": "images/m/cliff.jpg",
+      "thumb": "thumbs/cliff.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "l1",
+          "mission": true,
+          "type": "info",
+          "pitch": 22,
+          "yaw": -40,
+          "label": "층리",
+          "title": "책을 쌓아 놓은 듯한 지층",
+          "text": "절벽에 얇은 층이 수없이 겹쳐 있어 책을 차곡차곡 쌓아 놓은 것 같아요. 이렇게 층층이 쌓인 줄무늬를 층리라고 해요.\n채석강의 지층은 중생대 백악기(약 7,000만 년 전)에 호수 바닥에 쌓인 퇴적물이 굳어 만들어졌어요. 자갈이 굳은 역암, 모래가 굳은 사암, 진흙이 굳은 이암·셰일이 번갈아 쌓여 있고, 화산재가 쌓인 층도 있어요.\n층마다 알갱이 크기와 색이 다른 것은 쌓일 때의 환경이 조금씩 달랐기 때문이에요."
+        },
+        {
+          "id": "l2",
+          "type": "info",
+          "pitch": -30,
+          "yaw": 70,
+          "label": "파식대",
+          "title": "평평한 바위 바닥, 파식대",
+          "text": "발밑에 넓고 평평한 바위 바닥이 펼쳐져 있어요.\n파도가 절벽 아래를 깎으면 절벽은 조금씩 뒤로 물러나고, 깎인 자리에는 평평한 바위 바닥이 남아요. 이것을 파식대라고 해요. 밀물 때는 물에 잠기고 썰물 때 드러나요."
+        },
+        {
+          "id": "l3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -12,
+          "yaw": 0,
+          "label": "퀴즈",
+          "question": "채석강의 지층이 처음 쌓인 곳은 어디일까요?",
+          "choices": [
+            "호수 바닥",
+            "화산 분화구 안",
+            "깊은 바다 밑바닥"
+          ],
+          "answer": 0,
+          "explanation": "채석강의 지층(격포리층)은 백악기에 호수 바닥에 쌓인 자갈·모래·진흙과 화산재가 굳어 만들어졌어요.\n지금은 바닷가에 있지만, 지층이 처음 쌓일 때는 호수였어요."
+        },
+        {
+          "id": "l4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -150,
+          "target": "stack",
+          "label": "높은 절벽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "l5",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": 130,
+          "target": "fold",
+          "label": "휘어진 지층으로"
+        }
+      ]
+    },
+    {
+      "id": "stack",
+      "type": "pano",
+      "title": "높은 해식애",
+      "panorama": "images/stack.jpg",
+      "panoramaSmall": "images/m/stack.jpg",
+      "thumb": "thumbs/stack.jpg",
+      "view": {
+        "pitch": 15,
+        "yaw": -30,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "k1",
+          "mission": true,
+          "type": "info",
+          "pitch": 25,
+          "yaw": -70,
+          "label": "해식애",
+          "title": "파도가 만든 절벽, 해식애",
+          "text": "파도가 절벽 아래쪽을 계속 때리면 아래가 먼저 깎여 움푹 들어가요. 위쪽 바위가 버티지 못하고 무너지면 절벽은 수직에 가까운 벽이 되며 뒤로 물러나요. 이렇게 파도의 침식으로 만들어진 절벽을 해식애라고 해요.\n해식애의 약한 부분이 깊게 깎이면 해식 동굴이 생기기도 해요."
+        },
+        {
+          "id": "k2",
+          "type": "panel",
+          "pitch": -12,
+          "yaw": -50,
+          "style": "note",
+          "icon": "🔍",
+          "width": 280,
+          "text": "사람 키와 비교해\n지층이 몇 층인지 세어 볼까?"
+        },
+        {
+          "id": "k3",
+          "type": "info",
+          "pitch": 22,
+          "yaw": 18,
+          "label": "갈라진 틈",
+          "title": "절벽을 가르는 틈",
+          "text": "절벽 오른쪽에 세로로 깊게 갈라진 틈이 보여요. 암석에 생긴 이런 틈을 절리라고 해요.\n파도와 바닷물은 절리처럼 약한 부분을 먼저 깎아 내기 때문에, 틈이 점점 넓어지고 바위가 떨어져 나가요."
+        },
+        {
+          "id": "k4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 60,
+          "target": "platform",
+          "label": "바위 바닥으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "k5",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": -150,
+          "target": "cliff",
+          "label": "책을 쌓은 절벽으로"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "pano",
+      "title": "파식대 위에서",
+      "panorama": "images/platform.jpg",
+      "panoramaSmall": "images/m/platform.jpg",
+      "thumb": "thumbs/platform.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": 50,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "i1",
+          "mission": true,
+          "type": "info",
+          "pitch": 20,
+          "yaw": 75,
+          "label": "지층의 단면",
+          "title": "가까이에서 본 지층",
+          "text": "절벽을 가까이에서 보면 두께가 다른 층이 번갈아 나타나요. 두꺼운 층은 굵은 알갱이(모래나 자갈)가 한꺼번에 많이 쌓인 때, 얇은 층은 고운 진흙이 천천히 가라앉은 때를 기록하고 있어요.\n아래층이 먼저, 위층이 나중에 쌓였어요. 이것을 지층 누중의 법칙이라고 해요."
+        },
+        {
+          "id": "i2",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -14,
+          "yaw": -40,
+          "label": "퀴즈",
+          "question": "파도가 절벽을 깎아 뒤로 물러나게 하면서 만든 평평한 바위 바닥을 무엇이라고 할까요?",
+          "choices": [
+            "파식대",
+            "사빈",
+            "사주"
+          ],
+          "answer": 0,
+          "explanation": "파식대는 파도의 침식으로 해식애가 뒤로 물러나면서 남은 평평한 암석 바닥이에요.\n사빈(모래 해변)과 사주(모래가 길게 쌓인 둑)는 파도가 모래를 쌓아 만든 퇴적 지형이에요."
+        },
+        {
+          "id": "i3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -60,
+          "target": "pool",
+          "label": "조수 웅덩이로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "i4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -150,
+          "target": "stack",
+          "label": "높은 절벽으로"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "pano",
+      "title": "조수 웅덩이",
+      "panorama": "images/pool.jpg",
+      "panoramaSmall": "images/m/pool.jpg",
+      "thumb": "thumbs/pool.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": 10,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "j1",
+          "mission": true,
+          "type": "info",
+          "pitch": -16,
+          "yaw": 30,
+          "label": "조수 웅덩이",
+          "title": "썰물 때 남은 웅덩이",
+          "text": "바위 바닥의 오목한 곳에 바닷물이 고여 있어요. 썰물 때 바닷물이 빠져나가도 남아 있는 웅덩이를 조수 웅덩이라고 해요.\n서해안은 밀물과 썰물의 차이가 커서, 채석강은 썰물 때에만 걸어 들어가 관찰할 수 있어요. 답사 전에 꼭 물때를 확인해요."
+        },
+        {
+          "id": "j2",
+          "type": "info",
+          "pitch": -18,
+          "yaw": -15,
+          "label": "둥근 바위",
+          "title": "굴러온 둥근 바위",
+          "text": "바위 바닥 위에 둥근 바위들이 흩어져 있어요. 절벽에서 떨어진 바위 조각이 파도에 이리저리 굴려지면서 모서리가 닳아 둥글어졌어요."
+        },
+        {
+          "id": "j3",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 70,
+          "target": "ripple",
+          "label": "모래밭으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "j4",
+          "type": "scene",
+          "pitch": -28,
+          "yaw": -110,
+          "target": "platform",
+          "label": "바위 바닥으로"
+        }
+      ]
+    },
+    {
+      "id": "ripple",
+      "type": "pano",
+      "title": "연흔이 있는 모래밭",
+      "panorama": "images/ripple.jpg",
+      "panoramaSmall": "images/m/ripple.jpg",
+      "thumb": "thumbs/ripple.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "h1",
+          "mission": true,
+          "type": "info",
+          "pitch": -40,
+          "yaw": 20,
+          "label": "연흔",
+          "title": "모래에 새겨진 물결 무늬, 연흔",
+          "text": "모래밭에 물결 모양 무늬가 잔뜩 있어요. 물이 흐르거나 파도가 오갈 때 모래 알갱이가 움직이며 만든 무늬로, 연흔이라고 해요.\n연흔은 지층 속에 화석처럼 남기도 해요. 암석에서 연흔이 발견되면 그 지층이 물이 얕고 물결이 일던 곳에서 쌓였다는 것을 알 수 있어요."
+        },
+        {
+          "id": "h2",
+          "type": "info",
+          "pitch": 10,
+          "yaw": -60,
+          "label": "닭이봉",
+          "title": "모래밭에서 본 채석강",
+          "text": "모래밭에서 돌아보면 닭이봉 아래로 층층이 쌓인 절벽이 길게 이어져요. 오늘 걸어온 채석강이에요.\n파도가 깎는 바위 해안과 파도가 쌓는 모래 해안이 바로 옆에 붙어 있어요."
+        },
+        {
+          "id": "h3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -20,
+          "yaw": -100,
+          "label": "퀴즈",
+          "question": "암석에 연흔이 남아 있다면 그 지층은 어떤 환경에서 쌓였다고 볼 수 있을까요?",
+          "choices": [
+            "물이 얕고 물결이 일던 곳",
+            "바람이 없는 깊은 땅속",
+            "용암이 흐르던 화산"
+          ],
+          "answer": 0,
+          "explanation": "연흔은 얕은 물에서 물결이나 흐름이 모래를 움직여 만든 구조예요. 그래서 암석 속 연흔은 그 지층이 얕은 물가에서 쌓였다는 증거가 돼요."
+        },
+        {
+          "id": "h4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 120,
+          "target": "pool",
+          "label": "조수 웅덩이로"
+        }
+      ]
+    }
+  ]
+}

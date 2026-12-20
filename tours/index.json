@@ -70,5 +70,41 @@
       "lat": 33.295,
       "lon": 126.163
     }
+  },
+  {
+    "id": "sainam",
+    "title": "단양 사인암 지질 답사",
+    "description": "레고처럼 쌓인 화강암 절벽에서 판상 절리·수직 절리 찾기",
+    "thumbnail": "tours/sainam/thumbs/front.jpg",
+    "location": {
+      "place": "사인암",
+      "region": "충청북도 단양군",
+      "lat": 36.894,
+      "lon": 128.341
+    }
+  },
+  {
+    "id": "seorak",
+    "title": "설악산 울산바위 지질 답사",
+    "description": "흔들바위·울산바위에서 화강암의 풍화와 판상 절리 관찰",
+    "thumbnail": "tours/seorak/thumbs/rocking.jpg",
+    "location": {
+      "place": "설악산",
+      "region": "강원특별자치도 속초시",
+      "lat": 38.192,
+      "lon": 128.43
+    }
+  },
+  {
+    "id": "chaeseok",
+    "title": "부안 변산반도 채석강 지질 답사",
+    "description": "책을 쌓은 듯한 지층, 해식애·파식대·연흔 관찰",
+    "thumbnail": "tours/chaeseok/thumbs/cliff.jpg",
+    "location": {
+      "place": "채석강",
+      "region": "전북특별자치도 부안군",
+      "lat": 35.62,
+      "lon": 126.47
+    }
   }
 ]
