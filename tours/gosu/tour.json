@@ -8,6 +8,12 @@
   "map": {
     "image": ""
   },
+  "location": {
+    "place": "단양",
+    "region": "충청북도 단양군",
+    "lat": 36.987,
+    "lon": 128.38
+  },
   "scenes": [
     {
       "id": "entrance",

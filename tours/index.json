@@ -3,36 +3,72 @@
     "id": "daebudo",
     "title": "대부도 방아머리 지질 답사",
     "description": "해변의 연흔과 바위 노두의 습곡 관찰",
-    "thumbnail": "tours/daebudo/thumbs/fold.jpg"
+    "thumbnail": "tours/daebudo/thumbs/fold.jpg",
+    "location": {
+      "place": "대부도",
+      "region": "경기도 안산시",
+      "lat": 37.294,
+      "lon": 126.588
+    }
   },
   {
     "id": "gosu",
     "title": "단양 고수동굴 지질 답사",
     "description": "석회암이 녹아 만들어진 동굴에서 종유석·석순·석주 찾기",
-    "thumbnail": "tours/gosu/thumbs/gallery.jpg"
+    "thumbnail": "tours/gosu/thumbs/gallery.jpg",
+    "location": {
+      "place": "단양",
+      "region": "충청북도 단양군",
+      "lat": 36.987,
+      "lon": 128.38
+    }
   },
   {
     "id": "chotdae",
     "title": "동해 추암 촛대바위 지질 답사",
     "description": "파도와 지하수가 깎고 녹여 만든 석회암 바위섬과 촛대바위 관찰",
-    "thumbnail": "tours/chotdae/thumbs/candle.jpg"
+    "thumbnail": "tours/chotdae/thumbs/candle.jpg",
+    "location": {
+      "place": "추암",
+      "region": "강원특별자치도 동해시",
+      "lat": 37.478,
+      "lon": 129.163
+    }
   },
   {
     "id": "cheongok",
     "title": "동해 천곡황금박쥐동굴 지질 답사",
     "description": "도심 속 석회동굴에서 침식붕·종유석·석주 찾기",
-    "thumbnail": "tours/cheongok/thumbs/column.jpg"
+    "thumbnail": "tours/cheongok/thumbs/column.jpg",
+    "location": {
+      "place": "천곡동굴",
+      "region": "강원특별자치도 동해시",
+      "lat": 37.52,
+      "lon": 129.112
+    }
   },
   {
     "id": "jusang",
     "title": "제주 중문·대포해안 주상절리대 지질 답사",
     "description": "용암이 식으며 갈라져 만든 거대한 돌기둥 관찰",
-    "thumbnail": "tours/jusang/thumbs/cliff.jpg"
+    "thumbnail": "tours/jusang/thumbs/cliff.jpg",
+    "location": {
+      "place": "중문",
+      "region": "제주특별자치도 서귀포시",
+      "lat": 33.238,
+      "lon": 126.425
+    }
   },
   {
     "id": "suwolbong",
     "title": "제주 수월봉 지질 답사",
     "description": "수성 화산 폭발로 쌓인 화산재 지층과 화산탄 관찰",
-    "thumbnail": "tours/suwolbong/thumbs/tuffwall.jpg"
+    "thumbnail": "tours/suwolbong/thumbs/tuffwall.jpg",
+    "location": {
+      "place": "수월봉",
+      "region": "제주특별자치도 제주시",
+      "lat": 33.295,
+      "lon": 126.163
+    }
   }
 ]

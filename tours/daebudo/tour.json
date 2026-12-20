@@ -9,6 +9,12 @@
   "map": {
     "image": ""
   },
+  "location": {
+    "place": "대부도",
+    "region": "경기도 안산시",
+    "lat": 37.294,
+    "lon": 126.588
+  },
   "scenes": [
     {
       "id": "ripple",

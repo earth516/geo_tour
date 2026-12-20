@@ -8,6 +8,12 @@
   "map": {
     "image": ""
   },
+  "location": {
+    "place": "추암",
+    "region": "강원특별자치도 동해시",
+    "lat": 37.478,
+    "lon": 129.163
+  },
   "scenes": [
     {
       "id": "chuam",

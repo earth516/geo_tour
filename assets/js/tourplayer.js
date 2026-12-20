@@ -26,6 +26,8 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
+  // 줄바꿈마다 문단으로 나눠 문단 사이에 간격을 줌 (설명 카드·퀴즈 해설)
+  const paras = (s) => String(s || '').split(/\n+/).filter((x) => x.trim()).map((x) => '<p>' + esc(x) + '</p>').join('');
   const SIZE_MODES = ['fixed', 'zoom', 'perspective'];
   // 휴대폰(터치 화면이고 짧은 변이 820px 미만)에서는 가벼운 사진(panoramaSmall)을 씀
   const SMALL_DEVICE = (() => {
@@ -130,7 +132,11 @@
     const lab = String(h.label || '').replace(/\s+/g, ' ').trim();
     switch (h.type) {
       case 'info': return "'" + (h.title || lab || '정보') + "' 설명 읽기";
-      case 'quiz': return '퀴즈 풀기' + (lab && lab !== '퀴즈' ? ': ' + lab : '');
+      case 'quiz': {
+        if (lab && lab !== '퀴즈') return '퀴즈 풀기: ' + lab;
+        const q = String(h.question || '').replace(/\s+/g, ' ').trim();
+        return q ? '퀴즈: ' + (q.length > 26 ? q.slice(0, 25) + '…' : q) : '퀴즈 풀기';
+      }
       case 'scene': {
         const t = ((tour && tour.scenes) || []).find((x) => x.id === h.target);
         return lab ? lab + ' 이동하기' : "'" + ((t && t.title) || '다음 장면') + "' 장면으로 이동하기";
@@ -532,13 +538,24 @@
       setBox.hidden = true;
       this.root.appendChild(setBox);
       this.ui.settings = setBox;
+      const closeSet = () => {
+        if (setBox.hidden) return;
+        setBox.hidden = true;
+        if (this._msRestore) this.root.classList.remove('tp-hide-mission');
+        this._msRestore = false;
+      };
+      this._closeSettings = closeSet;
       top.querySelector('.tp-b-set').onclick = (e) => {
         e.stopPropagation();
-        if (setBox.hidden) this._renderSettings();
-        setBox.hidden = !setBox.hidden;
+        if (!setBox.hidden) { closeSet(); return; }
+        this._renderSettings();
+        setBox.hidden = false;
+        // 미션 목록이 펼쳐져 있으면 잠시 접었다가 설정을 닫을 때 다시 펼침
+        this._msRestore = !!this.ui.mission && !this.root.classList.contains('tp-hide-mission');
+        if (this._msRestore) this.root.classList.add('tp-hide-mission');
       };
       this.root.addEventListener('click', (e) => {
-        if (!setBox.hidden && !e.target.closest('.tp-settings, .tp-b-set')) setBox.hidden = true;
+        if (!setBox.hidden && !e.target.closest('.tp-settings, .tp-b-set')) closeSet();
       });
       this.vol = { bgm: 0.35, narr: 1 };
       try {
@@ -582,8 +599,12 @@
         this.ui.mission = mp;
         this.ui.bMission = top.querySelector('.tp-b-mission');
         this.ui.bMission.hidden = false;
-        this.ui.bMission.onclick = () => this.root.classList.toggle('tp-hide-mission');
-        if ((window.innerWidth < 700 || window.innerHeight < 500)) this.root.classList.add('tp-hide-mission');
+        this.ui.bMission.onclick = (e) => {
+          if (e) e.stopPropagation();
+          if (this.ui.settings && !this.ui.settings.hidden) { this.ui.settings.hidden = true; this._msRestore = false; }
+          this.root.classList.toggle('tp-hide-mission');
+        };
+        this.root.classList.add('tp-hide-mission'); // 처음엔 접어 둠 — [미션] 버튼으로 펼침
         this._renderMissions();
       }
 
@@ -604,6 +625,7 @@
         this.ui.bBgm.onclick = () => this._setBgm(this.bgm.paused);
       }
 
+      if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) top.querySelector('.tp-b-full').hidden = true;
       top.querySelector('.tp-b-full').onclick = () => {
         if (document.fullscreenElement) document.exitFullscreen();
         else if (this.root.requestFullscreen) this.root.requestFullscreen().catch(() => {});
@@ -679,7 +701,7 @@
       const body = this._openModal(
         (h.image ? '<img class="tp-card-img" src="' + esc(this.resolve(h.image)) + '" alt="">' : '') +
         (h.title ? '<h2>' + esc(h.title) + '</h2>' : '') +
-        (h.text ? '<div class="tp-card-text">' + nl2br(h.text) + '</div>' : ''));
+        (h.text ? '<div class="tp-card-text">' + paras(h.text) + '</div>' : ''));
       const img = body.querySelector('.tp-card-img');
       if (img) img.onclick = () => this._openModal('<img class="tp-lightbox" src="' + esc(img.src) + '" alt="">', 'tp-modal-wide');
     }
@@ -708,7 +730,7 @@
           res.hidden = false;
           res.className = 'tp-quiz-result tp-ok';
           res.innerHTML = '<b>' + (st.firstOk ? '정답이에요!' : '정답이에요! (' + st.tries + '번 만에 맞혔어요)') + '</b>' +
-            (h.explanation ? '<div>' + nl2br(h.explanation) + '</div>' : '');
+            (h.explanation ? '<div class="tp-card-text">' + paras(h.explanation) + '</div>' : '');
         } else if (justWrong) {
           res.hidden = false;
           res.className = 'tp-quiz-result tp-no';
@@ -930,7 +952,7 @@
       const total = this.missions.length;
       const n = this.missions.filter((m) => this.done[m.h.id]).length;
       const all = n === total;
-      this.ui.bMission.textContent = '미션 ' + n + '/' + total + (all ? ' ✓' : '');
+      this.ui.bMission.innerHTML = '미션 <b class="tp-num">' + n + '/' + total + (all ? ' ✓' : '') + '</b>';
       this.ui.bMission.classList.toggle('tp-b-mission-done', all);
       let html = '<div class="tp-ms-head"><b>답사 미션</b><span>' + n + ' / ' + total + '</span>' +
         '<button class="tp-ms-x" title="접기">✕</button></div>' +
@@ -1018,7 +1040,7 @@
       if (!this.quizTotal) { this.ui.score.hidden = true; return; }
       const ok = Object.values(this.quiz).filter((q) => q.ok).length;
       this.ui.score.hidden = false;
-      this.ui.score.innerHTML = '퀴즈<span class="tp-sm-hide"> 정답</span> ' + ok + '/' + this.quizTotal + (ok < this.quizTotal ? '' : ' ✓');
+      this.ui.score.innerHTML = '퀴즈<span class="tp-sm-hide"> 정답</span> <b class="tp-num">' + ok + '/' + this.quizTotal + (ok < this.quizTotal ? '' : ' ✓') + '</b>';
     }
   }
 

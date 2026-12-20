@@ -351,7 +351,7 @@
     renderInspector();
     if (!S.player) return;
     S.player.selectedId = null;
-    if (!id) { S.player.stage.innerHTML = '<div class="tp-empty">왼쪽에서 <b>&nbsp;+ 360° 사진&nbsp;</b>을 눌러 장면을 추가하세요.</div>'; S.player.sceneId = null; return; }
+    if (!id) { S.player.stage.innerHTML = '<div class="tp-empty"><p>왼쪽 <b>장면</b> 칸의 <b>+ 360° 사진</b>을 눌러 장면을 추가하세요.</p></div>'; S.player.sceneId = null; return; }
     if (!same || force || !S.player.sceneId) S.player.loadScene(id);
     else S.player.refreshHotspots();
   }
@@ -545,6 +545,11 @@
       field('폴더 이름 (영어)', '<input type="text" data-k="id" value="' + esc(t.id) + '">', '주소에 쓰여요: viewer.html?tour=<b id="idPrev">' + esc(t.id) + '</b>') +
       field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
+      field('목록 지도에 표시할 위치', '<div class="ed-loc">' +
+          '<input type="text" id="locPlace" placeholder="지도 이름표 (예: 단양)" value="' + esc((t.location && t.location.place) || '') + '">' +
+          '<input type="text" id="locRegion" placeholder="지역 (예: 충청북도 단양군)" value="' + esc((t.location && t.location.region) || '') + '">' +
+          '<input type="text" id="locLL" placeholder="위도, 경도 (예: 36.987, 128.380)" value="' + esc(t.location && t.location.lat != null ? t.location.lat + ', ' + t.location.lon : '') + '"></div>',
+        '메인 화면의 우리나라 지도에 점으로 나와요. 구글 지도에서 장소를 오른쪽 클릭하면 나오는 위도, 경도를 붙여 넣으세요.') +
       field('버튼 기본 크기 <b id="tsVal">' + (t.hotspotSize || 100) + '%</b>', '<input type="range" id="hsSize" min="50" max="250" step="10" value="' + (t.hotspotSize || 100) + '">',
         '장면 이동·정보 카드·퀴즈·링크 버튼 전체 크기예요. 핫스팟마다 따로 바꿀 수도 있어요.') +
       field('장면 시작 화면', '<select id="startView">' +
@@ -565,6 +570,18 @@
       if (e.target.value === 'none') t.noThumbs = true;
       changed();
     };
+    const locSave = () => {
+      const place = $('#locPlace').value.trim(), region = $('#locRegion').value.trim();
+      const m = $('#locLL').value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+      const loc = {};
+      if (place) loc.place = place;
+      if (region) loc.region = region;
+      if (m) { loc.lat = Number(m[1]); loc.lon = Number(m[2]); }
+      $('#locLL').classList.toggle('ed-bad', !!$('#locLL').value.trim() && !m);
+      if (Object.keys(loc).length) t.location = loc; else delete t.location;
+      changed();
+    };
+    ['#locPlace', '#locRegion', '#locLL'].forEach((q) => { $(q).oninput = locSave; });
     $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
@@ -1100,6 +1117,9 @@
       let idxMsg = '';
       if (ent) { ent.title = t.title; }
       else { list.push({ id: t.id, title: t.title, description: short, thumbnail: 'tours/' + t.id + '/' + (first.thumb || first.panorama) }); idxMsg = ' · 메인 화면 목록(tours/index.json)에 새로 추가했어요'; }
+      // 지도 위치도 목록에 맞춤
+      const ent2 = list.find((x) => x.id === t.id);
+      if (t.location) ent2.location = JSON.parse(JSON.stringify(t.location)); else delete ent2.location;
       await writeFile(r.tours, 'index.json', JSON.stringify(list, null, 2) + '\n');
       setStatus('PC 폴더에 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
       modal('<h2>PC 폴더에 저장했어요</h2><p><b>' + esc(repoName + '/' + t.id) + '</b>' + esc(idxMsg) + '</p>' +
@@ -1157,6 +1177,7 @@
       setStatus('내보내기 완료 (' + (out.size / 1048576).toFixed(1) + 'MB)');
       const first = getScene(t.firstScene) || t.scenes[0];
       const entry = { id: t.id, title: t.title, description: t.description, thumbnail: 'tours/' + t.id + '/' + (first.thumb || first.panorama) };
+      if (t.location) entry.location = t.location;
       modal('<h2>내보내기 완료 — ' + esc(t.id) + '.zip</h2>' +
         '<p><b>사이트에 올리는 방법</b></p><ol style="line-height:1.8;padding-left:20px">' +
         '<li>zip을 풀면 <b>' + esc(t.id) + '</b> 폴더가 나와요. 이 폴더를 저장소의 <b>tours</b> 폴더 안에 넣어요.</li>' +
@@ -1261,7 +1282,7 @@
       await setTour(blankTour(), '');
       $('#secTour').open = true;
       modal('<h2>가상 답사 편집기</h2><p>왼쪽 <b>+ 360° 사진</b>으로 장면을 추가해서 새 투어를 만들거나, 위쪽 <b>불러오기</b>로 사이트에 있는 투어를 고칠 수 있어요.</p>' +
-        '<p class="ed-muted">작업 내용은 이 브라우저에 자동 저장돼요. 다 만들면 <b>내보내기 (zip)</b>로 받아서 GitHub 저장소의 tours 폴더에 넣으면 돼요.</p>');
+        '<p class="ed-muted">작업 내용은 이 브라우저에 자동 저장돼요. 다 만들면 <b>💻 PC 폴더에 저장</b>을 누르고 GitHub Desktop에서 커밋·푸시하면 사이트에 올라가요. (크롬·엣지가 아니면 <b>내보내기 (zip)</b>로 받아서 tours 폴더에 넣으세요.)</p>');
     }
   }
 

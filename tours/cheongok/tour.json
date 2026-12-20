@@ -8,6 +8,12 @@
   "map": {
     "image": ""
   },
+  "location": {
+    "place": "천곡동굴",
+    "region": "강원특별자치도 동해시",
+    "lat": 37.52,
+    "lon": 129.112
+  },
   "scenes": [
     {
       "id": "hall",

@@ -8,6 +8,12 @@
   "map": {
     "image": ""
   },
+  "location": {
+    "place": "수월봉",
+    "region": "제주특별자치도 제주시",
+    "lat": 33.295,
+    "lon": 126.163
+  },
   "scenes": [
     {
       "id": "entrance",
