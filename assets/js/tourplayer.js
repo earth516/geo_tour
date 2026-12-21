@@ -9,7 +9,7 @@
  *     id, type: "pano" | "flat", title, panorama, panoramaSmall(휴대폰용 가벼운 사진, 선택), thumb, audio,
  *     view: { pitch, yaw, hfov }, mapPos: { x, y },
  *     hotspots: [{ id, type: "scene"|"info"|"quiz"|"link"|"panel",
- *   hideThumbs: true면 처음에 아래 장면 목록을 숨김
+ *   (tour.json) showThumbs: true면 처음부터 아래 장면 목록을 펼침 — 기본은 숨김
  *   startView: "wide"(기본: 가장 넓게, 눈높이에서 시작) | "saved"(장면마다 정한 시작 시점)
  *   hotspotSize: 버튼(장면 이동·정보·퀴즈·링크) 기본 크기 %, 핫스팟마다 size(%)로 따로 정할 수도 있음
  *                  (글 패널: text, style "sign"|"note"|"dark", font "pretendard"|"gwedu"|"system",
@@ -553,7 +553,7 @@
         handle.title = hide ? '장면 목록 보이기' : '장면 목록 숨기기';
       };
       bThumbs.onclick = handle.onclick = () => setThumbs(!this.root.classList.contains('tp-hide-thumbs'));
-      setThumbs(!!t.hideThumbs || (window.innerWidth < 700 || window.innerHeight < 500));
+      setThumbs(this.edit ? false : !t.showThumbs); // 기본: 처음엔 숨김 (showThumbs: true면 펼친 채로 시작)
 
       // ⚙ 설정: VR · 휴대폰 움직여 보기 · 소리 크기
       const setBox = el('div', 'tp-settings');

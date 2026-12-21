@@ -557,16 +557,16 @@
             .map(([v, x]) => '<option value="' + v + '"' + ((t.startView || 'wide') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
         '기본은 학생이 넓은 화면에서 스스로 둘러보며 찾게 해요. (방향은 장면의 시작 시점 방향을 따라요)') +
       field('아래 장면 목록', '<select id="thumbsMode">' +
-          [['show', '보이기'], ['hidden', '처음엔 숨기기 (학생이 펼칠 수 있음)'], ['none', '쓰지 않기 — 탐험형 (버튼으로만 이동)']]
-            .map(([v, x]) => '<option value="' + v + '"' + ((t.noThumbs ? 'none' : t.hideThumbs ? 'hidden' : 'show') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
+          [['hidden', '처음엔 숨기기 (기본, 학생이 펼칠 수 있음)'], ['show', '처음부터 보이기'], ['none', '쓰지 않기 — 탐험형 (버튼으로만 이동)']]
+            .map(([v, x]) => '<option value="' + v + '"' + ((t.noThumbs ? 'none' : t.showThumbs ? 'show' : 'hidden') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
         '탐험형은 장면 목록과 [장면] 버튼이 없어서, 학생이 장면 이동 버튼을 찾아가며 둘러봐요. 미션 목록에서 다른 장소로 바로 이동하는 것도 막아요.') +
       '<div class="ed-field"><span>미니맵 지도 이미지</span><div class="ed-media" id="mapBox"></div><small>360° 장면 구석에 작은 지도로 나와요. 장면마다 지도 위치를 지정할 수 있어요.</small></div>' +
       field('업로드할 때 360° 사진 최대 가로 크기',
         '<select id="maxW"><option value="4096">4096px (가볍게, 휴대폰 위주)</option><option value="6144">6144px</option><option value="8192">8192px (권장)</option><option value="99999">줄이지 않음</option></select>',
         '카메라 원본(약 12000px)은 휴대폰에서 안 열릴 수 있어서 줄여서 넣어요.');
     $('#thumbsMode').onchange = (e) => {
-      delete t.hideThumbs; delete t.noThumbs;
-      if (e.target.value === 'hidden') t.hideThumbs = true;
+      delete t.hideThumbs; delete t.showThumbs; delete t.noThumbs;
+      if (e.target.value === 'show') t.showThumbs = true;
       if (e.target.value === 'none') t.noThumbs = true;
       changed();
     };

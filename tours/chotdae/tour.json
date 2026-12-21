@@ -239,6 +239,14 @@
           "yaw": 170,
           "target": "chuam",
           "label": "추암 해안 전망으로"
+        },
+        {
+          "id": "b8",
+          "type": "scene",
+          "pitch": -20,
+          "yaw": -160,
+          "target": "start",
+          "label": "해암정 쪽 계단으로"
         }
       ]
     }
