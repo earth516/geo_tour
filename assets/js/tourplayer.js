@@ -165,6 +165,7 @@
    * { id, pw, name, role } 이 저장됨. 같은 주소라서 답사 사이트에서도 읽을 수 있음.
    * 미션을 성공할 때마다 허브 서버로 보내고, 그 장소의 미션을 다 끝내면 done: true.
    * 비밀번호는 화면에 보여 주지 않고 보낼 때만 씀.
+   * 허브가 비밀번호 대신 token 을 저장하면 { token } 을 보냄 (pw 는 보내지 않음).
    */
   const HUB = {
     api: 'https://script.google.com/macros/s/AKfycbzCrCbuo4H1CHfCxgkQcD2WdlTvdyIz7TbX-ypP_0MtV5urRvPQGSj_ELE78_K-MDYL/exec',
@@ -173,7 +174,7 @@
   function hubUser() {
     try {
       const u = JSON.parse(localStorage.getItem('sj_hub_user') || 'null');
-      return u && u.id && u.pw ? u : null;
+      return u && u.id && (u.token || u.pw) ? u : null;
     } catch (e) { return null; }
   }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
@@ -1017,7 +1018,7 @@
           const allDone = keys.length > 0 && keys.every((x) => have.has(x));
           let res = null;
           try {
-            res = await this._hubPost({ action: 'mission', id: u.id, pw: u.pw, tour: tid, mission: k, label: pend[k] || k, done: allDone && todo.length === 1 });
+            res = await this._hubPost(Object.assign({ action: 'mission', id: u.id }, u.token ? { token: u.token } : { pw: u.pw }, { tour: tid, mission: k, label: pend[k] || k, done: allDone && todo.length === 1 }));
           } catch (e) { res = null; }
           if (!res || !res.ok) {
             this._toast(res && res.error ? '허브 기록 실패: ' + res.error : '허브에 미션 기록을 보내지 못했어요. 다음에 답사를 열면 다시 보낼게요.');
