@@ -162,10 +162,10 @@
 
   /* ---------- SJ's EarthScience 허브 배지 연동 ----------
    * 허브(earth516.github.io/earthscience)에서 로그인하면 localStorage 'sj_hub_user'에
-   * { id, pw, name, role } 이 저장됨. 같은 주소라서 답사 사이트에서도 읽을 수 있음.
+   * { id, name, role, earth, token } 이 저장됨 (예전 방식은 pw). 같은 주소라서 답사 사이트에서도 읽을 수 있음.
    * 미션을 성공할 때마다 허브 서버로 보내고, 그 장소의 미션을 다 끝내면 done: true.
    * 비밀번호는 화면에 보여 주지 않고 보낼 때만 씀.
-   * 허브가 비밀번호 대신 token 을 저장하면 { token } 을 보냄 (pw 는 보내지 않음).
+   * token 이 있으면 { token } 만 보냄. 만료되면 허브가 code:'auth' 를 돌려줌 → 다시 로그인 안내.
    */
   const HUB = {
     api: 'https://script.google.com/macros/s/AKfycbzCrCbuo4H1CHfCxgkQcD2WdlTvdyIz7TbX-ypP_0MtV5urRvPQGSj_ELE78_K-MDYL/exec',
@@ -998,6 +998,8 @@
       if (this._hubBusy) { this._hubAgain = true; return; }
       const u = hubUser();
       if (!u) return;
+      if (this._hubExpired && this._hubExpired === (u.token || u.pw || '')) return; // 같은 만료 토큰으로는 다시 안 보냄
+      this._hubExpired = null;
       this._hubBusy = true;
       try {
         const tid = this._hubTour();
@@ -1018,8 +1020,15 @@
           const allDone = keys.length > 0 && keys.every((x) => have.has(x));
           let res = null;
           try {
-            res = await this._hubPost(Object.assign({ action: 'mission', id: u.id }, u.token ? { token: u.token } : { pw: u.pw }, { tour: tid, mission: k, label: pend[k] || k, done: allDone && todo.length === 1 }));
+            res = await this._hubPost(Object.assign({ action: 'mission' }, u.token ? { token: u.token } : { id: u.id, pw: u.pw }, { tour: tid, mission: k, label: pend[k] || k, done: allDone && todo.length === 1 }));
           } catch (e) { res = null; }
+          if (res && !res.ok && res.code === 'auth') {
+            // 토큰 만료·오류 → 기록은 남겨 두고 허브 로그인 안내 (다시 로그인하면 이어서 보냄)
+            this._hubExpired = u.token || u.pw || '';
+            this._renderMissions();
+            this._toast(res.error || '로그인이 만료됐어요. 허브에서 다시 로그인해 주세요.');
+            break;
+          }
           if (!res || !res.ok) {
             this._toast(res && res.error ? '허브 기록 실패: ' + res.error : '허브에 미션 기록을 보내지 못했어요. 다음에 답사를 열면 다시 보낼게요.');
             break;
@@ -1039,6 +1048,10 @@
     _hubLine(finish) {
       if (!this._hubOn()) return '';
       const u = hubUser();
+      if (u && this._hubExpired && this._hubExpired === (u.token || u.pw || '')) {
+        return '<div class="tp-hub' + (finish ? ' tp-hub-fin' : '') + '">🏅 로그인이 만료됐어요. 허브에서 다시 로그인하면 배지 기록을 이어서 보내요. ' +
+          '<a href="' + HUB.home + '" target="_blank" rel="noopener">허브로 가기</a></div>';
+      }
       if (!u) {
         return '<div class="tp-hub' + (finish ? ' tp-hub-fin' : '') + '">🏅 허브에서 로그인하면 배지를 받을 수 있어요. ' +
           '<a href="' + HUB.home + '" target="_blank" rel="noopener">허브로 가기</a></div>';
