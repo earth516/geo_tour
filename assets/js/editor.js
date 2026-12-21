@@ -672,6 +672,16 @@
     else renderSceneForm(box, s);
   }
 
+  // 허브 배지용 미션 id 자동 만들기 (투어 안에서 겹치지 않게)
+  function autoMid(scene, h) {
+    const base = ((scene && scene.id ? scene.id + '-' : '') + h.id).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    const used = new Set();
+    S.tour.scenes.forEach((sc) => sc.hotspots.forEach((x) => { if (x !== h && x.missionId) used.add(x.missionId); }));
+    let id = base, n = 2;
+    while (used.has(id)) id = base + '-' + n++;
+    return id;
+  }
+
   function hsSummary(h) {
     if (h.type === 'scene') return (h.label || '') + ' → ' + ((getScene(h.target) || {}).title || '목적지 없음');
     if (h.type === 'quiz') return h.question || h.label || '(질문 없음)';
@@ -798,8 +808,10 @@
     }
     const autoMission = TourPlayer.missionText(Object.assign({}, h, { missionText: '' }), S.tour);
     body += '<div class="ed-field ed-mission"><label class="ed-check"><input type="checkbox" id="hsMission"' + (h.mission ? ' checked' : '') + '> 필수 미션으로 지정</label>' +
-      '<div id="hsMissionMore"' + (h.mission ? '' : ' hidden') + '><input type="text" data-k="missionText" value="' + esc(h.missionText || '') + '" placeholder="' + esc(autoMission) + '"></div>' +
-      '<small>학생 화면의 [미션] 목록에 나오고, 핫스팟을 열면(퀴즈는 정답을 맞히면) 체크돼요. 문구를 비워 두면 흐린 글자처럼 자동으로 정해져요.</small></div>';
+      '<div id="hsMissionMore"' + (h.mission ? '' : ' hidden') + '><input type="text" data-k="missionText" value="' + esc(h.missionText || '') + '" placeholder="' + esc(autoMission) + '">' +
+      '<label class="ed-sub">허브 배지용 미션 id (영문·숫자·-)</label><input type="text" id="hsMid" value="' + esc(h.missionId || '') + '" placeholder="예: fold-find">' +
+      '<label class="ed-sub">허브에 보낼 미션 이름</label><input type="text" data-k="missionLabel" value="' + esc(h.missionLabel || '') + '" placeholder="예: 대부도 습곡 찾기"></div>' +
+      '<small>학생 화면의 [미션] 목록에 나오고, 핫스팟을 열면(퀴즈는 정답을 맞히면) 체크돼요. 문구를 비워 두면 흐린 글자처럼 자동으로 정해져요.<br>미션 id는 허브 배지 기록에 쓰여요. 학생들이 쓰기 시작한 뒤에는 바꾸지 마세요.</small></div>';
     box.innerHTML =
       '<h3 class="ed-insp-title"><button id="hsBack" title="장면 설정으로">←</button> ' + (h.type === 'panel' ? (h.image ? '이미지 패널' : '안내판') : TYPE_NAME[h.type]) + ' <span class="ed-hs-dot ed-c-' + h.type + '">' + TYPE_ICON[h.type] + '</span></h3>' +
       '<div class="ed-form">' + body +
@@ -809,8 +821,17 @@
     $('#hsBack').onclick = () => { S.hsId = null; S.player.selectedId = null; S.player.refreshHotspots(); renderInspector(); };
     $('#hsDel').onclick = () => deleteHs(h);
     $('#hsMission').onchange = (e) => {
-      if (e.target.checked) h.mission = true; else { delete h.mission; delete h.missionText; $('[data-k=missionText]', box).value = ''; }
+      if (e.target.checked) {
+        h.mission = true;
+        if (!h.missionId) { h.missionId = autoMid(s, h); $('#hsMid', box).value = h.missionId; }
+      } else { delete h.mission; delete h.missionText; $('[data-k=missionText]', box).value = ''; }
       $('#hsMissionMore').hidden = !e.target.checked;
+      changed({ hotspots: true });
+    };
+    $('#hsMid').oninput = (e) => {
+      const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+      if (v !== e.target.value) e.target.value = v;
+      if (v) h.missionId = v; else delete h.missionId;
       changed({ hotspots: true });
     };
     $('#hsRepick').onclick = () => {
@@ -821,6 +842,7 @@
     $('#hsDup').onclick = () => {
       const c = JSON.parse(JSON.stringify(h));
       c.id = newId('h', (id) => S.tour.scenes.some((sc) => sc.hotspots.some((x) => x.id === id)));
+      if (c.missionId) c.missionId = autoMid(s, c);
       if (c.yaw != null) c.yaw = Math.round(((c.yaw + 8 + 540) % 360 - 180) * 100) / 100;
       if (c.x != null) c.x = Math.min(0.98, c.x + 0.03);
       s.hotspots.push(c);
@@ -833,6 +855,7 @@
         const k = inp.dataset.k;
         h[k] = inp.dataset.num ? Number(inp.value) : inp.value;
         if (k === 'missionText' && !h.missionText) delete h.missionText;
+        if (k === 'missionLabel' && !h.missionLabel) delete h.missionLabel;
         if (k === 'width') $('#wVal').textContent = inp.value + 'px';
         if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
         if (k === 'rotate') { $('#rotVal').textContent = inp.value + '°'; if (!h.rotate) delete h.rotate; }

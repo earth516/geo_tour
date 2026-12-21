@@ -193,3 +193,4 @@ button:disabled { opacity: .45; cursor: default; }
 /* 목록 지도 위치 입력 */
 .ed-loc { display: grid; gap: 6px; }
 .ed-loc input.ed-bad { border-color: #e5484d; background: #fff5f5; }
+.ed-mission .ed-sub { display: block; margin: 8px 0 3px; font-size: 12px; opacity: .75; }

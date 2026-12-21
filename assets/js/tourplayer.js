@@ -160,6 +160,27 @@
     unknownError: '사진을 불러오지 못했어요.'
   };
 
+  /* ---------- SJ's EarthScience 허브 배지 연동 ----------
+   * 허브(earth516.github.io/earthscience)에서 로그인하면 localStorage 'sj_hub_user'에
+   * { id, pw, name, role } 이 저장됨. 같은 주소라서 답사 사이트에서도 읽을 수 있음.
+   * 미션을 성공할 때마다 허브 서버로 보내고, 그 장소의 미션을 다 끝내면 done: true.
+   * 비밀번호는 화면에 보여 주지 않고 보낼 때만 씀.
+   */
+  const HUB = {
+    api: 'https://script.google.com/macros/s/AKfycbzCrCbuo4H1CHfCxgkQcD2WdlTvdyIz7TbX-ypP_0MtV5urRvPQGSj_ELE78_K-MDYL/exec',
+    home: 'https://earth516.github.io/earthscience/'
+  };
+  function hubUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem('sj_hub_user') || 'null');
+      return u && u.id && u.pw ? u : null;
+    } catch (e) { return null; }
+  }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+  // 미션의 허브용 id (tour.json의 missionId — 없으면 장면·핫스팟 id로 만듦)
+  function missionKey(h, scene) { return String(h.missionId || ((scene && scene.id ? scene.id + '-' : '') + h.id)); }
+
   class TourPlayer {
     constructor(container, tour, opts) {
       this.root = container;
@@ -606,6 +627,7 @@
         };
         this.root.classList.add('tp-hide-mission'); // 처음엔 접어 둠 — [미션] 버튼으로 펼침
         this._renderMissions();
+        this._hubInit();
       }
 
       // 오디오
@@ -931,6 +953,99 @@
       }
     }
 
+
+    /* ---------- 허브 배지 연동 ---------- */
+    _hubOn() { return !this.edit && !!this.opts.hub && !!this._hubTour(); }
+    _hubTour() { return this.opts.tourId || this.tour.id || ''; }
+    _hubLabel(m) {
+      const t = m.h.missionLabel || m.text || '';
+      return String(t).replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
+    _hubInit() {
+      if (!this._hubOn()) return;
+      // 로그인 전에 이 탭에서 끝낸 미션도 기록 대기열에 넣어 둠
+      this.missions.forEach((m) => { if (this.done[m.h.id]) this._hubQueue(m); });
+      this._hubFlush();
+      // 다른 탭에서 허브에 로그인하고 돌아오면 다시 보내기
+      const again = () => { this._renderMissions(); this._hubFlush(); };
+      window.addEventListener('focus', again);
+      window.addEventListener('storage', (e) => { if (e.key === 'sj_hub_user') again(); });
+    }
+    _hubQueue(m) {
+      const tid = this._hubTour();
+      const pend = lsGet('tp-hub-pending');
+      pend[tid] = pend[tid] || {};
+      pend[tid][missionKey(m.h, m.scene)] = this._hubLabel(m);
+      lsSet('tp-hub-pending', pend);
+    }
+    _hubRecord(h) {
+      if (!this._hubOn()) return;
+      const m = this.missions.find((x) => x.h === h);
+      if (!m) return;
+      this._hubQueue(m);
+      this._hubFlush();
+    }
+    _hubPost(body) {
+      return fetch(HUB.api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      }).then((r) => r.json());
+    }
+    async _hubFlush() {
+      if (!this._hubOn()) return;
+      if (this._hubBusy) { this._hubAgain = true; return; }
+      const u = hubUser();
+      if (!u) return;
+      this._hubBusy = true;
+      try {
+        const tid = this._hubTour();
+        const keys = this.missions.map((m) => missionKey(m.h, m.scene));
+        for (;;) {
+          const pendAll = lsGet('tp-hub-pending');
+          const pend = pendAll[tid] || {};
+          const sentAll = lsGet('tp-hub-sent');
+          const mine = (sentAll[u.id] = sentAll[u.id] || {});
+          const sent = (mine[tid] = mine[tid] || {});
+          const todo = Object.keys(pend).filter((k) => !sent[k]);
+          // 이미 보낸 것만 대기열에 남아 있으면 정리
+          Object.keys(pend).forEach((k) => { if (sent[k]) delete pend[k]; });
+          pendAll[tid] = pend; lsSet('tp-hub-pending', pendAll);
+          if (!todo.length) break;
+          const k = todo[0];
+          const have = new Set(Object.keys(sent).concat(Object.keys(pend)));
+          const allDone = keys.length > 0 && keys.every((x) => have.has(x));
+          let res = null;
+          try {
+            res = await this._hubPost({ action: 'mission', id: u.id, pw: u.pw, tour: tid, mission: k, label: pend[k] || k, done: allDone && todo.length === 1 });
+          } catch (e) { res = null; }
+          if (!res || !res.ok) {
+            this._toast(res && res.error ? '허브 기록 실패: ' + res.error : '허브에 미션 기록을 보내지 못했어요. 다음에 답사를 열면 다시 보낼게요.');
+            break;
+          }
+          const s2 = lsGet('tp-hub-sent');
+          s2[u.id] = s2[u.id] || {}; s2[u.id][tid] = s2[u.id][tid] || {}; s2[u.id][tid][k] = 1;
+          lsSet('tp-hub-sent', s2);
+          const p2 = lsGet('tp-hub-pending');
+          if (p2[tid]) { delete p2[tid][k]; lsSet('tp-hub-pending', p2); }
+          if (allDone && todo.length === 1) this._toast('🏅 허브 배지함에 이 장소의 배지가 기록됐어요!');
+        }
+      } finally {
+        this._hubBusy = false;
+        if (this._hubAgain) { this._hubAgain = false; this._hubFlush(); }
+      }
+    }
+    _hubLine(finish) {
+      if (!this._hubOn()) return '';
+      const u = hubUser();
+      if (!u) {
+        return '<div class="tp-hub' + (finish ? ' tp-hub-fin' : '') + '">🏅 허브에서 로그인하면 배지를 받을 수 있어요. ' +
+          '<a href="' + HUB.home + '" target="_blank" rel="noopener">허브로 가기</a></div>';
+      }
+      return '<div class="tp-hub tp-hub-in' + (finish ? ' tp-hub-fin' : '') + '">🏅 <b>' + esc(u.name || u.id) + '</b>님, ' +
+        (finish ? '허브 배지함을 확인해 보세요!' : '미션을 끝내면 허브 배지함에 기록돼요.') + '</div>';
+    }
+
     /* ---------- 답사 미션 ---------- */
     _markDone(h) {
       if (!h.mission || this.done[h.id]) return;
@@ -938,6 +1053,7 @@
       const d = this._hsEls && this._hsEls[h.id];
       if (d) d.classList.add('tp-done');
       this._save();
+      this._hubRecord(h);
       this._renderMissions();
       if (this.missions.every((m) => this.done[m.h.id])) {
         // 마지막 카드·퀴즈 해설을 읽을 시간을 준 뒤, 그 창을 닫으면 완료 화면을 보여 줌
@@ -963,7 +1079,7 @@
         const ok = !!this.done[m.h.id];
         html += '<button class="tp-ms-item' + (ok ? ' tp-ok' : '') + '" data-i="' + i + '"><span class="tp-ms-box">' + (ok ? '✓' : '') + '</span>' + esc(m.text) + '</button>';
       });
-      html += '</div>' + (all ? '<button class="tp-ms-finish">답사 완료 화면 보기</button>' : '') +
+      html += '</div>' + this._hubLine() + (all ? '<button class="tp-ms-finish">답사 완료 화면 보기</button>' : '') +
         '<button class="tp-ms-reset">처음부터 다시 하기</button>';
       mp.innerHTML = html;
       mp.querySelector('.tp-ms-x').onclick = () => this.root.classList.add('tp-hide-mission');
@@ -1014,7 +1130,7 @@
         '<dl><dt>미션</dt><dd>' + total + ' / ' + total + '</dd>' +
         (this.quizTotal ? '<dt>퀴즈 한 번에 정답</dt><dd>' + first + ' / ' + this.quizTotal + '</dd>' : '') +
         '<dt>완료 시각</dt><dd>' + when + '</dd></dl>' +
-        '<p class="tp-finish-note">이 화면을 캡처해 두면 답사 기록이 돼요.</p></div>');
+        '<p class="tp-finish-note">이 화면을 캡처해 두면 답사 기록이 돼요.</p>' + this._hubLine(true) + '</div>');
       const inp = body.querySelector('.tp-finish-name');
       inp.oninput = () => { try { sessionStorage.setItem('tp-name', inp.value); } catch (e) { /* ignore */ } };
     }

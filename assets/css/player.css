@@ -349,3 +349,12 @@ button.tp-set-row:hover, label.tp-set-row:hover { background: rgba(255,255,255,.
   position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff;
   padding: 8px 14px; border-radius: 10px; font-size: 14px; white-space: nowrap;
 }
+
+/* 허브 배지 연동 안내 */
+.tp-hub { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,176,32,.12); color: #ffe2a8; font-size: 12.5px; line-height: 1.5; flex: 0 0 auto; }
+.tp-hub a { color: #ffb020; font-weight: 700; white-space: nowrap; }
+.tp-hub-in { background: rgba(95,224,163,.12); color: #c9f5df; }
+.tp-hub-fin { margin: 10px auto 0; max-width: 320px; text-align: center; }
+.tp-finish .tp-hub { background: #fff4dc; color: #6b4a00; }
+.tp-finish .tp-hub a { color: #b86e00; }
+.tp-finish .tp-hub-in { background: #e3f8ee; color: #0f5a36; }

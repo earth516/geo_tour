@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "id": "taejongdae",
+  "title": "부산 태종대 지질 답사",
+  "description": "부산 영도 끝자락, 바다를 향해 깎아지른 절벽이 이어지는 태종대예요.\n백악기 말 호수에 쌓인 퇴적암이 파도에 깎여 만들어진 해식애와 파식대, 열에 구워진 줄무늬 암석, 단층을 관찰해 보세요.",
+  "firstScene": "cliffview",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "태종대",
+    "region": "부산광역시 영도구",
+    "lat": 35.053,
+    "lon": 129.084
+  },
+  "scenes": [
+    {
+      "id": "cliffview",
+      "type": "pano",
+      "title": "절벽 위 전망 바위",
+      "panorama": "images/cliffview.jpg",
+      "panoramaSmall": "images/m/cliffview.jpg",
+      "thumb": "thumbs/cliffview.jpg",
+      "view": {
+        "pitch": 2,
+        "yaw": 0,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "a1",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": 35,
+          "label": "태종대",
+          "title": "바다와 맞선 호수의 암석",
+          "text": "태종대는 부산국가지질공원의 대표 지질명소예요.\n이곳의 암석은 중생대 백악기 말(약 9,000만~7,000만 년 전) 호수 바닥에 쌓인 모래와 진흙이 굳은 퇴적암이에요. 시간이 흘러 이 땅이 바닷가가 되자 파도가 퇴적암을 깎아 지금의 절벽과 평평한 바위 바닥을 만들었어요.\n신라 태종 무열왕이 이곳에서 활을 쏘며 쉬었다는 이야기에서 이름이 왔다고 전해요.",
+          "missionId": "taejongdae-find",
+          "missionLabel": "태종대 살펴보기"
+        },
+        {
+          "id": "a2",
+          "type": "info",
+          "pitch": -12,
+          "yaw": -10,
+          "label": "해식애",
+          "title": "파도가 만든 절벽, 해식애",
+          "text": "바다 쪽으로 깎아지른 절벽이 이어져 있어요.\n파도가 절벽 아래를 계속 때려 깎으면 위쪽 바위가 무너지면서 절벽은 조금씩 뒤로 물러나요. 이렇게 파도의 침식으로 생긴 절벽을 해식애라고 해요."
+        },
+        {
+          "id": "a3",
+          "type": "panel",
+          "pitch": 18,
+          "yaw": -55,
+          "style": "note",
+          "icon": "🔍",
+          "width": 300,
+          "text": "바다를 향한 **절벽**과\n발아래 **바위 바닥**을 찾아보자!"
+        },
+        {
+          "id": "a4",
+          "type": "scene",
+          "pitch": -32,
+          "yaw": -20,
+          "target": "stairs",
+          "label": "해안으로 내려가기",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "type": "pano",
+      "title": "해안으로 가는 계단",
+      "panorama": "images/stairs.jpg",
+      "panoramaSmall": "images/m/stairs.jpg",
+      "thumb": "thumbs/stairs.jpg",
+      "view": {
+        "pitch": -5,
+        "yaw": -70,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "b1",
+          "mission": true,
+          "type": "info",
+          "pitch": -14,
+          "yaw": -70,
+          "label": "파식대",
+          "title": "평평한 바위 바닥, 파식대",
+          "text": "계단 아래로 넓고 평평한 바위 바닥이 바다까지 이어져요.\n파도가 절벽을 깎아 뒤로 물러나게 하면, 깎여 나간 자리에 평평한 암석 바닥이 남아요. 이것을 파식대라고 해요.\n태종대에는 지금의 바닷물보다 높은 곳에 있는 파식대도 있어요. 예전에 파도가 깎던 바닥이 땅이 솟아오르면서 높이 올라간 것으로, 이 지역이 융기했다는 증거가 돼요.",
+          "missionId": "platform-find",
+          "missionLabel": "태종대 파식대 찾기"
+        },
+        {
+          "id": "b2",
+          "type": "info",
+          "pitch": 18,
+          "yaw": 95,
+          "label": "큰 바위",
+          "title": "틈이 많은 큰 바위",
+          "text": "오른쪽의 큰 바위에는 여러 방향으로 틈(절리)이 나 있어요.\n파도와 빗물은 이런 틈을 따라 바위를 먼저 깎기 때문에, 해안 절벽은 틈을 따라 블록 모양으로 떨어져 나가요."
+        },
+        {
+          "id": "b3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -26,
+          "yaw": -20,
+          "label": "퀴즈",
+          "question": "파도가 절벽을 깎아 뒤로 물러나게 하면서 남긴 평평한 암석 바닥을 무엇이라고 할까요?",
+          "choices": [
+            "파식대",
+            "사빈",
+            "삼각주"
+          ],
+          "answer": 0,
+          "explanation": "파식대는 파도의 침식으로 해식애가 뒤로 물러나면서 남은 평평한 암석 바닥이에요.\n사빈(모래 해변)은 파도가 모래를 쌓아 만든 지형이고, 삼각주는 강 하구에 흙과 모래가 쌓여 생긴 지형이에요.",
+          "missionId": "platform-quiz",
+          "missionLabel": "태종대 파식대 퀴즈"
+        },
+        {
+          "id": "b4",
+          "type": "scene",
+          "pitch": -32,
+          "yaw": -115,
+          "target": "rock",
+          "label": "계단 아래로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "b5",
+          "type": "scene",
+          "pitch": -36,
+          "yaw": 20,
+          "target": "cliffview",
+          "label": "전망 바위로"
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "type": "pano",
+      "title": "바위 절벽 아래",
+      "panorama": "images/rock.jpg",
+      "panoramaSmall": "images/m/rock.jpg",
+      "thumb": "thumbs/rock.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "c1",
+          "mission": true,
+          "type": "info",
+          "pitch": 20,
+          "yaw": -60,
+          "label": "절리",
+          "title": "블록처럼 갈라진 바위",
+          "text": "바위가 여러 방향의 틈으로 나뉘어 네모난 블록처럼 보여요.\n암석이 땅속에서 힘을 받거나, 위를 누르던 암석이 깎여 압력이 줄어들면 틈(절리)이 생겨요. 틈을 따라 바닷물과 빗물이 스며들어 바위가 블록 단위로 떨어져 나가요.",
+          "missionId": "joint-find",
+          "missionLabel": "태종대 절리 찾기"
+        },
+        {
+          "id": "c2",
+          "type": "panel",
+          "pitch": 30,
+          "yaw": -120,
+          "style": "note",
+          "icon": "🔍",
+          "width": 260,
+          "text": "틈을 따라 떨어져 나간\n**블록**을 찾아보자!"
+        },
+        {
+          "id": "c3",
+          "type": "scene",
+          "pitch": -32,
+          "yaw": -150,
+          "target": "shore",
+          "label": "바닷가로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "c4",
+          "type": "scene",
+          "pitch": -16,
+          "yaw": 75,
+          "target": "stairs",
+          "label": "계단 위로"
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "type": "pano",
+      "title": "줄무늬 바위 해안",
+      "panorama": "images/shore.jpg",
+      "panoramaSmall": "images/m/shore.jpg",
+      "thumb": "thumbs/shore.jpg",
+      "view": {
+        "pitch": -5,
+        "yaw": -170,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "d1",
+          "mission": true,
+          "type": "info",
+          "pitch": -12,
+          "yaw": -160,
+          "label": "줄무늬 바위",
+          "title": "초록·회색 줄무늬가 있는 단단한 바위",
+          "text": "발밑의 바위에 초록빛과 회색 줄무늬가 번갈아 나타나요. 원래는 호수 바닥에 얇게 번갈아 쌓인 진흙과 모래 층이에요.\n태종대 주변에는 나중에 마그마가 파고들었는데, 그 열을 받은 퇴적암이 구워지듯 단단하게 변했어요. 이렇게 열을 받아 치밀하고 단단해진 암석을 혼펠스라고 해요. 줄무늬는 처음 쌓일 때의 층리가 남은 거예요.",
+          "missionId": "hornfels-find",
+          "missionLabel": "태종대 줄무늬 혼펠스 찾기"
+        },
+        {
+          "id": "d2",
+          "type": "info",
+          "pitch": -14,
+          "yaw": 150,
+          "label": "기울어진 층",
+          "title": "비스듬히 기울어진 줄무늬",
+          "text": "오른쪽 바위의 줄무늬는 수평이 아니라 비스듬히 기울어져 있어요.\n지층은 처음에 수평으로 쌓이기 때문에, 기울어진 지층은 쌓인 뒤에 지각 변동으로 힘을 받아 기울어졌다는 것을 알려 줘요."
+        },
+        {
+          "id": "d3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -18,
+          "yaw": 20,
+          "label": "퀴즈",
+          "question": "열을 받아 단단하게 구워진 이 줄무늬 바위는 어떤 종류의 암석일까요?",
+          "choices": [
+            "변성암",
+            "화산암",
+            "심성암"
+          ],
+          "answer": 0,
+          "explanation": "혼펠스는 퇴적암이 마그마의 열을 받아 성질이 변한 변성암이에요.\n화산암과 심성암은 마그마가 식어 굳은 화성암이에요.",
+          "missionId": "hornfels-quiz",
+          "missionLabel": "혼펠스 퀴즈"
+        },
+        {
+          "id": "d4",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": 60,
+          "target": "waves",
+          "label": "파도치는 해안으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "d5",
+          "type": "scene",
+          "pitch": -32,
+          "yaw": -110,
+          "target": "rock",
+          "label": "바위 절벽 아래로"
+        }
+      ]
+    },
+    {
+      "id": "waves",
+      "type": "pano",
+      "title": "파도치는 해안",
+      "panorama": "images/waves.jpg",
+      "panoramaSmall": "images/m/waves.jpg",
+      "thumb": "thumbs/waves.jpg",
+      "view": {
+        "pitch": -8,
+        "yaw": -20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "e1",
+          "mission": true,
+          "type": "info",
+          "pitch": -44,
+          "yaw": -120,
+          "label": "단층",
+          "title": "바위를 비스듬히 가르는 틈, 단층",
+          "text": "왼쪽 큰 바위를 비스듬히 가로지르는 붉은 줄이 보여요. 암석이 끊어져 양쪽이 어긋난 면(단층)을 따라 부서진 암석과 붉은 녹(산화 철)이 채워진 자리예요.\n태종대에는 단층이 많아요. 단층을 따라 부서진 부분은 약해서 파도에 더 빨리 깎이고, 그 자리가 움푹 파이거나 해식 동굴이 되기도 해요.",
+          "missionId": "fault-find",
+          "missionLabel": "태종대 단층 찾기"
+        },
+        {
+          "id": "e2",
+          "type": "info",
+          "pitch": -12,
+          "yaw": 118,
+          "label": "층리",
+          "title": "층층이 쌓인 퇴적층",
+          "text": "오른쪽 바위에는 층이 겹겹이 쌓인 퇴적층이 보여요. 붉은 층과 회색 층이 번갈아 나타나요.\n태종대 일대는 백악기 말에 큰 호수였어요. 강물이 실어 온 모래와 진흙이 호수 바닥에 차곡차곡 쌓여 이런 층을 만들었어요."
+        },
+        {
+          "id": "e3",
+          "type": "info",
+          "pitch": -20,
+          "yaw": 5,
+          "label": "파도",
+          "title": "지금도 일하는 파도",
+          "text": "파도가 바위에 부딪혀 하얗게 부서지고 있어요. 파도는 지금 이 순간에도 바위를 깎아 해식애를 뒤로 밀어내고, 떨어진 돌을 굴려 둥글게 만들어요."
+        },
+        {
+          "id": "e4",
+          "type": "scene",
+          "pitch": -36,
+          "yaw": -60,
+          "target": "shore",
+          "label": "줄무늬 바위로"
+        },
+        {
+          "id": "e5",
+          "type": "scene",
+          "pitch": -34,
+          "yaw": 150,
+          "target": "observ",
+          "label": "태종대 전망대로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "observ",
+      "type": "pano",
+      "title": "태종대 전망대",
+      "panorama": "images/observ.jpg",
+      "panoramaSmall": "images/m/observ.jpg",
+      "thumb": "thumbs/observ.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": -15,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "f1",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": -70,
+          "label": "전망",
+          "title": "전망대에서 본 해안",
+          "text": "전망대에서 내려다보면 바다를 따라 절벽(해식애)과 그 아래 바위 바닥(파식대)이 길게 이어져요. 오늘 걸어 내려가 본 곳들이에요.\n태종대 해안은 경치가 뛰어나 국가 명승으로도 지정되어 있어요.",
+          "missionId": "coast-view",
+          "missionLabel": "태종대 해안 전망"
+        },
+        {
+          "id": "f2",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -12,
+          "yaw": -62,
+          "label": "퀴즈",
+          "question": "태종대의 퇴적암이 처음 쌓인 곳은 어디일까요?",
+          "choices": [
+            "호수 바닥",
+            "깊은 바다 밑",
+            "화산 분화구 안"
+          ],
+          "answer": 0,
+          "explanation": "태종대의 퇴적암은 백악기 말 호수 바닥에 쌓인 모래와 진흙이 굳어 만들어졌어요. 지금은 바닷가에 있어 파도에 깎이고 있어요.",
+          "missionId": "lake-quiz",
+          "missionLabel": "태종대 퇴적 환경 퀴즈"
+        },
+        {
+          "id": "f3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -25,
+          "target": "cliffview",
+          "label": "처음으로"
+        }
+      ]
+    }
+  ]
+}
