@@ -550,7 +550,7 @@
           '<input type="text" id="locRegion" placeholder="지역 (예: 충청북도 단양군)" value="' + esc((t.location && t.location.region) || '') + '">' +
           '<input type="text" id="locLL" placeholder="위도, 경도 (예: 36.987, 128.380)" value="' + esc(t.location && t.location.lat != null ? t.location.lat + ', ' + t.location.lon : '') + '"></div>',
         '메인 화면의 우리나라 지도에 점으로 나와요. 구글 지도에서 장소를 오른쪽 클릭하면 나오는 위도, 경도를 붙여 넣으세요.') +
-      field('버튼 기본 크기 <b id="tsVal">' + (t.hotspotSize || 100) + '%</b>', '<input type="range" id="hsSize" min="50" max="250" step="10" value="' + (t.hotspotSize || 100) + '">',
+      field('버튼 기본 크기 <b id="tsVal">' + (t.hotspotSize || 70) + '%</b>', '<input type="range" id="hsSize" min="40" max="250" step="10" value="' + (t.hotspotSize || 70) + '">',
         '장면 이동·정보 카드·퀴즈·링크 버튼 전체 크기예요. 핫스팟마다 따로 바꿀 수도 있어요.') +
       field('장면 시작 화면', '<select id="startView">' +
           [['wide', '가장 넓게 축소해서 시작 (기본)'], ['saved', '장면마다 정한 시작 시점으로']]
@@ -585,7 +585,7 @@
     $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
-      if (v === 100) delete t.hotspotSize; else t.hotspotSize = v;
+      if (v === 70) delete t.hotspotSize; else t.hotspotSize = v;
       $('#tsVal').textContent = v + '%';
       changed({ hotspots: true });
     };
@@ -741,7 +741,7 @@
     let body = '';
     if (h.type !== 'panel') {
       body += field('사진에 보이는 글자', '<textarea data-k="label" rows="2">' + esc(h.label) + '</textarea>', '아이콘 아래에 나와요. 줄바꿈 가능.');
-      const szNow = h.size || S.tour.hotspotSize || 100;
+      const szNow = h.size || S.tour.hotspotSize || 70;
       body += '<div class="ed-field"><span>버튼 크기 <b id="szVal">' + szNow + '%</b> <span id="szNote">' + (h.size ? '<button type="button" id="szReset" class="ed-mini">기본값으로</button>' : '<small>(투어 기본값)</small>') + '</span></span>' +
         '<input type="range" data-k="size" data-num="1" min="50" max="250" step="10" value="' + szNow + '">' +
         '<small>아이콘과 글자가 함께 커지고 작아져요. 기본값은 투어 설정에서 바꿔요.</small></div>';
@@ -790,7 +790,7 @@
             [['sign', '안내판 (흰 종이)'], ['note', '메모지 (노란 종이)'], ['dark', '어두운 판']]
               .map(([v, t]) => '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>') +
           field('글씨체', '<select data-k="font">' +
-            [['gwedu', '강원교육모두 (기본)'], ['pretendard', '프리텐다드 (깔끔한 글씨)'], ['system', '기본 글씨']]
+            [['pretendard', '프리텐다드 (기본)'], ['gwedu', '강원교육모두 (손글씨)'], ['system', '기본 글씨']]
               .map(([v, t]) => '<option value="' + v + '"' + (fontNow === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
             '프리텐다드·강원교육모두는 강조(**글자**)가 굵은 빨간 글씨로 나와요.') +
           field('앞 아이콘 (선택)', '<div class="ed-icons"><input type="text" data-k="icon" value="' + esc(h.icon || '') + '" placeholder="없음" maxlength="4">' +
@@ -799,10 +799,10 @@
           field('안내판 글', '<textarea data-k="text" rows="6">' + esc(h.text) + '</textarea>', '<b>**글자**</b>처럼 별표 두 개로 감싸면 빨간 글씨로 강조돼요. 줄바꿈도 그대로 나와요.') +
           field('글자 크기 <b id="fsVal">' + fsNow + 'px</b>', '<input type="range" data-k="fontSize" data-num="1" min="12" max="48" step="1" value="' + fsNow + '">');
       }
-      const smNow = TourPlayer.SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'fixed';
+      const smNow = TourPlayer.SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'zoom';
       body += field('크기 <b id="wVal">' + (h.width || 320) + 'px</b>', '<input type="range" data-k="width" data-num="1" min="120" max="1400" step="10" value="' + (h.width || 320) + '">', h.image ? '학생이 누르면 크게 볼 수 있어요.' : '');
       body += field('크기 방식', '<select data-k="sizeMode">' +
-          [['fixed', '항상 같은 크기 (기본)'], ['zoom', '확대·축소할 때만 커지고 작아짐'], ['perspective', '원근 (장면에 붙은 판처럼 기울어짐)']]
+          [['zoom', '사진과 함께 확대·축소 (기본, Kuula 방식)'], ['fixed', '항상 같은 크기'], ['perspective', '원근 (장면에 붙은 판처럼 기울어짐)']]
             .map(([v, t]) => '<option value="' + v + '"' + (smNow === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>',
         '사진을 돌리거나 확대할 때 판 크기가 어떻게 보일지 정해요. 원근은 실감 나지만 화면 가장자리에서 글자가 비스듬해져요.');
     }
@@ -860,7 +860,7 @@
         if (k === 'fontSize') $('#fsVal').textContent = inp.value + 'px';
         if (k === 'rotate') { $('#rotVal').textContent = inp.value + '°'; if (!h.rotate) delete h.rotate; }
         if (k === 'bg' && h.bg === 'circle') delete h.bg;
-        if (k === 'sizeMode' && h.sizeMode === 'fixed') delete h.sizeMode;
+        if (k === 'sizeMode' && h.sizeMode === 'zoom') delete h.sizeMode;
         if (k === 'size') {
           $('#szVal').textContent = inp.value + '%';
           if (!$('#szReset')) {

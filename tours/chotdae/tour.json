@@ -69,7 +69,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -145,7 +145,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -238,7 +238,8 @@
           "pitch": -25,
           "yaw": 170,
           "target": "chuam",
-          "label": "추암 해안 전망으로"
+          "label": "추암 해안 전망으로",
+          "size": 60
         },
         {
           "id": "b8",
@@ -246,7 +247,8 @@
           "pitch": -20,
           "yaw": -160,
           "target": "start",
-          "label": "해암정 쪽 계단으로"
+          "label": "해암정 쪽 계단으로",
+          "size": 60
         }
       ]
     }

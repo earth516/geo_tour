@@ -78,7 +78,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -154,7 +154,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "s6",
@@ -162,7 +162,8 @@
           "pitch": -25,
           "yaw": 170,
           "target": "hall",
-          "label": "입구 쪽으로"
+          "label": "입구 쪽으로",
+          "size": 60
         }
       ]
     },
@@ -229,7 +230,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "g6",
@@ -237,7 +238,8 @@
           "pitch": -25,
           "yaw": 180,
           "target": "shelf",
-          "label": "침식붕으로"
+          "label": "침식붕으로",
+          "size": 60
         }
       ]
     },
@@ -303,7 +305,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "c5",
@@ -311,7 +313,8 @@
           "pitch": -45,
           "yaw": -40,
           "target": "gallery",
-          "label": "종유석 회랑으로"
+          "label": "종유석 회랑으로",
+          "size": 60
         }
       ]
     },
@@ -369,7 +372,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "d5",
@@ -377,7 +380,8 @@
           "pitch": -25,
           "yaw": -110,
           "target": "bigcolumn",
-          "label": "거대한 돌기둥으로"
+          "label": "거대한 돌기둥으로",
+          "size": 60
         }
       ]
     },
@@ -436,7 +440,8 @@
           "pitch": -30,
           "yaw": 0,
           "target": "column",
-          "label": "석주 앞으로"
+          "label": "석주 앞으로",
+          "size": 60
         },
         {
           "id": "e5",
@@ -444,7 +449,8 @@
           "pitch": -25,
           "yaw": 150,
           "target": "hall",
-          "label": "처음 장소로"
+          "label": "처음 장소로",
+          "size": 60
         }
       ]
     }

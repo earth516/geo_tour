@@ -65,7 +65,8 @@
           "pitch": 6,
           "yaw": -30,
           "target": "flowstone",
-          "label": "동굴 안으로"
+          "label": "동굴 안으로",
+          "size": 60
         }
       ]
     },
@@ -114,7 +115,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "f4",
@@ -122,7 +123,8 @@
           "pitch": -14,
           "yaw": 165,
           "target": "entrance",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         }
       ]
     },
@@ -176,7 +178,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "p4",
@@ -184,7 +186,8 @@
           "pitch": -14,
           "yaw": 178,
           "target": "flowstone",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -223,7 +226,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "s3",
@@ -231,7 +234,8 @@
           "pitch": -24,
           "yaw": -110,
           "target": "passage",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -270,7 +274,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "t3",
@@ -278,7 +282,8 @@
           "pitch": -12,
           "yaw": 110,
           "target": "pillar",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -326,7 +331,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "d4",
@@ -334,7 +339,8 @@
           "pitch": -12,
           "yaw": 160,
           "target": "stalactite",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -373,7 +379,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "c3",
@@ -381,7 +387,8 @@
           "pitch": -20,
           "yaw": 178,
           "target": "drapery",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -420,7 +427,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "o3",
@@ -428,7 +435,8 @@
           "pitch": -10,
           "yaw": -115,
           "target": "ceiling",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -501,7 +509,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "g6",
@@ -509,7 +517,8 @@
           "pitch": -10,
           "yaw": -150,
           "target": "column",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         }
       ]
     },
@@ -554,7 +563,8 @@
           "pitch": -14,
           "yaw": -100,
           "target": "gallery",
-          "label": "이전 장소로"
+          "label": "이전 장소로",
+          "size": 60
         },
         {
           "id": "m4",
@@ -563,7 +573,8 @@
           "yaw": 150,
           "target": "entrance",
           "label": "처음(입구)으로",
-          "shape": "walk"
+          "shape": "walk",
+          "size": 60
         }
       ]
     }

@@ -47,7 +47,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -92,7 +92,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "o4",
@@ -100,7 +100,8 @@
           "pitch": -24,
           "yaw": 110,
           "target": "sign",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         }
       ]
     },
@@ -149,7 +150,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "q4",
@@ -157,7 +158,8 @@
           "pitch": -26,
           "yaw": -150,
           "target": "beach",
-          "label": "해수욕장으로"
+          "label": "해수욕장으로",
+          "size": 60
         }
       ]
     },
@@ -223,7 +225,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "l5",
@@ -231,7 +233,8 @@
           "pitch": -28,
           "yaw": 130,
           "target": "fold",
-          "label": "휘어진 지층으로"
+          "label": "휘어진 지층으로",
+          "size": 60
         }
       ]
     },
@@ -289,7 +292,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "k5",
@@ -297,7 +300,8 @@
           "pitch": -28,
           "yaw": -150,
           "target": "cliff",
-          "label": "책을 쌓은 절벽으로"
+          "label": "책을 쌓은 절벽으로",
+          "size": 60
         }
       ]
     },
@@ -354,7 +358,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "i4",
@@ -362,7 +366,8 @@
           "pitch": -26,
           "yaw": -150,
           "target": "stack",
-          "label": "높은 절벽으로"
+          "label": "높은 절벽으로",
+          "size": 60
         }
       ]
     },
@@ -410,7 +415,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "j4",
@@ -418,7 +423,8 @@
           "pitch": -28,
           "yaw": -110,
           "target": "platform",
-          "label": "바위 바닥으로"
+          "label": "바위 바닥으로",
+          "size": 60
         }
       ]
     },
@@ -480,7 +486,8 @@
           "pitch": -26,
           "yaw": 120,
           "target": "pool",
-          "label": "조수 웅덩이로"
+          "label": "조수 웅덩이로",
+          "size": 60
         }
       ]
     }

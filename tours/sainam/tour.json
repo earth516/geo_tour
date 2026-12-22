@@ -60,7 +60,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "a5",
@@ -72,7 +72,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -161,7 +161,8 @@
           "pitch": -22,
           "yaw": -150,
           "target": "entrance",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         },
         {
           "id": "b7",
@@ -173,7 +174,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -227,7 +228,8 @@
           "pitch": -24,
           "yaw": -110,
           "target": "front",
-          "label": "사인암 앞으로"
+          "label": "사인암 앞으로",
+          "size": 60
         },
         {
           "id": "c5",
@@ -239,7 +241,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -287,7 +289,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "d4",
@@ -295,7 +297,8 @@
           "pitch": -24,
           "yaw": -116,
           "target": "entrance",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         },
         {
           "id": "d5",
@@ -307,7 +310,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -353,7 +356,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -415,7 +418,8 @@
           "pitch": -24,
           "yaw": 100,
           "target": "bridge",
-          "label": "출렁다리로"
+          "label": "출렁다리로",
+          "size": 60
         }
       ]
     }

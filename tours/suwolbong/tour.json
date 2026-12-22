@@ -78,7 +78,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "i6",
@@ -90,7 +90,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -166,7 +166,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "t6",
@@ -174,7 +174,8 @@
           "pitch": -25,
           "yaw": 100,
           "target": "entrance",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         }
       ]
     },
@@ -232,7 +233,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "u5",
@@ -240,7 +241,8 @@
           "pitch": -28,
           "yaw": -165,
           "target": "tuffwall",
-          "label": "화산재 절벽으로"
+          "label": "화산재 절벽으로",
+          "size": 60
         },
         {
           "id": "u6",
@@ -248,7 +250,8 @@
           "pitch": -14,
           "yaw": -15,
           "target": "inside",
-          "label": "갱도 안으로"
+          "label": "갱도 안으로",
+          "size": 60
         }
       ]
     },
@@ -320,7 +323,8 @@
           "pitch": -15,
           "yaw": 150,
           "target": "tunnel",
-          "label": "갱도 밖으로"
+          "label": "갱도 밖으로",
+          "size": 60
         }
       ]
     },
@@ -395,7 +399,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "n6",
@@ -403,7 +407,8 @@
           "pitch": -35,
           "yaw": -155,
           "target": "tunnel",
-          "label": "갱도진지로"
+          "label": "갱도진지로",
+          "size": 60
         }
       ]
     },
@@ -488,7 +493,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     }

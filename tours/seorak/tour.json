@@ -60,7 +60,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -105,7 +105,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "g4",
@@ -113,7 +113,8 @@
           "pitch": -24,
           "yaw": 150,
           "target": "park",
-          "label": "소공원으로"
+          "label": "소공원으로",
+          "size": 60
         }
       ]
     },
@@ -149,7 +150,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "u3",
@@ -157,7 +158,8 @@
           "pitch": -24,
           "yaw": -150,
           "target": "gate",
-          "label": "입구로"
+          "label": "입구로",
+          "size": 60
         }
       ]
     },
@@ -205,7 +207,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "s4",
@@ -213,7 +215,8 @@
           "pitch": -24,
           "yaw": -150,
           "target": "buddha",
-          "label": "통일대불로"
+          "label": "통일대불로",
+          "size": 60
         }
       ]
     },
@@ -262,7 +265,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "r4",
@@ -270,7 +273,8 @@
           "pitch": -28,
           "yaw": -110,
           "target": "stream",
-          "label": "계곡 다리로"
+          "label": "계곡 다리로",
+          "size": 60
         }
       ]
     },
@@ -318,7 +322,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "j4",
@@ -326,7 +330,8 @@
           "pitch": -26,
           "yaw": -110,
           "target": "boulders",
-          "label": "아래 길로"
+          "label": "아래 길로",
+          "size": 60
         }
       ]
     },
@@ -401,7 +406,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "k6",
@@ -409,7 +414,8 @@
           "pitch": -22,
           "yaw": -40,
           "target": "gyejo",
-          "label": "계조암으로"
+          "label": "계조암으로",
+          "size": 60
         }
       ]
     },
@@ -445,7 +451,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "m3",
@@ -453,7 +459,8 @@
           "pitch": -24,
           "yaw": -150,
           "target": "rocking",
-          "label": "흔들바위로"
+          "label": "흔들바위로",
+          "size": 60
         }
       ]
     },
@@ -502,7 +509,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "t4",
@@ -510,7 +517,8 @@
           "pitch": -26,
           "yaw": 180,
           "target": "mesh",
-          "label": "숲속 탐방로로"
+          "label": "숲속 탐방로로",
+          "size": 60
         }
       ]
     },
@@ -568,7 +576,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "v4",
@@ -576,7 +584,8 @@
           "pitch": -32,
           "yaw": 165,
           "target": "steps",
-          "label": "돌계단 길로"
+          "label": "돌계단 길로",
+          "size": 60
         }
       ]
     },
@@ -624,7 +633,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "w4",
@@ -632,7 +641,8 @@
           "pitch": -36,
           "yaw": 140,
           "target": "view",
-          "label": "전망대로"
+          "label": "전망대로",
+          "size": 60
         }
       ]
     },
@@ -668,7 +678,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "x3",
@@ -676,7 +686,8 @@
           "pitch": -36,
           "yaw": 130,
           "target": "wall",
-          "label": "아래로"
+          "label": "아래로",
+          "size": 60
         }
       ]
     },
@@ -738,7 +749,8 @@
           "pitch": -30,
           "yaw": -130,
           "target": "stairs",
-          "label": "철계단으로"
+          "label": "철계단으로",
+          "size": 60
         }
       ]
     }

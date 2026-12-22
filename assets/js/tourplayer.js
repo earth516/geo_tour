@@ -28,7 +28,8 @@
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
   // 줄바꿈마다 문단으로 나눠 문단 사이에 간격을 줌 (설명 카드·퀴즈 해설)
   const paras = (s) => String(s || '').split(/\n+/).filter((x) => x.trim()).map((x) => '<p>' + esc(x) + '</p>').join('');
-  const SIZE_MODES = ['fixed', 'zoom', 'perspective'];
+  const SIZE_MODES = ['zoom', 'fixed', 'perspective'];
+  const HS_DEFAULT = 70; // 버튼 기본 크기(%) — 대부도 답사 크기
   // 휴대폰(터치 화면이고 짧은 변이 820px 미만)에서는 가벼운 사진(panoramaSmall)을 씀
   const SMALL_DEVICE = (() => {
     try {
@@ -47,7 +48,7 @@
   };
   // 안내판 글씨체 (예전 'pen'(나눔손펜)은 없앴으므로 기본값으로 바꿔 보여 줌)
   const PANEL_FONTS = ['pretendard', 'gwedu', 'system'];
-  const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : 'gwedu'; // 기본: 강원교육모두
+  const panelFont = (h) => PANEL_FONTS.indexOf(h.font) >= 0 ? h.font : 'pretendard'; // 기본: 프리텐다드
   // 안내판 글: 줄바꿈 + **강조** → 빨간 글씨
   const signText = (s) => nl2br(s).replace(/\*\*(.+?)\*\*/g, '<b class="tp-hl">$1</b>');
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -89,11 +90,13 @@
 
   function buildHotspotEl(h, resolve) {
     if (h.type === 'panel') {
-      // sizeMode: fixed(기본, 항상 같은 크기) | zoom(돌릴 땐 그대로, 확대·축소에 따라 커짐) | perspective(원근: 장면에 붙은 판처럼)
-      const mode = SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'fixed';
+      // sizeMode: zoom(기본, Kuula처럼 사진과 함께 확대·축소) | fixed(항상 같은 크기) | perspective(원근: 장면에 붙은 판처럼)
+      const mode = SIZE_MODES.indexOf(h.sizeMode) >= 0 ? h.sizeMode : 'zoom';
       const box = el('div', 'tp-panel tp-size-' + mode + (h.image ? ' tp-panel-img' : ' tp-panel-txt'));
       if (mode === 'perspective') { box.dataset.yaw = h.yaw; box.dataset.pitch = h.pitch; }
-      box.style.width = (h.width || 320) + 'px';
+      // 이미지 판은 정한 너비, 글 안내판은 글 길이에 맞게 (정한 너비는 최대 너비) → 오른쪽 빈 여백 없음
+      if (h.image) box.style.width = (h.width || 320) + 'px';
+      else box.style.setProperty('--tp-w', (h.width || 320) + 'px');
       if (h.image) {
         const img = el('img');
         img.src = resolve(h.image);
@@ -104,7 +107,7 @@
         // style: sign(흰 종이 안내판) | note(노란 메모지) | dark(어두운 판, 예전 기본값)
         const st = h.style || 'dark';
         box.classList.add('tp-style-' + st);
-        // font: gwedu(강원교육모두, 기본) | pretendard(프리텐다드) | system(기본 글씨)
+        // font: pretendard(프리텐다드, 기본) | gwedu(강원교육모두) | system(기본 글씨)
         box.classList.add('tp-font-' + panelFont(h));
         if (h.fontSize) box.style.fontSize = h.fontSize + 'px';
         box.innerHTML = (h.icon ? '<span class="tp-sign-icon">' + esc(h.icon) + '</span>' : '') +
@@ -316,7 +319,8 @@
         const key = yaw.toFixed(2) + ',' + pitch.toFixed(2) + ',' + hfov.toFixed(2);
         if (key !== last) {
           last = key;
-          this.root.style.setProperty('--tp-zoom', (baseHfov / hfov).toFixed(4));
+          // 사진이 실제로 커지는 비율(tan)만큼 판도 같이 커짐 — Kuula 스티커와 같은 방식
+          this.root.style.setProperty('--tp-zoom', (Math.tan(baseHfov * Math.PI / 360) / Math.tan(hfov * Math.PI / 360)).toFixed(4));
           const ps = this.root.querySelectorAll('.tp-size-perspective');
           if (ps.length) {
             const canvas = viewer.getRenderer && viewer.getRenderer() && viewer.getRenderer().getCanvas ? viewer.getRenderer().getCanvas() : null;
@@ -337,9 +341,8 @@
 
     // 투어 전체 버튼 기본 크기(%)
     _applyHsSize() {
-      const v = Number(this.tour && this.tour.hotspotSize);
-      if (v && v !== 100) this.root.style.setProperty('--hs-scale', v / 100);
-      else this.root.style.removeProperty('--hs-scale');
+      const v = Number(this.tour && this.tour.hotspotSize) || HS_DEFAULT; // 기본 70%
+      this.root.style.setProperty('--hs-scale', v / 100);
     }
 
     _hsState(h) {

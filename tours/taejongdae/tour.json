@@ -69,7 +69,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -135,7 +135,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "b5",
@@ -143,7 +143,8 @@
           "pitch": -36,
           "yaw": 20,
           "target": "cliffview",
-          "label": "전망 바위로"
+          "label": "전망 바위로",
+          "size": 60
         }
       ]
     },
@@ -192,7 +193,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "c4",
@@ -200,7 +201,8 @@
           "pitch": -16,
           "yaw": 75,
           "target": "stairs",
-          "label": "계단 위로"
+          "label": "계단 위로",
+          "size": 60
         }
       ]
     },
@@ -266,7 +268,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         },
         {
           "id": "d5",
@@ -274,7 +276,8 @@
           "pitch": -32,
           "yaw": -110,
           "target": "rock",
-          "label": "바위 절벽 아래로"
+          "label": "바위 절벽 아래로",
+          "size": 60
         }
       ]
     },
@@ -327,7 +330,8 @@
           "pitch": -36,
           "yaw": -60,
           "target": "shore",
-          "label": "줄무늬 바위로"
+          "label": "줄무늬 바위로",
+          "size": 60
         },
         {
           "id": "e5",
@@ -339,7 +343,7 @@
           "shape": "bigArrow",
           "bg": "none",
           "floor": true,
-          "size": 120
+          "size": 60
         }
       ]
     },
@@ -392,7 +396,8 @@
           "pitch": -24,
           "yaw": -25,
           "target": "cliffview",
-          "label": "처음으로"
+          "label": "처음으로",
+          "size": 60
         }
       ]
     }
