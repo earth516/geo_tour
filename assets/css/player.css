@@ -358,3 +358,21 @@ button.tp-set-row:hover, label.tp-set-row:hover { background: rgba(255,255,255,.
 .tp-finish .tp-hub { background: #fff4dc; color: #6b4a00; }
 .tp-finish .tp-hub a { color: #b86e00; }
 .tp-finish .tp-hub-in { background: #e3f8ee; color: #0f5a36; }
+
+/* 완료 화면: 장소 배지 · 이미지 저장 */
+.tp-finish-place { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 14px; text-align: left; }
+.tp-finish-place[hidden] { display: none; }
+.tp-finish-medal { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; flex: 0 0 auto; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.tp-finish-place small { display: block; font-size: 12px; color: #7a8591; }
+.tp-finish-place b { font-size: 17px; color: #16202a; }
+.tp-finish-name.tp-need { border-color: #ef4444; animation: tp-shake .3s; }
+@keyframes tp-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .tp-finish-name.tp-need { animation: none; } }
+.tp-finish-save { display: block; width: 100%; margin: 0 0 10px; padding: 12px; border: 0; border-radius: 10px; background: #22c07a; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.tp-finish-save:hover { background: #1aa868; }
+.tp-finish-save:focus-visible { outline: 3px solid #0f5a36; outline-offset: 2px; }
+.tp-finish-save:disabled { opacity: .6; cursor: wait; }
+.tp-finish-preview { margin-top: 12px; }
+.tp-finish-preview[hidden] { display: none; }
+.tp-finish-preview img { width: 100%; max-width: 260px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.tp-finish-preview small { display: block; margin-top: 6px; font-size: 12px; color: #7a8591; }

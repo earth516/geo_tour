@@ -1137,16 +1137,133 @@
       const when = now.getFullYear() + '. ' + (now.getMonth() + 1) + '. ' + now.getDate() + '. ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
       let name = '';
       try { name = sessionStorage.getItem('tp-name') || ''; } catch (e) { /* ignore */ }
+      const hu = hubUser();
+      if (!name && hu && !this.edit) name = (hu.id ? hu.id + ' ' : '') + (hu.name || '');
+      const rec = { total, first, quizTotal: this.quizTotal, when };
       const body = this._openModal(
         '<div class="tp-finish"><div class="tp-finish-badge">✓</div><h2>답사 완료!</h2>' +
         '<div class="tp-finish-tour">' + esc(this.tour.title || '') + '</div>' +
+        '<div class="tp-finish-place" hidden></div>' +
         '<input class="tp-finish-name" type="text" placeholder="학번과 이름을 적어 주세요" value="' + esc(name) + '">' +
         '<dl><dt>미션</dt><dd>' + total + ' / ' + total + '</dd>' +
         (this.quizTotal ? '<dt>퀴즈 한 번에 정답</dt><dd>' + first + ' / ' + this.quizTotal + '</dd>' : '') +
         '<dt>완료 시각</dt><dd>' + when + '</dd></dl>' +
-        '<p class="tp-finish-note">이 화면을 캡처해 두면 답사 기록이 돼요.</p>' + this._hubLine(true) + '</div>');
+        '<button type="button" class="tp-finish-save">🖼️ 이미지로 저장</button>' +
+        '<p class="tp-finish-note">학번과 이름을 적고 [이미지로 저장]을 누르면 답사 기록이 사진으로 저장돼요.</p>' +
+        '<div class="tp-finish-preview" hidden></div>' + this._hubLine(true) + '</div>');
       const inp = body.querySelector('.tp-finish-name');
-      inp.oninput = () => { try { sessionStorage.setItem('tp-name', inp.value); } catch (e) { /* ignore */ } };
+      inp.oninput = () => {
+        inp.classList.remove('tp-need');
+        try { sessionStorage.setItem('tp-name', inp.value); } catch (e) { /* ignore */ }
+      };
+      // 장소 배지 (tours/index.json 의 badge)
+      this._loadBadge().then((b) => {
+        const el = body.querySelector('.tp-finish-place');
+        if (!b || !el) return;
+        el.innerHTML = '<span class="tp-finish-medal" style="background:' + esc(b.color || '#22c07a') + '">' + esc(b.icon || '🏅') + '</span>' +
+          '<span><small>장소 배지 획득</small><b>' + esc(b.name || '') + '</b></span>';
+        el.hidden = false;
+      });
+      const btn = body.querySelector('.tp-finish-save');
+      btn.onclick = async () => {
+        const who = inp.value.trim();
+        if (!who) { inp.classList.add('tp-need'); inp.focus(); this._toast('학번과 이름을 먼저 적어 주세요.'); return; }
+        btn.disabled = true; btn.textContent = '만드는 중…';
+        try {
+          const badge = await this._loadBadge();
+          const blob = await this._finishImage(who, rec, badge);
+          const file = ('답사완료_' + (this.tour.title || '답사') + '_' + who).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') + '.png';
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+          // 휴대폰에서는 다운로드가 안 보일 수 있어 미리보기도 함께 보여 줌 (길게 눌러 저장)
+          const pv = body.querySelector('.tp-finish-preview');
+          pv.innerHTML = '<img alt="답사 완료 기록 이미지" src="' + url + '"><small>저장이 안 되면 사진을 길게 눌러 저장하세요.</small>';
+          pv.hidden = false;
+          this._toast('답사 기록 이미지를 저장했어요.');
+        } catch (e) {
+          this._toast('이미지를 만들지 못했어요. 화면을 캡처해 주세요.');
+        }
+        btn.disabled = false; btn.textContent = '🖼️ 이미지로 저장';
+      };
+    }
+
+    _loadBadge() {
+      if (this._badgeP) return this._badgeP;
+      const id = this.opts.tourId || this.tour.id;
+      const base = this.opts.indexUrl || 'tours/index.json';
+      this._badgeP = (this.tour.badge ? Promise.resolve(this.tour.badge) : fetch(base, { cache: 'no-cache' })
+        .then((r) => r.json())
+        .then((L) => { const x = (L || []).find((t) => t.id === id); return x && x.badge ? x.badge : null; }))
+        .catch(() => null);
+      return this._badgeP;
+    }
+
+    _thumbUrl() {
+      const sc = this.tour.scenes.find((x) => x.id === this.tour.firstScene) || this.tour.scenes[0];
+      if (!sc) return '';
+      const p = sc.thumb || sc.panoramaSmall || '';
+      return this.opts.resolve ? this.opts.resolve(p) : p;
+    }
+
+    // 완료 카드를 PNG로 그리기 (1080×1350)
+    async _finishImage(who, rec, badge) {
+      const W = 1080, H = 1350;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      const F = "'GeoPretendard', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+      try { await Promise.all([document.fonts.load('700 40px GeoPretendard'), document.fonts.load('400 40px GeoPretendard')]); } catch (e) { /* ignore */ }
+      const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      const fit = (txt, max, size, weight) => { let s = size; do { g.font = weight + ' ' + s + 'px ' + F; s -= 2; } while (g.measureText(txt).width > max && s > 20); };
+      // 배경
+      g.fillStyle = '#0f1a20'; g.fillRect(0, 0, W, H);
+      // 위쪽 사진
+      const img = await new Promise((res) => { const u = this._thumbUrl(); if (!u) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
+      const top = 430;
+      if (img) {
+        const s = Math.max(W / img.width, top / img.height), iw = img.width * s, ih = img.height * s;
+        g.drawImage(img, (W - iw) / 2, (top - ih) / 2, iw, ih);
+      } else { g.fillStyle = '#23414d'; g.fillRect(0, 0, W, top); }
+      const gr = g.createLinearGradient(0, top - 220, 0, top); gr.addColorStop(0, 'rgba(15,26,32,0)'); gr.addColorStop(1, 'rgba(15,26,32,1)');
+      g.fillStyle = gr; g.fillRect(0, top - 220, W, 220);
+      // 카드
+      const cx = 70, cy = 300, cw = W - 140, ch = 960;
+      g.fillStyle = '#ffffff'; rr(cx, cy, cw, ch, 36); g.fill();
+      // 체크 표시
+      g.fillStyle = '#22c07a'; g.beginPath(); g.arc(W / 2, cy, 70, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 18; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(W / 2 - 30, cy + 2); g.lineTo(W / 2 - 6, cy + 26); g.lineTo(W / 2 + 34, cy - 22); g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#16202a'; g.font = '700 64px ' + F; g.fillText('답사 완료!', W / 2, cy + 150);
+      g.fillStyle = '#5b6672'; fit(this.tour.title || '', cw - 80, 38, '700'); g.fillText(this.tour.title || '', W / 2, cy + 210);
+      // 학번·이름
+      g.fillStyle = '#eefaf4'; rr(cx + 60, cy + 250, cw - 120, 120, 24); g.fill();
+      g.strokeStyle = '#22c07a'; g.lineWidth = 4; rr(cx + 60, cy + 250, cw - 120, 120, 24); g.stroke();
+      g.fillStyle = '#0f3b28'; fit(who, cw - 180, 56, '700'); g.fillText(who, W / 2, cy + 330);
+      // 배지
+      let y = cy + 430;
+      if (badge) {
+        g.fillStyle = badge.color || '#22c07a'; g.beginPath(); g.arc(W / 2, y + 70, 70, 0, Math.PI * 2); g.fill();
+        g.font = '72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+        g.fillText(badge.icon || '🏅', W / 2, y + 74); g.textBaseline = 'alphabetic';
+        g.fillStyle = '#7a8591'; g.font = '400 30px ' + F; g.fillText('장소 배지 획득', W / 2, y + 190);
+        g.fillStyle = '#16202a'; fit(badge.name || '', cw - 120, 44, '700'); g.fillText(badge.name || '', W / 2, y + 245);
+        y += 300;
+      } else y += 40;
+      // 기록
+      const rows = [['미션', rec.total + ' / ' + rec.total]];
+      if (rec.quizTotal) rows.push(['퀴즈 한 번에 정답', rec.first + ' / ' + rec.quizTotal]);
+      rows.push(['완료 시각', rec.when]);
+      g.strokeStyle = '#e6eaee'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 80, y); g.lineTo(cx + cw - 80, y); g.stroke();
+      y += 60;
+      rows.forEach(([k, v]) => {
+        g.textAlign = 'right'; g.fillStyle = '#5b6672'; g.font = '400 34px ' + F; g.fillText(k, W / 2 - 20, y);
+        g.textAlign = 'left'; g.fillStyle = '#16202a'; g.font = '700 34px ' + F; g.fillText(v, W / 2 + 20, y);
+        y += 56;
+      });
+      g.textAlign = 'center'; g.fillStyle = '#9aa4ae'; g.font = '400 26px ' + F;
+      g.fillText("SJ's EarthScience · 360° 가상 지질 답사", W / 2, H - 40);
+      return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'));
     }
 
     // 같은 탭에서 새로고침해도 진행 상황 유지 (탭을 닫으면 지워짐 → 공용 컴퓨터에서도 다음 학생에게 안 남음)
