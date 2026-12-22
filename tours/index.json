@@ -168,5 +168,39 @@
       "icon": "🗼",
       "color": "#2563eb"
     }
+  },
+  {
+    "id": "yongmeori",
+    "title": "제주 용머리해안 지질 답사",
+    "description": "물과 마그마가 만나 폭발한 화산재 지층(응회암), 엇갈린 층, 해식애·파식대·풍화혈 관찰",
+    "thumbnail": "tours/yongmeori/thumbs/crossbed.jpg",
+    "location": {
+      "place": "용머리해안",
+      "region": "제주특별자치도 서귀포시",
+      "lat": 33.232,
+      "lon": 126.314
+    },
+    "badge": {
+      "name": "용머리해안 화산재 탐험가",
+      "icon": "🐉",
+      "color": "#b45309"
+    }
+  },
+  {
+    "id": "yongduam",
+    "title": "제주 용두암 지질 답사",
+    "description": "두껍게 흐른 아아 용암이 파도에 깎여 남은 용의 머리 바위와 현무암 관찰",
+    "thumbnail": "tours/yongduam/thumbs/coast.jpg",
+    "location": {
+      "place": "용두암",
+      "region": "제주특별자치도 제주시",
+      "lat": 33.516,
+      "lon": 126.512
+    },
+    "badge": {
+      "name": "용두암 용암 탐험가",
+      "icon": "🌊",
+      "color": "#1e3a8a"
+    }
   }
 ]

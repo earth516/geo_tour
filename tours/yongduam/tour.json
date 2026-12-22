@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "yongduam",
+  "title": "제주 용두암 지질 답사",
+  "description": "제주시 바닷가에 용의 머리처럼 솟은 바위, 용두암이에요.\n두껍게 흐른 용암이 만든 바위가 파도에 깎여 남은 모습을 관찰해 보세요.",
+  "firstScene": "coast",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "용두암",
+    "region": "제주특별자치도 제주시",
+    "lat": 33.516,
+    "lon": 126.512
+  },
+  "noThumbs": true,
+  "scenes": [
+    {
+      "id": "coast",
+      "type": "pano",
+      "title": "용두암 해안",
+      "panorama": "images/coast.jpg",
+      "panoramaSmall": "images/m/coast.jpg",
+      "thumb": "thumbs/coast.jpg",
+      "view": {
+        "pitch": 2,
+        "yaw": -124,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "a1",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": -124,
+          "label": "용두암",
+          "title": "용의 머리를 닮은 바위",
+          "text": "오른쪽 멀리 바다를 향해 고개를 든 듯한 바위가 용두암이에요. 높이는 약 10m예요.\n용두암은 점성이 큰 아아 용암이 두껍게 흐르던 용암 통로의 벽 일부예요. 주변의 약한 부분은 파도에 깎여 나가고, 단단한 부분만 남아 용의 머리 같은 모양이 되었어요.\n한라산 신령의 구슬을 훔친 용이 화살에 맞아 바위로 굳었다는 전설이 전해져요.",
+          "missionId": "yongduam-find",
+          "missionLabel": "용두암 찾기"
+        },
+        {
+          "id": "a2",
+          "mission": true,
+          "type": "info",
+          "pitch": -22,
+          "yaw": 180,
+          "label": "거친 용암",
+          "title": "울퉁불퉁한 검은 바위",
+          "text": "발밑의 바위들은 검고 표면이 아주 거칠어요. 끈끈한 아아 용암이 천천히 흐르면서 먼저 굳은 겉부분이 깨져, 날카롭고 울퉁불퉁한 덩어리가 되었기 때문이에요.\n구멍이 송송 난 것은 용암 속 가스가 빠져나간 자국이에요. 이런 검은 암석이 현무암이에요.",
+          "missionId": "aa-lava-find",
+          "missionLabel": "용두암 거친 용암 찾기"
+        },
+        {
+          "id": "a3",
+          "type": "info",
+          "pitch": -12,
+          "yaw": 100,
+          "label": "조간대",
+          "title": "썰물 때 드러난 바위",
+          "text": "바닷물이 빠지자 검은 현무암 바위들 사이로 물웅덩이가 드러났어요. 제주 바닷가의 바위는 대부분 용암이 바다까지 흘러와 굳은 현무암이에요."
+        },
+        {
+          "id": "a4",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": -60,
+          "label": "퀴즈",
+          "question": "용두암을 이루는 암석은 무엇일까요?",
+          "choices": [
+            "현무암",
+            "응회암",
+            "석회암"
+          ],
+          "answer": 0,
+          "explanation": "용두암은 용암이 흘러 굳은 현무암이에요. 검은색이고 구멍이 많은 것이 특징이에요.\n응회암은 화산재가 쌓여 굳은 암석이고, 석회암은 바다 생물의 껍데기 등이 쌓여 만들어져요.",
+          "missionId": "rock-quiz",
+          "missionLabel": "용두암 암석 퀴즈"
+        },
+        {
+          "id": "a5",
+          "type": "panel",
+          "pitch": 22,
+          "yaw": -124,
+          "style": "note",
+          "icon": "🔍",
+          "width": 300,
+          "text": "바다를 향해 고개 든 **용의 머리**를 찾아보자!"
+        }
+      ]
+    }
+  ]
+}

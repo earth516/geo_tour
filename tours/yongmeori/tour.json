@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "id": "yongmeori",
+  "title": "제주 용머리해안 지질 답사",
+  "description": "산방산 아래 바닷가, 용이 바다로 들어가는 머리 모양을 닮은 용머리해안이에요.\n제주에서 가장 오래된 화산 지형으로, 물과 마그마가 만나 폭발한 화산재가 켜켜이 쌓인 지층과 파도가 깎은 지형을 관찰해 보세요.",
+  "firstScene": "entrance",
+  "bgm": "",
+  "map": {
+    "image": ""
+  },
+  "location": {
+    "place": "용머리해안",
+    "region": "제주특별자치도 서귀포시",
+    "lat": 33.232,
+    "lon": 126.314
+  },
+  "scenes": [
+    {
+      "id": "entrance",
+      "type": "pano",
+      "title": "용머리해안 입구",
+      "panorama": "images/entrance.jpg",
+      "panoramaSmall": "images/m/entrance.jpg",
+      "thumb": "thumbs/entrance.jpg",
+      "view": {
+        "pitch": 5,
+        "yaw": -20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "a1",
+          "mission": true,
+          "type": "info",
+          "pitch": 8,
+          "yaw": 75,
+          "label": "용머리",
+          "title": "용머리해안",
+          "text": "오른쪽의 낮은 언덕이 용머리예요. 언덕 모양이 바다로 들어가는 용의 머리를 닮았다고 해서 붙은 이름이에요.\n용머리는 제주에서 가장 오래된 화산 지형으로 알려져 있어요. 얕은 바다에서 마그마가 바닷물을 만나 격렬하게 폭발하는 수성화산 활동으로 만들어진 응회환의 일부예요. 그 뒤 파도가 깎아 내면서 바닷가를 따라 높이 20m 정도의 절벽이 길게 드러났어요.",
+          "missionId": "yongmeori-find",
+          "missionLabel": "용머리 찾기"
+        },
+        {
+          "id": "a2",
+          "type": "info",
+          "pitch": 18,
+          "yaw": -60,
+          "label": "산방산",
+          "title": "종 모양의 산방산",
+          "text": "왼쪽에 우뚝 솟은 산은 산방산이에요. 끈끈한 용암이 멀리 흐르지 못하고 그 자리에 쌓여 만들어진 용암돔이에요.\n용머리가 먼저 만들어지고 산방산은 그보다 나중에 만들어졌어요."
+        },
+        {
+          "id": "a3",
+          "type": "panel",
+          "pitch": 22,
+          "yaw": 5,
+          "style": "sign",
+          "icon": "🌋",
+          "width": 400,
+          "text": "켜켜이 쌓인 **화산재 지층**과 파도가 만든 지형을 찾아볼까요?"
+        },
+        {
+          "id": "a4",
+          "type": "scene",
+          "pitch": -22,
+          "yaw": 130,
+          "target": "cliff1",
+          "label": "해안으로 들어가기",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        }
+      ]
+    },
+    {
+      "id": "cliff1",
+      "type": "pano",
+      "title": "층층이 쌓인 절벽",
+      "panorama": "images/cliff1.jpg",
+      "panoramaSmall": "images/m/cliff1.jpg",
+      "thumb": "thumbs/cliff1.jpg",
+      "view": {
+        "pitch": 15,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "b1",
+          "mission": true,
+          "type": "info",
+          "pitch": 25,
+          "yaw": -40,
+          "label": "층리",
+          "title": "화산재가 쌓인 층",
+          "text": "절벽에 수많은 줄무늬가 겹겹이 나 있어요. 화산이 폭발할 때마다 날아온 화산재와 돌 부스러기가 한 겹씩 쌓여 생긴 층(층리)이에요.\n물과 마그마가 만나 폭발하면 마그마가 잘게 부서져 고운 화산재가 많이 생겨요. 이 화산재가 쌓여 굳은 암석이 응회암이에요.",
+          "missionId": "layer-find",
+          "missionLabel": "용머리해안 화산재 층 찾기"
+        },
+        {
+          "id": "b2",
+          "type": "info",
+          "pitch": 8,
+          "yaw": -100,
+          "label": "굵은 알갱이",
+          "title": "굵기가 다른 층",
+          "text": "층마다 알갱이 크기와 색이 조금씩 달라요. 큰 폭발이 있을 때는 굵은 돌 부스러기가, 약한 폭발 때는 고운 화산재가 쌓였기 때문이에요. 층 하나하나가 폭발 한 번의 기록이에요."
+        },
+        {
+          "id": "b3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -10,
+          "yaw": 40,
+          "label": "퀴즈",
+          "question": "용머리해안의 지층을 이루는 암석은 무엇일까요?",
+          "choices": [
+            "응회암",
+            "석회암",
+            "화강암"
+          ],
+          "answer": 0,
+          "explanation": "용머리해안의 지층은 화산재가 쌓여 굳은 응회암이에요.\n석회암은 바다 생물의 껍데기 등이 쌓여 만들어지고, 화강암은 마그마가 땅속 깊은 곳에서 천천히 굳어 만들어져요.",
+          "missionId": "rock-quiz",
+          "missionLabel": "용머리해안 암석 퀴즈"
+        },
+        {
+          "id": "b4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 120,
+          "target": "dome",
+          "label": "바위 언덕으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "b5",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": -150,
+          "target": "entrance",
+          "label": "입구로"
+        }
+      ]
+    },
+    {
+      "id": "dome",
+      "type": "pano",
+      "title": "휘어진 층의 바위 언덕",
+      "panorama": "images/dome.jpg",
+      "panoramaSmall": "images/m/dome.jpg",
+      "thumb": "thumbs/dome.jpg",
+      "view": {
+        "pitch": 10,
+        "yaw": -20,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "c1",
+          "mission": true,
+          "type": "info",
+          "pitch": 14,
+          "yaw": -20,
+          "label": "휘어진 층",
+          "title": "방향이 바뀌는 지층",
+          "text": "바위 언덕의 줄무늬가 한쪽으로만 나란하지 않고, 서로 다른 방향으로 기울거나 둥글게 휘어 있어요.\n용머리는 한 번에 만들어지지 않았어요. 폭발하는 화구의 위치가 여러 번 옮겨 가면서 화산재가 쌓이는 방향도 바뀌었고, 그래서 층의 기울기가 이리저리 달라졌어요.",
+          "missionId": "curved-layer-find",
+          "missionLabel": "용머리해안 휘어진 층 찾기"
+        },
+        {
+          "id": "c2",
+          "type": "info",
+          "pitch": -42,
+          "yaw": 40,
+          "label": "바닥의 줄무늬",
+          "title": "발밑에도 지층이",
+          "text": "발밑의 바위 바닥에도 둥근 줄무늬가 보여요. 파도가 지층을 평평하게 깎아 내면서, 휘어진 층의 단면이 바닥에 그대로 드러난 거예요."
+        },
+        {
+          "id": "c3",
+          "type": "panel",
+          "pitch": 30,
+          "yaw": -80,
+          "style": "note",
+          "icon": "🔍",
+          "width": 300,
+          "text": "줄무늬가 **기울어진 방향**이 바뀌는 곳을 찾아보자!"
+        },
+        {
+          "id": "c4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": 120,
+          "target": "walkway",
+          "label": "해안 산책로로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "c5",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": -140,
+          "target": "cliff1",
+          "label": "층층이 쌓인 절벽으로"
+        }
+      ]
+    },
+    {
+      "id": "walkway",
+      "type": "pano",
+      "title": "바다 옆 산책로",
+      "panorama": "images/walkway.jpg",
+      "panoramaSmall": "images/m/walkway.jpg",
+      "thumb": "thumbs/walkway.jpg",
+      "view": {
+        "pitch": 0,
+        "yaw": -10,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "d1",
+          "mission": true,
+          "type": "info",
+          "pitch": 14,
+          "yaw": -140,
+          "label": "해식애",
+          "title": "파도가 깎은 절벽, 해식애",
+          "text": "바다 쪽으로 깎아지른 절벽이 이어져 있어요. 파도가 절벽 아래를 계속 깎으면 위쪽이 무너지면서 절벽이 뒤로 물러나요. 이렇게 생긴 절벽이 해식애예요.\n무른 응회암은 파도에 잘 깎여서 용머리해안에는 해식애가 길게 발달했어요.",
+          "missionId": "seacliff-find",
+          "missionLabel": "용머리해안 해식애 찾기"
+        },
+        {
+          "id": "d2",
+          "type": "info",
+          "pitch": -12,
+          "yaw": 20,
+          "label": "파식대",
+          "title": "파도가 만든 평평한 바닥",
+          "text": "바다 가장자리를 따라 평평한 바위 바닥이 펼쳐져 있어요. 절벽이 뒤로 물러나며 남은 파식대예요.\n밀물 때나 파도가 높은 날에는 산책로가 물에 잠겨 들어갈 수 없어요."
+        },
+        {
+          "id": "d3",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": -105,
+          "target": "crossbed",
+          "label": "더 안쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "d4",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 110,
+          "target": "dome",
+          "label": "바위 언덕으로"
+        }
+      ]
+    },
+    {
+      "id": "crossbed",
+      "type": "pano",
+      "title": "엇갈린 층과 구멍 난 바위",
+      "panorama": "images/crossbed.jpg",
+      "panoramaSmall": "images/m/crossbed.jpg",
+      "thumb": "thumbs/crossbed.jpg",
+      "view": {
+        "pitch": 15,
+        "yaw": -80,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "e1",
+          "mission": true,
+          "type": "info",
+          "pitch": 22,
+          "yaw": -90,
+          "label": "엇갈린 층",
+          "title": "비스듬히 엇갈린 층",
+          "text": "큰 바위를 보면 비스듬히 기운 얇은 층들이 서로 엇갈려 쌓여 있어요.\n폭발할 때 화산재가 땅을 따라 빠르게 밀려오며 쌓이면 이렇게 비스듬한 층이 생겨요. 층이 기운 방향을 보면 화산재가 어느 쪽에서 밀려왔는지 알 수 있어요.",
+          "missionId": "cross-layer-find",
+          "missionLabel": "용머리해안 엇갈린 층 찾기"
+        },
+        {
+          "id": "e2",
+          "mission": true,
+          "type": "info",
+          "pitch": 34,
+          "yaw": -40,
+          "label": "풍화혈",
+          "title": "벌집처럼 파인 구멍",
+          "text": "바위 표면에 벌집처럼 움푹 파인 구멍들이 있어요. 바닷바람에 실려 온 소금이 바위 틈에서 결정으로 자라며 알갱이를 떼어 내고, 바람과 파도가 이를 쓸어 가면서 생긴 구멍이에요. 이런 구멍을 풍화혈(타포니)이라고 해요.",
+          "missionId": "tafoni-find",
+          "missionLabel": "용머리해안 풍화혈 찾기"
+        },
+        {
+          "id": "e3",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -14,
+          "yaw": 60,
+          "label": "퀴즈",
+          "question": "용머리해안처럼 화산재 층이 쌓인 응회환은 어떤 화산 활동으로 만들어졌을까요?",
+          "choices": [
+            "마그마가 물을 만나 일어난 폭발",
+            "용암이 조용히 흘러넘친 분출",
+            "땅속에서 마그마가 천천히 굳은 것"
+          ],
+          "answer": 0,
+          "explanation": "마그마가 바닷물이나 지하수를 만나면 물이 순간적으로 끓어 터지면서 격렬하게 폭발해요(수성화산 활동). 이때 마그마가 잘게 부서진 화산재가 화구 둘레에 쌓여 응회환이 돼요.",
+          "missionId": "hydro-quiz",
+          "missionLabel": "수성화산 퀴즈"
+        },
+        {
+          "id": "e4",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -160,
+          "target": "exit",
+          "label": "출구 쪽으로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "e5",
+          "type": "scene",
+          "pitch": -34,
+          "yaw": 60,
+          "target": "walkway",
+          "label": "바다 옆 산책로로"
+        }
+      ]
+    },
+    {
+      "id": "exit",
+      "type": "pano",
+      "title": "출구 앞 버섯바위",
+      "panorama": "images/exit.jpg",
+      "panoramaSmall": "images/m/exit.jpg",
+      "thumb": "thumbs/exit.jpg",
+      "view": {
+        "pitch": 12,
+        "yaw": -40,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "f1",
+          "type": "info",
+          "pitch": 30,
+          "yaw": -30,
+          "label": "버섯 모양",
+          "title": "지붕처럼 튀어나온 바위",
+          "text": "바위 윗부분이 지붕처럼 넓게 튀어나와 있어요. 아래쪽 층이 위쪽 층보다 무르거나 파도와 바람을 더 많이 받아서 먼저 깎여 나갔기 때문이에요. 단단함이 다른 층이 번갈아 쌓여 있으면 이렇게 깎이는 정도가 달라져요."
+        },
+        {
+          "id": "f2",
+          "mission": true,
+          "type": "info",
+          "pitch": 8,
+          "yaw": -150,
+          "label": "절벽 층",
+          "title": "건너편 절벽의 층",
+          "text": "왼쪽 뒤 절벽에도 수평에 가까운 층이 겹겹이 보여요. 같은 용머리라도 쌓인 곳에 따라 층의 기울기가 달라요. 오늘 본 여러 방향의 층을 떠올려 보세요.",
+          "missionId": "far-layer-find",
+          "missionLabel": "용머리해안 건너편 절벽 층 찾기"
+        },
+        {
+          "id": "f3",
+          "type": "scene",
+          "pitch": -26,
+          "yaw": 100,
+          "target": "end",
+          "label": "출구로",
+          "shape": "bigArrow",
+          "bg": "none",
+          "floor": true,
+          "size": 120
+        },
+        {
+          "id": "f4",
+          "type": "scene",
+          "pitch": -30,
+          "yaw": 160,
+          "target": "crossbed",
+          "label": "안쪽으로"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "pano",
+      "title": "탐방로 끝",
+      "panorama": "images/end.jpg",
+      "panoramaSmall": "images/m/end.jpg",
+      "thumb": "thumbs/end.jpg",
+      "view": {
+        "pitch": 4,
+        "yaw": 10,
+        "hfov": 100
+      },
+      "hotspots": [
+        {
+          "id": "g1",
+          "type": "info",
+          "pitch": 8,
+          "yaw": 10,
+          "label": "안내판",
+          "title": "안내판으로 정리하기",
+          "text": "용머리해안 탐방을 마쳤어요. 안내판에서 용머리가 만들어진 과정을 다시 확인해 보세요.\n화산재 층(응회암), 화구가 옮겨 가며 바뀐 층의 방향, 파도가 만든 해식애와 파식대, 바람과 소금이 만든 풍화혈을 모두 찾았나요?"
+        },
+        {
+          "id": "g2",
+          "mission": true,
+          "type": "quiz",
+          "pitch": -8,
+          "yaw": 125,
+          "label": "퀴즈",
+          "question": "용머리해안의 절벽 아래에 평평한 바위 바닥(파식대)을 만든 것은 무엇일까요?",
+          "choices": [
+            "파도의 침식",
+            "빙하의 침식",
+            "강물의 퇴적"
+          ],
+          "answer": 0,
+          "explanation": "파도가 절벽 아래를 깎아 절벽이 뒤로 물러나면, 깎여 나간 자리에 평평한 파식대가 남아요.",
+          "missionId": "platform-quiz",
+          "missionLabel": "용머리해안 파식대 퀴즈"
+        },
+        {
+          "id": "g3",
+          "type": "scene",
+          "pitch": -24,
+          "yaw": -115,
+          "target": "entrance",
+          "label": "처음으로"
+        }
+      ]
+    }
+  ]
+}
