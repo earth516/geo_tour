@@ -351,6 +351,37 @@
       return (h.mission ? ' tp-mission-hs' : '') + (this.done[h.id] ? ' tp-done' : '') + txt;
     }
 
+    // 글 안내판 너비 맞추기: 정한 너비에서의 줄 수는 그대로 두고, 가장 좁은 너비로 줄여서
+    // 줄 길이를 고르게 함 → 양쪽 정렬과 함께 왼쪽·오른쪽 여백이 똑같아 보임
+    _fitSoon() {
+      if (this._fitT) return;
+      this._fitT = requestAnimationFrame(() => {
+        this._fitT = null;
+        this._fitPanels();
+        if (!this._fitFonts && document.fonts && document.fonts.ready) {
+          this._fitFonts = true;
+          document.fonts.ready.then(() => this._fitPanels());
+        }
+      });
+    }
+    _fitPanels() {
+      this.root.querySelectorAll('.tp-panel-txt').forEach((box) => {
+        box.style.width = '';
+        const max = box.getBoundingClientRect().width ? parseFloat(getComputedStyle(box).maxWidth) : 0;
+        if (!max || !isFinite(max)) return;
+        box.style.width = max + 'px';
+        const h0 = box.offsetHeight;
+        if (!h0) { box.style.width = ''; return; }
+        let lo = Math.round(max * 0.35), hi = Math.round(max);
+        while (hi - lo > 2) {
+          const mid = (lo + hi) >> 1;
+          box.style.width = mid + 'px';
+          if (box.offsetHeight > h0) lo = mid; else hi = mid;
+        }
+        box.style.width = hi + 'px';
+      });
+    }
+
     _panoHotspots(s) {
       this._hsEls = {};
       this._applyHsSize();
@@ -360,7 +391,7 @@
         yaw: h.yaw,
         scale: h.type === 'panel' && h.sizeMode === 'perspective', // 원근 모드만 Pannellum이 거리에 따라 크기 조절
         cssClass: 'tp-hs tp-hs-' + h.type + (this.selectedId === h.id ? ' tp-selected' : '') + this._hsState(h),
-        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; if (this.edit) this._bindDrag(div, h, 'pano'); },
+        createTooltipFunc: (div) => { div.appendChild(buildHotspotEl(h, this.resolve)); this._hsEls[h.id] = div; if (this.edit) this._bindDrag(div, h, 'pano'); if (h.type === 'panel' && !h.image) this._fitSoon(); },
         clickHandlerFunc: (ev) => this._hsClick(h, ev)
       }));
     }

@@ -75,7 +75,7 @@
 }
 .tp-panel { border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.45); max-width: calc(100vw - 32px); }
 .tp-panel-img img { display: block; width: 100%; height: auto; }
-.tp-panel-txt { background: rgba(10,12,16,.78); padding: 7px 10px; font-size: 16px; line-height: 1.45; border: 1px solid rgba(255,255,255,.25); display: flex; gap: 10px; align-items: flex-start; }
+.tp-panel-txt { background: rgba(10,12,16,.78); padding: 8px 12px; font-size: 16px; line-height: 1.45; border: 1px solid rgba(255,255,255,.25); display: flex; gap: 10px; align-items: flex-start; }
 .tp-sign-text { flex: 1 1 auto; min-width: 0; word-break: keep-all; overflow-wrap: break-word; }
 .tp-sign-icon { flex: 0 0 auto; font-size: 1.15em; line-height: 1.3; }
 .tp-hl { color: #ff8a8a; font-weight: inherit; }
@@ -90,7 +90,7 @@
 .tp-font-gwedu .tp-hl { font-weight: 700; }
 .tp-style-sign, .tp-style-note {
   color: #1d1d1f;
-  border: 0; border-radius: 3px; padding: 6px 10px 7px; letter-spacing: 0;
+  border: 0; border-radius: 3px; padding: 8px 12px; letter-spacing: 0;
   box-shadow: 0 8px 22px rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.08);
 }
 .tp-style-sign { background: #fffefb; }
@@ -382,3 +382,7 @@ button.tp-set-row:hover, label.tp-set-row:hover { background: rgba(255,255,255,.
 @media (max-width: 600px), (max-height: 500px) {
   .tp-panel-txt { max-width: min(var(--tp-w, 320px), calc((100vw - 32px) / .62)); }
 }
+
+/* 글 안내판: 양쪽 정렬 (줄 끝을 왼쪽·오른쪽 모두 맞춤) */
+.tp-panel-txt .tp-sign-text { text-align: justify; text-justify: inter-word; }
+.tp-panel-txt { gap: 8px; }
