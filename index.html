@@ -117,7 +117,17 @@
 </svg></div>
   <ul class="trips" id="list"><li class="msg">불러오는 중…</li></ul>
 </div>
-<footer><a href="editor.html">투어 편집기</a></footer>
+<footer id="edFoot" hidden><a href="editor.html">투어 편집기</a></footer>
+<script>
+/* 투어 편집기 링크: 허브에 교사 계정으로 로그인했을 때(또는 내 컴퓨터에서 시험할 때)만 보임 */
+(function () {
+  var u = null;
+  try { u = JSON.parse(localStorage.getItem('sj_hub_user') || 'null'); } catch (e) { /* ignore */ }
+  var role = u && String(u.role || '').toLowerCase();
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  if (local || role === 'teacher' || role === 'admin' || role === '교사') document.getElementById('edFoot').hidden = false;
+})();
+</script>
 <script>
 (async function () {
   const PROJ = {"W": 671.5, "H": 660.0, "K": 100, "C": 0.8090169943749475, "LON0": 123.9, "LAT1": 39.3};

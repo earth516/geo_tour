@@ -88,6 +88,23 @@
 <script src="assets/vendor/pannellum.js"></script>
 <script src="assets/vendor/jszip.min.js"></script>
 <script src="assets/js/tourplayer.js"></script>
+<script>
+/* 교사 계정(허브 로그인)이 아니면 편집기를 열지 않고 안내만 보여 줌 — 퀴즈 정답 미리 보기 방지 */
+(function () {
+  var u = null;
+  try { u = JSON.parse(localStorage.getItem('sj_hub_user') || 'null'); } catch (e) { /* ignore */ }
+  var role = u && String(u.role || '').toLowerCase();
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  if (local || role === 'teacher' || role === 'admin' || role === '교사') return;
+  window.EDITOR_LOCKED = true;
+  document.body.innerHTML =
+    '<div class="ed-lock"><div class="ed-lock-box">' +
+    '<h1>선생님용 화면이에요</h1>' +
+    '<p>투어 편집기는 선생님만 쓸 수 있어요.<br>선생님이라면 허브에 교사 계정으로 로그인한 뒤 다시 열어 주세요.</p>' +
+    '<p class="ed-lock-btns"><a href="https://earth516.github.io/earthscience/">허브에서 로그인하기</a> <a href="./" class="ed-lock-sub">답사 목록으로</a></p>' +
+    '</div></div>';
+})();
+</script>
 <script src="assets/js/editor.js"></script>
 </body>
 </html>

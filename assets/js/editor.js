@@ -1,6 +1,7 @@
 /* 가상 답사 편집기 */
 (function () {
   'use strict';
+  if (window.EDITOR_LOCKED) return; // 교사 계정이 아니면 편집기를 열지 않음 (editor.html 참고)
 
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

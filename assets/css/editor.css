@@ -194,3 +194,12 @@ button:disabled { opacity: .45; cursor: default; }
 .ed-loc { display: grid; gap: 6px; }
 .ed-loc input.ed-bad { border-color: #e5484d; background: #fff5f5; }
 .ed-mission .ed-sub { display: block; margin: 8px 0 3px; font-size: 12px; opacity: .75; }
+
+/* 교사 계정이 아닐 때 안내 */
+.ed-lock { position: fixed; inset: 0; display: grid; place-items: center; background: #0f151a; color: #e8eef2; font-family: 'GeoPretendard', 'Pretendard', system-ui, sans-serif; padding: 20px; }
+.ed-lock-box { max-width: 420px; text-align: center; }
+.ed-lock h1 { font-size: 22px; margin: 0 0 12px; }
+.ed-lock p { line-height: 1.6; color: #b9c4cc; margin: 0 0 18px; }
+.ed-lock-btns a { display: inline-block; margin: 4px; padding: 10px 16px; border-radius: 10px; background: #ffb020; color: #1a1300; font-weight: 700; text-decoration: none; }
+.ed-lock-btns a.ed-lock-sub { background: #26323b; color: #e8eef2; }
+.ed-lock-btns a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
