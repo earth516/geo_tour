@@ -25,7 +25,8 @@
       "view": {
         "pitch": -3,
         "yaw": 0,
-        "hfov": 100
+        "hfov": 100,
+        "mobileYaw": -4
       },
       "hotspots": [
         {

@@ -239,6 +239,9 @@
         // 시작 시점: wide(기본) = 가장 넓게 축소하고 눈높이(수평)에서 시작, 방향만 장면 설정을 따름
         //            saved = 편집기에서 정한 시작 시점 그대로
         let sv = Object.assign({}, s.view || {});
+        // 좁은 화면(휴대폰 세로)에서는 안내판이 잘리지 않게 정해 둔 방향(mobileYaw)이 있으면 그걸로 시작
+        if (!this.edit && sv.mobileYaw != null && window.innerWidth < 700) sv.yaw = sv.mobileYaw;
+        delete sv.mobileYaw;
         if (!this.edit && (this.tour.startView || 'wide') === 'wide') sv = { yaw: sv.yaw || 0, pitch: 0, hfov: wideHfov(this.root) };
         this._renderPano(holder, s, Object.assign(sv, view || {}));
       }

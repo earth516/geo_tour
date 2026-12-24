@@ -25,7 +25,8 @@
       "view": {
         "pitch": 10,
         "yaw": -25,
-        "hfov": 100
+        "hfov": 100,
+        "mobileYaw": -4
       },
       "hotspots": [
         {
@@ -80,7 +81,8 @@
       "view": {
         "pitch": 5,
         "yaw": -20,
-        "hfov": 100
+        "hfov": 100,
+        "mobileYaw": -50
       },
       "hotspots": [
         {
@@ -450,7 +452,8 @@
       "view": {
         "pitch": 22,
         "yaw": 10,
-        "hfov": 110
+        "hfov": 110,
+        "mobileYaw": -19
       },
       "hotspots": [
         {
