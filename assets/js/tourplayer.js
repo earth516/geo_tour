@@ -137,6 +137,12 @@
       case 'info': return "'" + (h.title || lab || '정보') + "' 설명 읽기";
       case 'quiz': {
         if (lab && lab !== '퀴즈') return '퀴즈 풀기: ' + lab;
+        // 미션 이름이 있으면 그걸로 짧게 (앞의 장소 이름과 끝의 '퀴즈'는 빼서 보여 줌)
+        let ml = String(h.missionLabel || '').replace(/\s+/g, ' ').trim().replace(/\s*퀴즈$/, '');
+        const w = ml.split(' ');
+        const ttl = String((tour && tour.title) || '');
+        if (w.length > 1 && (ttl.indexOf(w[0]) >= 0 || (w[0].length >= 3 && ttl.indexOf(w[0].slice(0, 2)) >= 0))) ml = w.slice(1).join(' ');
+        if (ml) return '퀴즈: ' + ml;
         const q = String(h.question || '').replace(/\s+/g, ' ').trim();
         return q ? '퀴즈: ' + (q.length > 26 ? q.slice(0, 25) + '…' : q) : '퀴즈 풀기';
       }
@@ -355,7 +361,7 @@
     }
 
     // 글 안내판 너비 맞추기: 정한 너비에서의 줄 수는 그대로 두고, 가장 좁은 너비로 줄여서
-    // 줄 길이를 고르게 함 → 양쪽 정렬과 함께 왼쪽·오른쪽 여백이 똑같아 보임
+    // 줄 길이를 고르게 함 → 왼쪽 정렬에서도 오른쪽 빈 곳이 생기지 않음
     _fitSoon() {
       if (this._fitT) return;
       this._fitT = requestAnimationFrame(() => {
@@ -617,6 +623,7 @@
         if (!setBox.hidden && !e.target.closest('.tp-settings, .tp-b-set')) closeSet();
       });
       this.vol = { bgm: 0.35, narr: 1 };
+      try { this.sfxOn = localStorage.getItem('tp-sfx') !== '0'; } catch (e) { this.sfxOn = true; }
       try {
         const v = JSON.parse(localStorage.getItem('tp-volume') || 'null');
         if (v) this.vol = Object.assign(this.vol, v);
@@ -712,11 +719,34 @@
     _showIntro() {
       const t = this.tour;
       const o = el('div', 'tp-intro');
+      const nScene = (t.scenes || []).length;
+      const nMis = (this.missions || []).length;
+      const nDone = (this.missions || []).filter((m) => this.done[m.h.id]).length;
+      const learn = (t.learn || []).filter((x) => String(x).trim());
+      let goal = '';
+      if (nMis || learn.length) {
+        goal = '<div class="tp-goal">' +
+          (nMis ? '<div class="tp-goal-badge" hidden></div>' +
+            '<ul class="tp-goal-nums"><li><b>' + nMis + '</b>미션</li>' +
+            (this.quizTotal ? '<li><b>' + this.quizTotal + '</b>퀴즈</li>' : '') +
+            '<li><b>' + nScene + '</b>장소</li></ul>' : '') +
+          (learn.length ? '<div class="tp-goal-learn"><small>이번 답사에서 배울 개념</small><div>' +
+            learn.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div></div>' : '') +
+          '</div>';
+      }
       o.innerHTML = '<div class="tp-intro-card"><h1>' + esc(t.title || '가상 답사') + '</h1>' +
-        (t.description ? '<p>' + nl2br(t.description) + '</p>' : '') +
-        '<button class="tp-intro-go">답사 시작</button></div>';
+        (t.description ? '<p>' + nl2br(t.description) + '</p>' : '') + goal +
+        '<button class="tp-intro-go">' + (nDone && nDone < nMis ? '이어서 답사하기 (' + nDone + '/' + nMis + ')' : '답사 시작') + '</button></div>';
+      if (nMis) this._loadBadge().then((b) => {
+        const box = o.querySelector('.tp-goal-badge');
+        if (!b || !box) return;
+        box.innerHTML = '<span class="tp-goal-medal" style="background:' + esc(b.color || '#22c07a') + '">' + esc(b.icon || '🏅') + '</span>' +
+          '<span><small>미션 ' + nMis + '개를 모두 끝내면</small><b>' + esc(b.name || '') + '</b> 배지를 받아요</span>';
+        box.hidden = false;
+      });
       o.querySelector('.tp-intro-go').onclick = () => {
         o.remove();
+        this._sfx('tap');
         if (this.bgm) this._setBgm(true);
       };
       this.root.appendChild(o);
@@ -768,55 +798,87 @@
 
     _openQuiz(h) {
       // 틀리면 고른 보기만 막고 다시 풀게 함. 맞히면 정답·해설을 보여 주고 미션 완료.
+      // 이미 맞힌 퀴즈는 '다시 풀어 보기'로 연습할 수 있음 (점수·미션 기록은 그대로).
       const st = this.quiz[h.id] || (this.quiz[h.id] = { tries: 0, wrong: [], ok: false, firstOk: false });
       if (!st.wrong) st.wrong = [];
       const ans = Number(h.answer);
-      const choices = (h.choices || []).map((c, i) => ({ c, i })).filter((o) => String(o.c).trim() !== '');
+      let choices = (h.choices || []).map((c, i) => ({ c, i })).filter((o) => String(o.c).trim() !== '');
+      // 보기 순서를 섞어서 보여 줌 (편집 화면에서는 원래 순서)
+      const shuffle = () => {
+        if (this.edit) return;
+        for (let k = choices.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [choices[k], choices[j]] = [choices[j], choices[k]]; }
+      };
+      shuffle();
+      let prac = null; // 다시 풀기 상태 { tries, wrong, ok }
       const body = this._openModal(
         '<div class="tp-quiz-tag">퀴즈</div><h2>' + nl2br(h.question || '') + '</h2>' +
-        '<div class="tp-choices">' + choices.map((o, k) =>
-          '<button class="tp-choice" data-i="' + o.i + '"><b>' + (k + 1) + '</b> ' + esc(o.c) + '</button>').join('') + '</div>' +
+        '<div class="tp-choices"></div>' +
         '<div class="tp-quiz-result" hidden></div>');
+      const box = body.querySelector('.tp-choices');
       const res = body.querySelector('.tp-quiz-result');
+      const draw = () => {
+        box.innerHTML = choices.map((o, k) =>
+          '<button class="tp-choice" data-i="' + o.i + '"><b>' + (k + 1) + '</b> <span>' + esc(o.c) + '</span></button>').join('');
+        box.querySelectorAll('.tp-choice').forEach((b) => { b.onclick = () => pick(Number(b.dataset.i)); });
+      };
+      const cur = () => prac || st;
+      const explain = () => (h.explanation ? '<div class="tp-card-text">' + paras(h.explanation) + '</div>' : '');
       const paint = (justWrong) => {
-        body.querySelectorAll('.tp-choice').forEach((b) => {
+        const s2 = cur();
+        box.querySelectorAll('.tp-choice').forEach((b) => {
           const i = Number(b.dataset.i);
-          const wrong = st.wrong.indexOf(i) >= 0;
+          const wrong = s2.wrong.indexOf(i) >= 0;
           b.classList.toggle('tp-wrong', wrong);
-          b.classList.toggle('tp-correct', st.ok && i === ans);
-          b.disabled = st.ok || wrong;
+          b.classList.toggle('tp-correct', s2.ok && i === ans);
+          b.disabled = s2.ok || wrong;
         });
-        if (st.ok) {
+        if (s2.ok) {
           res.hidden = false;
           res.className = 'tp-quiz-result tp-ok';
-          res.innerHTML = '<b>' + (st.firstOk ? '정답이에요!' : '정답이에요! (' + st.tries + '번 만에 맞혔어요)') + '</b>' +
-            (h.explanation ? '<div class="tp-card-text">' + paras(h.explanation) + '</div>' : '');
+          const head = prac
+            ? (prac.tries === 1 ? '이번엔 한 번에 맞혔어요!' : '다시 맞혔어요! (' + prac.tries + '번 만에)')
+            : (st.firstOk ? '정답이에요!' : '정답이에요! (' + st.tries + '번 만에 맞혔어요)');
+          res.innerHTML = '<b>' + head + '</b>' + explain() +
+            (this.edit ? '' : '<button type="button" class="tp-btn tp-retry">↻ 다시 풀어 보기</button>');
+          const rb = res.querySelector('.tp-retry');
+          if (rb) rb.onclick = () => {
+            prac = { tries: 0, wrong: [], ok: false };
+            shuffle(); draw(); paint(false);
+            const f = box.querySelector('.tp-choice'); if (f) f.focus();
+          };
         } else if (justWrong) {
           res.hidden = false;
           res.className = 'tp-quiz-result tp-no';
-          res.innerHTML = '<b>아쉬워요. 다른 답을 골라 보세요.</b>';
+          res.innerHTML = '<b>아쉬워요. 사진을 다시 살펴보고 다른 답을 골라 보세요.</b>';
         } else {
           res.hidden = true;
         }
       };
-      paint(false);
-      body.querySelectorAll('.tp-choice').forEach((b) => {
-        b.onclick = () => {
-          if (st.ok) return;
-          const picked = Number(b.dataset.i);
-          st.tries = (st.tries || 0) + 1;
-          if (picked === ans) {
-            st.ok = true;
-            st.firstOk = st.tries === 1;
-          } else if (st.wrong.indexOf(picked) < 0) {
-            st.wrong.push(picked);
-          }
-          paint(!st.ok);
+      const pick = (picked) => {
+        const s2 = cur();
+        if (s2.ok) return;
+        s2.tries = (s2.tries || 0) + 1;
+        if (picked === ans) s2.ok = true;
+        else if (s2.wrong.indexOf(picked) < 0) s2.wrong.push(picked);
+        this._quizFx = { picked, ok: picked === ans };
+        this._sfx(picked === ans ? 'ok' : 'no');
+        if (s2 === st) {
+          if (st.ok) st.firstOk = st.tries === 1;
           this._updateScore();
           this._save();
           if (st.ok) this._markDone(h);
-        };
-      });
+        }
+        paint(!s2.ok);
+        const fx = this._quizFx; this._quizFx = null;
+        const btn = fx && box.querySelector('.tp-choice[data-i="' + fx.picked + '"]');
+        if (btn && !this._calm()) {
+          btn.classList.remove('tp-pop', 'tp-shake'); void btn.offsetWidth;
+          btn.classList.add(fx.ok ? 'tp-pop' : 'tp-shake');
+          if (fx.ok) this._burst(btn);
+        }
+      };
+      draw();
+      paint(false);
     }
 
     /* ---------- ⚙ 설정 ---------- */
@@ -836,7 +898,8 @@
         '<input type="checkbox" class="tp-set-bgmon"' + (this.bgm.paused ? '' : ' checked') + ' title="켜기/끄기"></div>';
       if (hasNarr) html += '<div class="tp-set-row"><span class="tp-set-ic">🎙</span><span><b>음성 설명 소리</b>' +
         '<input type="range" class="tp-set-narr" min="0" max="100" value="' + Math.round(this.vol.narr * 100) + '"></span></div>';
-      if (!this.bgm && !hasNarr) html += '<div class="tp-set-row tp-set-off"><span class="tp-set-ic">🔇</span><span><b>소리</b><small>이 투어에는 배경음악이나 음성 설명이 없어요.</small></span></div>';
+      html += '<label class="tp-set-row"><span class="tp-set-ic">🔔</span><span><b>효과음</b><small>정답을 맞히거나 미션을 끝낼 때 소리가 나요.</small></span>' +
+        '<input type="checkbox" class="tp-set-sfx"' + (this.sfxOn ? ' checked' : '') + '></label>';
       box.innerHTML = html;
       box.querySelector('.tp-set-x').onclick = () => { box.hidden = true; };
       box.querySelector('.tp-set-vr').onclick = () => { box.hidden = true; this.enterVR(); };
@@ -847,8 +910,104 @@
       if (sb) sb.oninput = () => { this.vol.bgm = sb.value / 100; if (this.narr.paused) this.bgm.volume = this.vol.bgm; saveVol(); };
       const sbo = box.querySelector('.tp-set-bgmon');
       if (sbo) sbo.onchange = () => this._setBgm(sbo.checked);
+      const sf = box.querySelector('.tp-set-sfx');
+      if (sf) sf.onchange = () => {
+        this.sfxOn = sf.checked;
+        try { localStorage.setItem('tp-sfx', sf.checked ? '1' : '0'); } catch (e) { /* ignore */ }
+        if (sf.checked) this._sfx('ok');
+      };
       const sn = box.querySelector('.tp-set-narr');
       if (sn) sn.oninput = () => { this.vol.narr = sn.value / 100; this.narr.volume = this.vol.narr; saveVol(); };
+    }
+
+    /* ---------- 효과음 (파일 없이 소리를 만들어 냄) ---------- */
+    _sfx(kind) {
+      if (this.edit || !this.sfxOn) return;
+      const NOTES = {
+        tap: [[660, 0, 0.08]],
+        ok: [[784, 0, 0.13], [1175, 0.1, 0.28]],
+        no: [[196, 0, 0.16, 'triangle'], [165, 0.1, 0.2, 'triangle']],
+        mission: [[880, 0, 0.09], [1109, 0.07, 0.09], [1319, 0.14, 0.22]],
+        half: [[659, 0, 0.1], [880, 0.09, 0.1], [1047, 0.18, 0.1], [1319, 0.27, 0.3]],
+        finish: [[523, 0, 0.16], [659, 0.14, 0.16], [784, 0.28, 0.16], [1047, 0.42, 0.55], [784, 0.42, 0.55]]
+      }[kind];
+      if (!NOTES) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = this._ac || (this._ac = new AC());
+        if (ctx.state === 'suspended') ctx.resume();
+        NOTES.forEach(([f, at, dur, type]) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = type || 'sine';
+          o.frequency.value = f;
+          const t0 = ctx.currentTime + at;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t0); o.stop(t0 + dur + 0.03);
+        });
+      } catch (e) { /* 소리를 못 내도 답사는 그대로 */ }
+    }
+
+    _calm() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    // 미션 완료 알림 (위쪽 가운데, 창이 열려 있어도 보임)
+    _cheer(html, big) {
+      let c = this.root.querySelector('.tp-cheer');
+      if (!c) { c = el('div', 'tp-cheer'); c.setAttribute('role', 'status'); this.root.appendChild(c); }
+      c.innerHTML = html;
+      c.classList.toggle('tp-cheer-big', !!big);
+      c.classList.remove('tp-show'); void c.offsetWidth; c.classList.add('tp-show');
+      clearTimeout(this._cheerT);
+      this._cheerT = setTimeout(() => c.classList.remove('tp-show'), big ? 3000 : 2200);
+    }
+
+    // 버튼 둘레로 별가루가 튀는 효과
+    _burst(target) {
+      if (!target || this._calm()) return;
+      const b = el('span', 'tp-burst');
+      for (let i = 0; i < 10; i++) {
+        const p = el('i');
+        const a = (i / 10) * Math.PI * 2, r = 34 + (i % 3) * 10;
+        p.style.setProperty('--dx', Math.cos(a) * r + 'px');
+        p.style.setProperty('--dy', Math.sin(a) * r + 'px');
+        p.style.background = ['#ffb020', '#18a058', '#9b59ff', '#3b82f6', '#ff5e7a'][i % 5];
+        b.appendChild(p);
+      }
+      target.appendChild(b);
+      setTimeout(() => b.remove(), 800);
+    }
+
+    // 답사를 모두 끝냈을 때 꽃가루
+    _confetti() {
+      if (this._calm()) return;
+      const cv = el('canvas', 'tp-confetti');
+      this.root.appendChild(cv);
+      const W = cv.width = this.root.clientWidth, H = cv.height = this.root.clientHeight;
+      const g = cv.getContext('2d');
+      const cols = ['#ffb020', '#18a058', '#9b59ff', '#3b82f6', '#ff5e7a', '#ffffff'];
+      const ps = Array.from({ length: Math.min(160, Math.round(W / 6)) }, () => ({
+        x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
+        vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 10,
+        w: 6 + Math.random() * 6, h: 4 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        c: cols[Math.floor(Math.random() * cols.length)]
+      }));
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = (now - t0) / 1000;
+        g.clearRect(0, 0, W, H);
+        ps.forEach((p) => {
+          p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - Math.max(0, k - 2) / 1);
+          g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+        });
+        if (k < 3) requestAnimationFrame(step); else cv.remove();
+      };
+      requestAnimationFrame(step);
     }
 
     _toast(msg) {
@@ -1106,7 +1265,18 @@
       this._save();
       this._hubRecord(h);
       this._renderMissions();
-      if (this.missions.every((m) => this.done[m.h.id])) {
+      const total = this.missions.length, n = this.missions.filter((m) => this.done[m.h.id]).length;
+      if (n < total) {
+        const half = n === Math.ceil(total / 2) && total >= 6;
+        if (h.type !== 'quiz') this._sfx(half ? 'half' : 'mission');
+        else if (half) setTimeout(() => this._sfx('half'), 350);
+        this._cheer(half
+          ? '🎉 <b>절반 왔어요!</b> 미션 <b class="tp-num">' + n + ' / ' + total + '</b>'
+          : '✓ <b>미션 완료</b> <b class="tp-num">' + n + ' / ' + total + '</b><small>' + (total - n) + '개 남았어요</small>', half);
+        const bm = this.ui && this.ui.bMission;
+        if (bm && !this._calm()) { bm.classList.remove('tp-bump'); void bm.offsetWidth; bm.classList.add('tp-bump'); }
+      }
+      if (n === total) {
         // 마지막 카드·퀴즈 해설을 읽을 시간을 준 뒤, 그 창을 닫으면 완료 화면을 보여 줌
         this._pendingFinish = true;
         setTimeout(() => { if (this._pendingFinish && this.ui.modal.hidden) this._showFinish(); }, 400);
@@ -1166,6 +1336,7 @@
     }
 
     _showFinish() {
+      const fresh = this._pendingFinish; // 마지막 미션을 막 끝낸 경우에만 축하 효과
       this._pendingFinish = false;
       const total = this.missions.length;
       const first = Object.values(this.quiz).filter((q) => q.ok && q.firstOk).length;
@@ -1193,6 +1364,12 @@
         inp.classList.remove('tp-need');
         try { sessionStorage.setItem('tp-name', inp.value); } catch (e) { /* ignore */ }
       };
+      // 처음 완료했을 때만 축하 (완료 화면을 다시 열 때는 조용히)
+      if (fresh && !this.edit) {
+        this._sfx('finish');
+        this._confetti();
+        body.querySelector('.tp-finish').classList.add('tp-finish-new');
+      }
       // 장소 배지 (tours/index.json 의 badge)
       this._loadBadge().then((b) => {
         const el = body.querySelector('.tp-finish-place');

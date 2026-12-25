@@ -468,6 +468,12 @@
     if (!t.scenes.length) { out.push({ level: 'warn', msg: '장면이 없어요.' }); return out; }
     if (!getScene(t.firstScene)) out.push({ level: 'error', msg: '첫 장면이 지정되지 않았어요.' });
     const ids = new Set(t.scenes.map((s) => s.id));
+    // 핫스팟 id는 투어 전체에서 겹치면 안 됨 (미션·퀴즈 기록이 id로 저장되기 때문)
+    const hsSeen = {};
+    t.scenes.forEach((s) => s.hotspots.forEach((h) => {
+      if (hsSeen[h.id]) out.push({ level: 'error', sceneId: s.id, hsId: h.id, msg: '<b>' + esc(s.title || '(제목 없음)') + '</b>: 핫스팟 id "' + esc(h.id) + '"가 다른 장면과 겹쳐요. 미션·퀴즈 기록이 섞이니 id를 바꿔 주세요.' });
+      hsSeen[h.id] = true;
+    }));
     t.scenes.forEach((s) => {
       const name = '<b>' + esc(s.title || '(제목 없음)') + '</b>: ';
       if (!s.title) out.push({ level: 'warn', sceneId: s.id, msg: name + '장면 제목이 없어요.' });
@@ -545,6 +551,8 @@
       field('투어 제목', '<input type="text" data-k="title" value="' + esc(t.title) + '">') +
       field('폴더 이름 (영어)', '<input type="text" data-k="id" value="' + esc(t.id) + '">', '주소에 쓰여요: viewer.html?tour=<b id="idPrev">' + esc(t.id) + '</b>') +
       field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
+      field('이번 답사에서 배울 개념', '<input type="text" id="learnIn" placeholder="예: 석회암, 용식, 종유석·석순·석주" value="' + esc((t.learn || []).join(', ')) + '">',
+        '쉼표(,)로 나눠 적으면 시작 화면에 개념 이름표로 나와요. 미션 수와 받을 배지도 함께 보여 줘요.') +
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
       field('목록 지도에 표시할 위치', '<div class="ed-loc">' +
           '<input type="text" id="locPlace" placeholder="지도 이름표 (예: 단양)" value="' + esc((t.location && t.location.place) || '') + '">' +
@@ -583,6 +591,11 @@
       changed();
     };
     ['#locPlace', '#locRegion', '#locLL'].forEach((q) => { $(q).oninput = locSave; });
+    $('#learnIn').oninput = (e) => {
+      const arr = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+      if (arr.length) t.learn = arr; else delete t.learn;
+      changed();
+    };
     $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
