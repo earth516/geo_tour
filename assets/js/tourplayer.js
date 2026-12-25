@@ -231,7 +231,25 @@
       if (!this.edit && !this.opts.skipIntro) this._showIntro();
     }
 
-    loadScene(id, view) {
+    // 화살표로 걸어 들어왔을 때 바라볼 방향: 새 장면에서 '왔던 장면으로 돌아가는 화살표'의 반대쪽 (= 걸어온 방향 그대로 앞)
+    _walkYaw(s, fromId) {
+      if (this.edit || !fromId || fromId === s.id || this.tour.walkView === false) return null;
+      const back = (s.hotspots || []).find((h) => h.type === 'scene' && h.target === fromId && h.yaw != null);
+      if (!back) return null;
+      let y = Number(back.yaw) + 180;
+      if (y > 180) y -= 360;
+      return y;
+    }
+
+    // 화살표(장면 이동 버튼)로 이동 — 걸어가는 시야로 시작
+    _walkTo(targetId) {
+      const t = this.getScene(targetId);
+      if (!t) return;
+      const y = this._walkYaw(t, this.sceneId);
+      this.loadScene(targetId, null, y);
+    }
+
+    loadScene(id, view, walkYaw) {
       const s = this.getScene(id);
       if (!s) return;
       const prev = this.sceneId;
@@ -248,6 +266,7 @@
         // 좁은 화면(휴대폰 세로)에서는 안내판이 잘리지 않게 정해 둔 방향(mobileYaw)이 있으면 그걸로 시작
         if (!this.edit && sv.mobileYaw != null && window.innerWidth < 700) sv.yaw = sv.mobileYaw;
         delete sv.mobileYaw;
+        if (walkYaw != null) sv.yaw = walkYaw;   // 걸어온 방향 그대로 (미션은 둘러보며 찾기)
         if (!this.edit && (this.tour.startView || 'wide') === 'wide') sv = { yaw: sv.yaw || 0, pitch: 0, hfov: wideHfov(this.root) };
         this._renderPano(holder, s, Object.assign(sv, view || {}));
       }
@@ -530,7 +549,7 @@
       if (h.type !== 'quiz') this._markDone(h);
       switch (h.type) {
         case 'scene':
-          if (this.getScene(h.target)) this.loadScene(h.target);
+          if (this.getScene(h.target)) this._walkTo(h.target);
           break;
         case 'info': this._openInfo(h); break;
         case 'quiz': this._openQuiz(h); break;
@@ -736,11 +755,13 @@
       }
       o.innerHTML = '<div class="tp-intro-card"><h1>' + esc(t.title || '가상 답사') + '</h1>' +
         (t.description ? '<p>' + nl2br(t.description) + '</p>' : '') + goal +
-        '<button class="tp-intro-go">' + (nDone && nDone < nMis ? '이어서 답사하기 (' + nDone + '/' + nMis + ')' : '답사 시작') + '</button></div>';
+        '<button class="tp-intro-go">' + (nDone && nDone < nMis ? '이어서 답사하기 (' + nDone + '/' + nMis + ')' : '답사 시작') + '</button>' +
+        (nMis && this._hubOn() && !hubUser() ? '<p class="tp-intro-tip">허브에 로그인하고 시작하면 배지가 기록되고, 다음에 이 기기에서 이어서 할 수 있어요. <a href="' + HUB.home + '" target="_blank" rel="noopener">허브로 가기</a></p>' : '') +
+        '</div>';
       if (nMis) this._loadBadge().then((b) => {
         const box = o.querySelector('.tp-goal-badge');
         if (!b || !box) return;
-        box.innerHTML = '<span class="tp-goal-medal" style="background:' + esc(b.color || '#22c07a') + '">' + esc(b.icon || '🏅') + '</span>' +
+        box.innerHTML = this._medalHtml(b, 'tp-goal-medal') +
           '<span><small>미션 ' + nMis + '개를 모두 끝내면</small><b>' + esc(b.name || '') + '</b> 배지를 받아요</span>';
         box.hidden = false;
       });
@@ -1146,7 +1167,7 @@
       if (prog >= 1 && vr.dwell) {
         const h = targets.find((x) => x.id === vr.dwell.id);
         vr.dwell = null;
-        if (h) { if (!this.edit) this._markDone(h); this.loadScene(h.target); }
+        if (h) { if (!this.edit) this._markDone(h); this._walkTo(h.target); }
       }
     }
 
@@ -1164,7 +1185,10 @@
       this.missions.forEach((m) => { if (this.done[m.h.id]) this._hubQueue(m); });
       this._hubFlush();
       // 다른 탭에서 허브에 로그인하고 돌아오면 다시 보내기
-      const again = () => { this._renderMissions(); this._hubFlush(); };
+      const again = () => {
+        if (this._progressUserChanged()) this.missions.forEach((m) => { if (this.done[m.h.id]) this._hubQueue(m); });
+        this._renderMissions(); this._hubFlush();
+      };
       window.addEventListener('focus', again);
       window.addEventListener('storage', (e) => { if (e.key === 'sj_hub_user') again(); });
     }
@@ -1374,7 +1398,7 @@
       this._loadBadge().then((b) => {
         const el = body.querySelector('.tp-finish-place');
         if (!b || !el) return;
-        el.innerHTML = '<span class="tp-finish-medal" style="background:' + esc(b.color || '#22c07a') + '">' + esc(b.icon || '🏅') + '</span>' +
+        el.innerHTML = this._medalHtml(b, 'tp-finish-medal') +
           '<span><small>장소 배지 획득</small><b>' + esc(b.name || '') + '</b></span>';
         el.hidden = false;
       });
@@ -1400,6 +1424,15 @@
         }
         btn.disabled = false; btn.textContent = '🖼️ 이미지로 저장';
       };
+    }
+
+    // 배지 그림 (badge.img 가 있으면 그림, 없으면 색 동그라미 + 이모지)
+    // 그림 파일: badge.img, 없으면 assets/badges/투어폴더이름.webp — 그림을 못 불러오면 이모지로 바뀜
+    _badgeImg(b) { return b.img || ('assets/badges/' + (this.opts.tourId || this.tour.id) + '.webp'); }
+    _medalHtml(b, cls) {
+      const emoji = '<span class="' + cls + '" style="background:' + esc(b.color || '#22c07a') + '">' + esc(b.icon || '🏅') + '</span>';
+      return '<span class="' + cls + ' tp-medal-img"><img src="' + esc(this._badgeImg(b)) + '" alt="" draggable="false"' +
+        ' onerror="this.parentNode.outerHTML=this.dataset.fb" data-fb="' + esc(emoji) + '"></span>';
     }
 
     _loadBadge() {
@@ -1457,9 +1490,15 @@
       // 배지
       let y = cy + 430;
       if (badge) {
-        g.fillStyle = badge.color || '#22c07a'; g.beginPath(); g.arc(W / 2, y + 70, 70, 0, Math.PI * 2); g.fill();
-        g.font = '72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-        g.fillText(badge.icon || '🏅', W / 2, y + 74); g.textBaseline = 'alphabetic';
+        const bimg = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = this._badgeImg(badge); });
+        if (bimg) {
+          const bh = 160, bw = bimg.width * bh / bimg.height;
+          g.drawImage(bimg, W / 2 - bw / 2, y - 14, bw, bh);
+        } else {
+          g.fillStyle = badge.color || '#22c07a'; g.beginPath(); g.arc(W / 2, y + 70, 70, 0, Math.PI * 2); g.fill();
+          g.font = '72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+          g.fillText(badge.icon || '🏅', W / 2, y + 74); g.textBaseline = 'alphabetic';
+        }
         g.fillStyle = '#7a8591'; g.font = '400 30px ' + F; g.fillText('장소 배지 획득', W / 2, y + 190);
         g.fillStyle = '#16202a'; fit(badge.name || '', cw - 120, 44, '700'); g.fillText(badge.name || '', W / 2, y + 245);
         y += 300;
@@ -1480,20 +1519,67 @@
       return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'));
     }
 
-    // 같은 탭에서 새로고침해도 진행 상황 유지 (탭을 닫으면 지워짐 → 공용 컴퓨터에서도 다음 학생에게 안 남음)
+    /* ---------- 진행 기록 저장 ----------
+       - 허브에 로그인한 학생: 이 기기에 학번별로 저장(localStorage) → 탭을 닫거나 다음 날 열어도 이어서 해요.
+       - 로그인하지 않았을 때: 지금 탭에만 저장(sessionStorage) → 공용 컴퓨터에서 다음 학생에게 남지 않아요. */
     _storeKey() { return this.opts.persist && !this.edit ? 'tp-progress-' + (this.tour.id || 'tour') : null; }
+    _userKey() {
+      const k = this._storeKey(), u = hubUser();
+      return k && u ? k + '@' + u.id : null;
+    }
+    _readStore(st, key) {
+      try { const d = JSON.parse(st.getItem(key) || 'null'); return d && typeof d === 'object' ? d : null; } catch (e) { return null; }
+    }
+    // 두 기록 합치기: 끝낸 미션은 모두, 퀴즈는 맞힌 쪽(둘 다 맞혔으면 한 번에 맞힌 쪽)을 남김
+    _mergeProgress(list) {
+      const done = {}, quiz = {};
+      list.forEach((d) => {
+        if (!d) return;
+        Object.keys(d.done || {}).forEach((k) => { if (d.done[k]) done[k] = true; });
+        Object.keys(d.quiz || {}).forEach((k) => {
+          const a = quiz[k], b = d.quiz[k];
+          if (!b) return;
+          if (!a || (b.ok && !a.ok) || (b.ok && a.ok && b.firstOk && !a.firstOk)) quiz[k] = b;
+        });
+      });
+      return { done, quiz };
+    }
     _restore() {
       const k = this._storeKey();
       if (!k) return;
-      try {
-        const d = JSON.parse(sessionStorage.getItem(k) || 'null');
-        if (d) { this.done = d.done || {}; this.quiz = d.quiz || {}; }
-      } catch (e) { /* ignore */ }
+      const uk = this._userKey();
+      this._progUser = uk;
+      const m = this._mergeProgress([uk ? this._readStore(localStorage, uk) : null, this._readStore(sessionStorage, k)]);
+      this.done = m.done; this.quiz = m.quiz;
+    }
+    // 이 탭에서 허브 로그인 상태가 바뀌었을 때 (다른 탭에서 로그인·로그아웃하고 돌아옴)
+    _progressUserChanged() {
+      const k = this._storeKey();
+      if (!k) return false;
+      const uk = this._userKey();
+      if (uk === this._progUser) return false;
+      const wasGuest = !this._progUser;
+      this._progUser = uk;
+      if (uk) {
+        // 로그인 전(손님)으로 한 기록은 그 학생 기록에 합치고, 다른 학생 기록은 섞지 않음
+        const m = this._mergeProgress([this._readStore(localStorage, uk), wasGuest ? { done: this.done, quiz: this.quiz } : null]);
+        this.done = m.done; this.quiz = m.quiz;
+      } else {
+        this.done = {}; this.quiz = {};   // 로그아웃: 앞 학생 기록을 화면에서 지움
+      }
+      this._save();
+      this._updateScore();
+      this._renderMissions();
+      this.refreshHotspots();
+      return true;
     }
     _save() {
       const k = this._storeKey();
       if (!k) return;
-      try { sessionStorage.setItem(k, JSON.stringify({ done: this.done, quiz: this.quiz })); } catch (e) { /* ignore */ }
+      const data = JSON.stringify({ done: this.done, quiz: this.quiz, at: Date.now() });
+      try { sessionStorage.setItem(k, data); } catch (e) { /* ignore */ }
+      const uk = this._userKey();
+      if (uk && uk === this._progUser) { try { localStorage.setItem(uk, data); } catch (e) { /* ignore */ } }
     }
 
     _updateScore() {

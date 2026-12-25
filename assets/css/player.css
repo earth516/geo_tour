@@ -476,3 +476,13 @@ button.tp-set-row:hover, label.tp-set-row:hover { background: rgba(255,255,255,.
   .tp-goal-learn span { font-size: 13px; padding: 2px 9px; }
   .tp-intro-go { padding: 10px 28px; font-size: 16px; }
 }
+.tp-intro-card .tp-intro-tip { font-size: 13px; line-height: 1.5; opacity: .85; margin: 14px auto 0; max-width: 420px; text-wrap: balance; }
+.tp-intro-tip a { color: #ffd27a; font-weight: 700; }
+.tp-intro-tip a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-height: 500px) { .tp-intro-card .tp-intro-tip { margin-top: 8px; font-size: 12px; } }
+
+/* 배지 그림 (지도 핀 모양) */
+.tp-medal-img { background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.tp-medal-img img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+.tp-goal-medal.tp-medal-img { width: 52px; height: 52px; }
+.tp-finish-medal.tp-medal-img { width: 64px; height: 64px; }

@@ -203,3 +203,8 @@ button:disabled { opacity: .45; cursor: default; }
 .ed-lock-btns a { display: inline-block; margin: 4px; padding: 10px 16px; border-radius: 10px; background: #ffb020; color: #1a1300; font-weight: 700; text-decoration: none; }
 .ed-lock-btns a.ed-lock-sub { background: #26323b; color: #e8eef2; }
 .ed-lock-btns a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* 장소 배지: 아이콘 · 이름 · 색 */
+.ed-badge-edit { display: grid; grid-template-columns: 52px 1fr 44px; gap: 6px; align-items: center; }
+.ed-badge-edit #bdIcon { text-align: center; font-size: 20px; padding: 4px; }
+.ed-badge-edit input[type="color"] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; cursor: pointer; }

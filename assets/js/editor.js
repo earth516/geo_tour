@@ -403,7 +403,7 @@
     switch (type) {
       case 'scene': return { label: '', target: others[0] ? others[0].id : '' };
       case 'info': return { label: '', title: '', text: '', image: '' };
-      case 'quiz': return { label: '', question: '', choices: ['', '', ''], answer: 0, explanation: '' };
+      case 'quiz': return { label: '', question: '', choices: ['', '', '', ''], answer: 0, explanation: '', mission: true };
       case 'link': return { label: '', url: '' };
       default: return {};
     }
@@ -425,6 +425,7 @@
       coords, defaults(S.addMode.type), S.addMode.preset);
     if (h.type === 'scene' && h.target) h.label = (getScene(h.target) || {}).title || '';
     s.hotspots.push(h);
+    if (h.mission && !h.missionId) h.missionId = autoMid(s, h);   // 새 퀴즈는 처음부터 미션 (허브 배지용 id도 자동)
     cancelAdd();
     changed();
     selectHs(h.id);
@@ -465,6 +466,7 @@
     if (!t) return out;
     if (!/^[a-z0-9][a-z0-9-]*$/.test(t.id || '')) out.push({ level: 'error', msg: '투어 폴더 이름은 영어 소문자·숫자·하이픈(-)만 쓸 수 있어요.', tour: true });
     if (!t.title) out.push({ level: 'warn', msg: '투어 제목이 없어요.', tour: true });
+    if (!t.badge && t.scenes.some((s) => s.hotspots.some((h) => h.mission))) out.push({ level: 'warn', msg: '장소 배지 이름이 없어요. 투어 정보의 [장소 배지]를 채우면 미션을 다 끝낸 학생이 배지를 받아요.', tour: true });
     if (!t.scenes.length) { out.push({ level: 'warn', msg: '장면이 없어요.' }); return out; }
     if (!getScene(t.firstScene)) out.push({ level: 'error', msg: '첫 장면이 지정되지 않았어요.' });
     const ids = new Set(t.scenes.map((s) => s.id));
@@ -553,6 +555,10 @@
       field('소개 글', '<textarea data-k="description" rows="3">' + esc(t.description) + '</textarea>', '시작 화면에 나와요.') +
       field('이번 답사에서 배울 개념', '<input type="text" id="learnIn" placeholder="예: 석회암, 용식, 종유석·석순·석주" value="' + esc((t.learn || []).join(', ')) + '">',
         '쉼표(,)로 나눠 적으면 시작 화면에 개념 이름표로 나와요. 미션 수와 받을 배지도 함께 보여 줘요.') +
+      field('장소 배지', '<div class="ed-badge-edit"><input type="text" id="bdIcon" maxlength="4" placeholder="🏅" value="' + esc((t.badge && t.badge.icon) || '') + '" aria-label="배지 아이콘">' +
+        '<input type="text" id="bdName" placeholder="예: 고수동굴 종유석 탐험가" value="' + esc((t.badge && t.badge.name) || '') + '" aria-label="배지 이름">' +
+        '<input type="color" id="bdColor" value="' + esc((t.badge && t.badge.color) || '#16a34a') + '" aria-label="배지 색"></div>',
+        '미션을 모두 끝내면 받는 배지예요. 시작 화면·완료 화면·허브 배지함에 나와요. 아이콘은 이모지 하나를 넣어요. 배지 그림을 assets/badges 폴더에 <b>폴더이름.webp</b>(예: gosu.webp)로 넣어 두면 이모지 대신 그림이 나와요.') +
       '<div class="ed-field"><span>배경음악 (반복 재생)</span><div class="ed-media" id="bgmBox"></div></div>' +
       field('목록 지도에 표시할 위치', '<div class="ed-loc">' +
           '<input type="text" id="locPlace" placeholder="지도 이름표 (예: 단양)" value="' + esc((t.location && t.location.place) || '') + '">' +
@@ -565,6 +571,8 @@
           [['wide', '가장 넓게 축소해서 시작 (기본)'], ['saved', '장면마다 정한 시작 시점으로']]
             .map(([v, x]) => '<option value="' + v + '"' + ((t.startView || 'wide') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
         '기본은 학생이 넓은 화면에서 스스로 둘러보며 찾게 해요. (방향은 장면의 시작 시점 방향을 따라요)') +
+      '<label class="ed-field ed-check-row"><input type="checkbox" id="walkView"' + (t.walkView === false ? '' : ' checked') + '> 화살표로 이동하면 걸어온 방향 그대로 보기 (추천)</label>' +
+      '<small class="ed-muted" style="display:block;margin:-6px 0 12px">새 장면에서 되돌아가는 화살표의 반대쪽을 보며 시작해요. 첫 장면, 장면 목록·미션 목록으로 이동할 때는 장면의 시작 시점을 따라요.</small>' +
       field('아래 장면 목록', '<select id="thumbsMode">' +
           [['hidden', '처음엔 숨기기 (기본, 학생이 펼칠 수 있음)'], ['show', '처음부터 보이기'], ['none', '쓰지 않기 — 탐험형 (버튼으로만 이동)']]
             .map(([v, x]) => '<option value="' + v + '"' + ((t.noThumbs ? 'none' : t.showThumbs ? 'show' : 'hidden') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>',
@@ -591,11 +599,19 @@
       changed();
     };
     ['#locPlace', '#locRegion', '#locLL'].forEach((q) => { $(q).oninput = locSave; });
+    const badgeSave = () => {
+      const name = $('#bdName').value.trim();
+      if (name) t.badge = Object.assign({}, t.badge, { name, icon: $('#bdIcon').value.trim() || '🏅', color: $('#bdColor').value });   // 배지 그림(img)은 그대로 둠
+      else delete t.badge;
+      changed();
+    };
+    ['#bdIcon', '#bdName', '#bdColor'].forEach((q) => { $(q).oninput = badgeSave; });
     $('#learnIn').oninput = (e) => {
       const arr = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
       if (arr.length) t.learn = arr; else delete t.learn;
       changed();
     };
+    $('#walkView').onchange = (e) => { if (e.target.checked) delete t.walkView; else t.walkView = false; changed(); };
     $('#startView').onchange = (e) => { if (e.target.value === 'saved') t.startView = 'saved'; else delete t.startView; changed(); };
     $('#hsSize').oninput = (e) => {
       const v = Number(e.target.value);
@@ -1157,6 +1173,7 @@
       // 지도 위치도 목록에 맞춤
       const ent2 = list.find((x) => x.id === t.id);
       if (t.location) ent2.location = JSON.parse(JSON.stringify(t.location)); else delete ent2.location;
+      if (t.badge) ent2.badge = JSON.parse(JSON.stringify(t.badge));   // 배지 칸을 비우면 목록의 예전 배지는 그대로 둠
       await writeFile(r.tours, 'index.json', JSON.stringify(list, null, 2) + '\n');
       setStatus('PC 폴더에 저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
       modal('<h2>PC 폴더에 저장했어요</h2><p><b>' + esc(repoName + '/' + t.id) + '</b>' + esc(idxMsg) + '</p>' +
@@ -1215,6 +1232,7 @@
       const first = getScene(t.firstScene) || t.scenes[0];
       const entry = { id: t.id, title: t.title, description: t.description, thumbnail: 'tours/' + t.id + '/' + (first.thumb || first.panorama) };
       if (t.location) entry.location = t.location;
+      if (t.badge) entry.badge = t.badge;
       modal('<h2>내보내기 완료 — ' + esc(t.id) + '.zip</h2>' +
         '<p><b>사이트에 올리는 방법</b></p><ol style="line-height:1.8;padding-left:20px">' +
         '<li>zip을 풀면 <b>' + esc(t.id) + '</b> 폴더가 나와요. 이 폴더를 저장소의 <b>tours</b> 폴더 안에 넣어요.</li>' +

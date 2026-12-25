@@ -9,6 +9,11 @@
     "습곡",
     "횡압력"
   ],
+  "badge": {
+    "name": "대부도 습곡 탐험가",
+    "icon": "🌊",
+    "color": "#0ea5e9"
+  },
   "firstScene": "ripple",
   "bgm": "",
   "map": {
