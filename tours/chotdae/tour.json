@@ -15,7 +15,7 @@
     "color": "#f97316"
   },
   "firstScene": "start",
-  "bgm": "",
+  "bgm": "../../assets/music/summer-fading-tide.mp3",
   "map": {
     "image": ""
   },

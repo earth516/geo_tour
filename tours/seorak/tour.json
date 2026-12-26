@@ -16,7 +16,7 @@
     "color": "#16a34a"
   },
   "firstScene": "park",
-  "bgm": "",
+  "bgm": "../../assets/music/stone-and-moonlight.mp3",
   "map": {
     "image": ""
   },

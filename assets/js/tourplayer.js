@@ -641,7 +641,7 @@
       this.root.addEventListener('click', (e) => {
         if (!setBox.hidden && !e.target.closest('.tp-settings, .tp-b-set')) closeSet();
       });
-      this.vol = { bgm: 0.35, narr: 1 };
+      this.vol = { bgm: 0.15, narr: 1 };   // 배경음악은 아주 잔잔하게 (설정에서 조절)
       try { this.sfxOn = localStorage.getItem('tp-sfx') !== '0'; } catch (e) { this.sfxOn = true; }
       try {
         const v = JSON.parse(localStorage.getItem('tp-volume') || 'null');
@@ -731,7 +731,19 @@
 
     _setBgm(on) {
       if (!this.bgm) return;
-      if (on) this.bgm.play().catch(() => {}); else this.bgm.pause();
+      clearInterval(this._bgmFade);
+      if (on) {
+        // 소리 없이 시작해서 4초 동안 천천히 커짐
+        const target = this.narr && !this.narr.paused ? this.vol.bgm * 0.25 : this.vol.bgm;
+        this.bgm.volume = 0;
+        this.bgm.play().catch(() => {});
+        const t0 = Date.now();
+        this._bgmFade = setInterval(() => {
+          const k = Math.min(1, (Date.now() - t0) / 4000);
+          this.bgm.volume = target * k * k;
+          if (k >= 1) clearInterval(this._bgmFade);
+        }, 80);
+      } else this.bgm.pause();
       this.ui.bBgm.classList.toggle('tp-off', !on);
     }
 

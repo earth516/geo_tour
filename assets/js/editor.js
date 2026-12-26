@@ -631,8 +631,11 @@
     // 배경음악
     const bgm = $('#bgmBox');
     bgm.innerHTML = (t.bgm ? '<audio controls src="' + esc(resolve(t.bgm)) + '"></audio><button class="ed-danger" id="bgmDel">삭제</button>' : '<span class="ed-muted">없음</span>') +
-      '<label class="ed-filebtn ed-ghost">' + (t.bgm ? '바꾸기' : '파일 선택') + '<input type="file" accept="audio/*" hidden></label>';
-    $('input', bgm).onchange = (e) => {
+      '<label class="ed-filebtn ed-ghost">' + (t.bgm ? '바꾸기' : '파일 선택') + '<input type="file" accept="audio/*" hidden></label>' +
+      '<select id="bgmShared" aria-label="공용 배경음악 고르기"><option value="">공용 음악 고르기…</option>' +
+      SHARED_BGM.map((m) => '<option value="' + m.path + '"' + (t.bgm === m.path ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>';
+    $('#bgmShared').onchange = (e) => { if (e.target.value) { t.bgm = e.target.value; changed(); renderTourForm(); } };
+    $('input[type=file]', bgm).onchange = (e) => {
       const f = e.target.files[0];
       if (!f) return;
       t.bgm = 'audio/bgm-' + uid() + '.' + extOf(f, 'mp3');
@@ -1186,10 +1189,17 @@
     }
   }
 
+  // 사이트 공용 배경음악 (assets/music) — 여러 투어가 같은 파일을 씀
+  const SHARED_BGM = [
+    { name: '돌과 달빛 (동굴·산)', path: '../../assets/music/stone-and-moonlight.mp3' },
+    { name: '바닷바람 오후 (화산 해안)', path: '../../assets/music/saltwater-afternoon.mp3' },
+    { name: '여름 끝 물결 (바닷가 지층)', path: '../../assets/music/summer-fading-tide.mp3' }
+  ];
+
   /* ============ 내보내기 ============ */
   function collectPaths(t) {
     const set = new Set();
-    const add = (p) => { if (p && !/^(https?:|data:|blob:)/.test(p)) set.add(p); };
+    const add = (p) => { if (p && !/^(https?:|data:|blob:|\.\.\/)/.test(p)) set.add(p); };   // ../ 로 시작하면 사이트 공용 파일(예: 공용 배경음악) → 투어 폴더에 따로 저장하지 않음
     add(t.bgm);
     add(t.map && t.map.image);
     t.scenes.forEach((s) => {

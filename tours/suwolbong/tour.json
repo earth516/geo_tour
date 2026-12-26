@@ -16,7 +16,7 @@
     "color": "#dc2626"
   },
   "firstScene": "entrance",
-  "bgm": "",
+  "bgm": "../../assets/music/saltwater-afternoon.mp3",
   "map": {
     "image": ""
   },
