@@ -486,3 +486,8 @@ button.tp-set-row:hover, label.tp-set-row:hover { background: rgba(255,255,255,.
 .tp-medal-img img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
 .tp-goal-medal.tp-medal-img { width: 52px; height: 52px; }
 .tp-finish-medal.tp-medal-img { width: 64px; height: 64px; }
+
+/* 설정: 배경음악 고르기 */
+.tp-set-song { display: block; width: 100%; margin: 6px 0 4px; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: 14px; }
+.tp-set-song option { color: #1d2329; }
+.tp-set-song:focus-visible { outline: 2px solid #ffb020; outline-offset: 1px; }

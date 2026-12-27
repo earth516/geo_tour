@@ -703,12 +703,14 @@
       this.narr.onpause = narrStop;
       this.narr.onended = narrStop;
       this.ui.bNarr.onclick = () => { if (this.narr.paused) this.narr.play().catch(() => {}); else this.narr.pause(); };
-      if (t.bgm) {
-        this.bgm = new Audio(this.resolve(t.bgm));
-        this.bgm.loop = true;
-        this.bgm.volume = this.vol.bgm;
-        this.ui.bBgm.hidden = false;
-        this.ui.bBgm.onclick = () => this._setBgm(this.bgm.paused);
+      // 배경음악: 학생이 설정에서 고른 곡(모든 답사 공통) → 없으면 이 답사에 정해 둔 곡
+      this._bgmTourSrc = t.bgm ? this.resolve(t.bgm) : '';
+      let choice = '';
+      if (!this.edit) { try { choice = localStorage.getItem('tp-bgm-choice') || ''; } catch (e) { /* ignore */ } }
+      if (choice || this._bgmTourSrc) this._makeBgm(choice || this._bgmTourSrc);
+      this.musicList = [];
+      if (!this.edit) {
+        fetch('assets/music/music.json').then((r) => (r.ok ? r.json() : [])).then((l) => { this.musicList = Array.isArray(l) ? l : []; }).catch(() => {});
       }
 
       if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) top.querySelector('.tp-b-full').hidden = true;
@@ -727,6 +729,19 @@
       this.root.appendChild(this.ui.modal);
       this._onKey = (e) => { if (e.key === 'Escape') this._closeModal(); };
       document.addEventListener('keydown', this._onKey);
+    }
+
+    _makeBgm(src) {
+      if (!this.bgm) {
+        this.bgm = new Audio();
+        this.bgm.loop = true;
+        this.bgm.volume = this.vol.bgm;
+        // 고른 곡을 못 불러오면 이 답사의 기본 곡으로
+        this.bgm.onerror = () => { if (this._bgmTourSrc && this.bgm.src.indexOf(this._bgmTourSrc.replace(/^(\.\.\/)+/, '')) < 0) this.bgm.src = this._bgmTourSrc; };
+        this.ui.bBgm.hidden = false;
+        this.ui.bBgm.onclick = () => this._setBgm(this.bgm.paused);
+      }
+      this.bgm.src = src;
     }
 
     _setBgm(on) {
@@ -926,9 +941,18 @@
         '<label class="tp-set-row' + (oriOk ? '' : ' tp-set-off') + '"><span class="tp-set-ic">📱</span><span><b>휴대폰을 움직여 둘러보기</b><small>' +
           (oriOk ? '휴대폰을 돌리는 방향으로 화면이 따라 움직여요.' : '휴대폰·태블릿에서 쓸 수 있어요.') + '</small></span>' +
           '<input type="checkbox" class="tp-set-ori"' + (oriOn ? ' checked' : '') + (oriOk ? '' : ' disabled') + '></label>';
-      if (this.bgm) html += '<div class="tp-set-row"><span class="tp-set-ic">🎵</span><span><b>배경음악</b>' +
-        '<input type="range" class="tp-set-bgm" min="0" max="100" value="' + Math.round(this.vol.bgm * 100) + '"></span>' +
-        '<input type="checkbox" class="tp-set-bgmon"' + (this.bgm.paused ? '' : ' checked') + ' title="켜기/끄기"></div>';
+      const ml = this.musicList || [];
+      if (this.bgm || ml.length) {
+        let cur = '';
+        try { cur = localStorage.getItem('tp-bgm-choice') || ''; } catch (e) { /* ignore */ }
+        html += '<div class="tp-set-row"><span class="tp-set-ic">🎵</span><span><b>배경음악</b>' +
+          (ml.length ? '<select class="tp-set-song" aria-label="배경음악 고르기">' +
+            (this._bgmTourSrc ? '<option value="">이 답사 기본 곡</option>' : (cur ? '' : '<option value="">고르기…</option>')) +
+            ml.map((m) => '<option value="' + esc(m.file) + '"' + (cur === m.file ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') +
+            '</select>' : '') +
+          '<input type="range" class="tp-set-bgm" min="0" max="100" value="' + Math.round(this.vol.bgm * 100) + '" aria-label="배경음악 크기"></span>' +
+          '<input type="checkbox" class="tp-set-bgmon"' + (this.bgm && !this.bgm.paused ? ' checked' : '') + ' title="켜기/끄기" aria-label="배경음악 켜기"></div>';
+      }
       if (hasNarr) html += '<div class="tp-set-row"><span class="tp-set-ic">🎙</span><span><b>음성 설명 소리</b>' +
         '<input type="range" class="tp-set-narr" min="0" max="100" value="' + Math.round(this.vol.narr * 100) + '"></span></div>';
       html += '<label class="tp-set-row"><span class="tp-set-ic">🔔</span><span><b>효과음</b><small>정답을 맞히거나 미션을 끝낼 때 소리가 나요.</small></span>' +
@@ -940,9 +964,18 @@
       if (ori) ori.onchange = () => { if (!this.viewer) return; if (ori.checked) this.viewer.startOrientation(); else this.viewer.stopOrientation(); };
       const saveVol = () => { try { localStorage.setItem('tp-volume', JSON.stringify(this.vol)); } catch (e) { /* ignore */ } };
       const sb = box.querySelector('.tp-set-bgm');
-      if (sb) sb.oninput = () => { this.vol.bgm = sb.value / 100; if (this.narr.paused) this.bgm.volume = this.vol.bgm; saveVol(); };
+      if (sb) sb.oninput = () => { this.vol.bgm = sb.value / 100; if (this.bgm && this.narr.paused) this.bgm.volume = this.vol.bgm; saveVol(); };
+      const ss = box.querySelector('.tp-set-song');
+      if (ss) ss.onchange = () => {
+        try { localStorage.setItem('tp-bgm-choice', ss.value); } catch (e) { /* ignore */ }
+        const src = ss.value || this._bgmTourSrc;
+        if (!src) return;
+        this._makeBgm(src);
+        this._setBgm(true);
+        const on = box.querySelector('.tp-set-bgmon'); if (on) on.checked = true;
+      };
       const sbo = box.querySelector('.tp-set-bgmon');
-      if (sbo) sbo.onchange = () => this._setBgm(sbo.checked);
+      if (sbo) sbo.onchange = () => { if (this.bgm) this._setBgm(sbo.checked); else sbo.checked = false; };
       const sf = box.querySelector('.tp-set-sfx');
       if (sf) sf.onchange = () => {
         this.sfxOn = sf.checked;
