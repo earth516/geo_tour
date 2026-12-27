@@ -113,10 +113,11 @@
           "type": "panel",
           "pitch": 15,
           "yaw": -15,
-          "style": "sign",
-          "icon": "💡",
-          "width": 400,
-          "text": "뜨거운 **용암**이 식으며 갈라져 만든 돌기둥을 찾아보자!"
+          "style": "note",
+          "icon": "🔍",
+          "width": 280,
+          "text": "뜨거운 **용암**이 식으며 갈라져 만든 돌기둥을 찾아보자!",
+          "fontSize": 17
         }
       ]
     }

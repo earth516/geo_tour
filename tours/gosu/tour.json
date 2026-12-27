@@ -271,6 +271,19 @@
           "target": "passage",
           "label": "이전 장소로",
           "size": 60
+        },
+        {
+          "id": "s4",
+          "mission": true,
+          "type": "info",
+          "pitch": 6,
+          "yaw": -153,
+          "label": "석순 단면",
+          "title": "석순 단면: 동굴이 기록한 옛 기후",
+          "text": "유리 상자 안의 단면은 석순을 세로로 잘라 낸 모습이에요. 나무 나이테처럼 보이는 줄무늬를 성장층이라고 해요.\n석순은 천장에서 떨어진 물방울 속 탄산칼슘이 한 겹씩 쌓이며 자라요. 비가 많고 따뜻한 시기에는 동굴로 스며드는 물이 많아 빨리 자라서 층이 두껍고, 춥거나 건조한 시기에는 천천히 자라서 층이 얇아요.\n과학자들은 각 층이 언제 쌓였는지 연대를 측정하고, 층마다 들어 있는 성분(산소 동위 원소 비율 등)을 분석해 그 시기의 기온과 강수량을 알아내요. 그래서 석순은 나무 나이테, 빙하 코어, 산호 골격과 함께 고기후(과거의 기후)를 알려 주는 기록이에요.",
+          "image": "",
+          "missionId": "pillar-section",
+          "missionLabel": "고수동굴 석순 단면 읽기"
         }
       ]
     },
@@ -580,11 +593,9 @@
           "type": "scene",
           "pitch": -24,
           "yaw": 40,
-          "target": "stalagmite",
-          "label": "안쪽으로",
-          "shape": "bigArrow",
-          "bg": "none",
-          "floor": true,
+          "target": "entrance",
+          "label": "처음(입구)으로",
+          "shape": "walk",
           "size": 60
         },
         {
@@ -595,82 +606,6 @@
           "target": "column",
           "label": "이전 장소로",
           "size": 60
-        }
-      ]
-    },
-    {
-      "id": "stalagmite",
-      "type": "pano",
-      "title": "바닥에서 자라는 석순",
-      "panorama": "images/stalagmite.jpg",
-      "panoramaSmall": "images/m/stalagmite.jpg",
-      "thumb": "thumbs/stalagmite.jpg",
-      "view": {
-        "pitch": -14,
-        "yaw": 0,
-        "hfov": 100
-      },
-      "hotspots": [
-        {
-          "id": "m1",
-          "mission": true,
-          "type": "info",
-          "pitch": -14,
-          "yaw": 6,
-          "label": "석순",
-          "title": "석순",
-          "text": "조명을 받은 원뿔 모양의 기둥이 석순이에요.\n천장에서 떨어진 물방울이 바닥에 닿을 때 이산화 탄소가 빠져나가면서 탄산칼슘이 쌓이고, 이것이 반복되어 위로 자라요. 그래서 석순 바로 위 천장에는 종유석이 있는 경우가 많아요.",
-          "missionId": "stalagmite-find",
-          "missionLabel": "고수동굴 석순 찾기"
-        },
-        {
-          "id": "m2",
-          "type": "panel",
-          "pitch": 20,
-          "yaw": -60,
-          "style": "note",
-          "icon": "⚠️",
-          "width": 280,
-          "text": "동굴 생성물은 **아주 느리게** 자라요. 손으로 만지거나 훼손하지 않도록 함께 지켜 주세요!",
-          "fontSize": 17
-        },
-        {
-          "id": "m3",
-          "type": "scene",
-          "pitch": -14,
-          "yaw": -100,
-          "target": "gallery",
-          "label": "이전 장소로",
-          "size": 60
-        },
-        {
-          "id": "m4",
-          "type": "scene",
-          "pitch": -14,
-          "yaw": 150,
-          "target": "entrance",
-          "label": "처음(입구)으로",
-          "shape": "walk",
-          "size": 60
-        },
-        {
-          "id": "stalagmite-q1",
-          "mission": true,
-          "type": "quiz",
-          "pitch": -24,
-          "yaw": 22,
-          "label": "퀴즈",
-          "missionId": "stalagmite-quiz",
-          "question": "조명을 받은 원뿔 모양 석순 바로 위 천장을 올려다보면 무엇이 있을 가능성이 클까요?",
-          "choices": [
-            "물방울이 떨어지는 종유석",
-            "둥글게 파인 큰 구멍",
-            "아무것도 없는 매끈한 천장",
-            "박쥐가 사는 둥지"
-          ],
-          "answer": 0,
-          "explanation": "석순은 천장에서 떨어진 물방울이 바닥에 탄산칼슘을 남기며 자라요. 그래서 석순 바로 위에는 물방울이 맺혀 떨어지는 자리, 곧 종유석이 있는 경우가 많아요.",
-          "missionLabel": "고수동굴 원뿔 모양 석순 퀴즈"
         }
       ]
     }
