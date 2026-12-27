@@ -1193,7 +1193,8 @@
   const SHARED_BGM = [
     { name: '돌과 달빛 (동굴·산)', path: '../../assets/music/stone-and-moonlight.mp3' },
     { name: '바닷바람 오후 (화산 해안)', path: '../../assets/music/saltwater-afternoon.mp3' },
-    { name: '여름 끝 물결 (바닷가 지층)', path: '../../assets/music/summer-fading-tide.mp3' }
+    { name: '여름 끝 물결 (바닷가 지층)', path: '../../assets/music/summer-fading-tide.mp3' },
+    { name: '그라나도스 (클래식 피아노)', path: '../../assets/music/granados.mp3' }
   ];
 
   /* ============ 내보내기 ============ */

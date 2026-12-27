@@ -1,5 +1,18 @@
 [
-  { "name": "돌과 달빛 (잔잔한 피아노)", "file": "assets/music/stone-and-moonlight.mp3" },
-  { "name": "바닷바람 오후 (밝은 피아노)", "file": "assets/music/saltwater-afternoon.mp3" },
-  { "name": "여름 끝 물결 (애틋한 피아노)", "file": "assets/music/summer-fading-tide.mp3" }
+  {
+    "name": "돌과 달빛 (잔잔한 피아노)",
+    "file": "assets/music/stone-and-moonlight.mp3"
+  },
+  {
+    "name": "바닷바람 오후 (밝은 피아노)",
+    "file": "assets/music/saltwater-afternoon.mp3"
+  },
+  {
+    "name": "여름 끝 물결 (애틋한 피아노)",
+    "file": "assets/music/summer-fading-tide.mp3"
+  },
+  {
+    "name": "그라나도스 (클래식 피아노)",
+    "file": "assets/music/granados.mp3"
+  }
 ]
